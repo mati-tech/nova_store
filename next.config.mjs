@@ -2,6 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Lint runs in CI (GitHub Actions). Don't let a lint warning fail the
+  // production build on Render. Type errors still fail the build.
+  eslint: { ignoreDuringBuilds: true },
   images: {
     // Supabase Storage public URLs. The hostname is filled from the env var at
     // build time; a missing value simply means no remote images are allowed yet.
