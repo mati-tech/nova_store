@@ -2,6 +2,21 @@
 
 Short log of notable choices. Newest first.
 
+## Deployment — Render (2026-12-14)
+
+- **Live service:** `nova` → https://nova-u7yt.onrender.com (Render Web Service,
+  free plan, Frankfurt region, service id `srv-dcg29td9fdbs73c6h3n0`), auto-deploys
+  on push to the current branch.
+- **Build command:** `npm install -g pnpm@9.12.0 && pnpm install --no-frozen-lockfile && pnpm build`.
+  Start: `pnpm start -p $PORT`. Node 20.18.1.
+- **First attempt failed** on `corepack enable` (corepack's "latest pnpm" fetch hit a
+  signature-verification bug). Fixed by installing pnpm via npm instead of corepack.
+  The first (broken) service `nova-market` was suspended; delete it from the dashboard.
+- **Env vars set:** NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  NEXT_PUBLIC_SITE_URL, NODE_VERSION. **Still needed before the setup wizard works:**
+  `SUPABASE_SERVICE_ROLE_KEY` (secret; owner to add in Render dashboard).
+- First real build compiled with no TypeScript errors; app started "Ready in 3.9s".
+
 ## Phase 2 — Auth, roles, setup wizard (2026-12-14)
 
 **Decisions**
