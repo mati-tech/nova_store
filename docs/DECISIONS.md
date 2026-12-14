@@ -2,6 +2,40 @@
 
 Short log of notable choices. Newest first.
 
+## Phase 1 — Database (2026-12-14)
+
+**Decisions**
+
+- **Supabase project `nova`** created in org "mati-tech's Org", region `eu-central-1`
+  (project ref `qulvbwqyzuojasojselh`). The older paused project was left untouched.
+- **Schema** built as 6 migrations in `supabase/migrations/` (core, catalog, orders,
+  functions, RLS, storage) — the source of truth. `supabase/seed.sql` loads the store,
+  hours, settings, categories and products. Generated TS types in
+  `src/lib/supabase/database.types.ts`, wired into all three Supabase clients.
+- **RLS on all 13 tables**, default-deny. Public reads active catalog + public settings;
+  customers read their own orders; staff manage catalog/orders; owner-only for sensitive
+  settings. Verified with the Supabase security advisor (clean except the two intentional
+  public RPCs below).
+- **Orders are created only via `create_order()`** (security definer) which re-reads prices
+  from the DB, snapshots them into `order_items`, checks stock + delivery zone + minimum,
+  and writes everything in one transaction. Status changes go through
+  `change_order_status()` which enforces the state machine. Both verified with a live test
+  order (#1000: 3×baguette + 1 coca = 4.06 € computed server-side) — correct.
+- `create_order` / `change_order_status` are intentionally callable by anon/authenticated
+  (guests must order; the status fn checks `is_staff()` internally). The advisor flags
+  these by default; they are by design.
+- **Images:** product `image_url` is nullable; storefront will show a branded
+  category-colored tile with the product name when empty. A public `product-images`
+  Storage bucket (5 MB, image types only, staff-only writes) is ready. Admin (Phase 4)
+  will get a "find image on the web → upload to bucket" button so real photos are one tap.
+
+**Catalog loaded:** 9 categories, 49 products (all French, prices in cents).
+Red Bull Pistache had no price given → set to 2.19 € (same as the other new flavor); flag
+to confirm. "Lait Viva 1.49L" read as price 1.49 €.
+
+**Note:** a leftover test order (#1000) remains in the DB because the delete confirmation
+kept auto-cancelling on mobile; harmless, will clear from the admin screen in Phase 7.
+
 ## Phase 0 — Scaffold (2026-12-14)
 
 **Decisions**
