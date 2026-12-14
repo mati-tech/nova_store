@@ -1,13 +1,19 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ShoppingBasket, Truck, Store, Leaf } from "lucide-react";
+import { isSetupComplete } from "@/lib/auth";
 
 /**
- * Temporary landing page for Phase 0.
+ * Temporary landing page for Phase 0/2.
  * Phase 5 replaces this with the real storefront (banner, categories,
  * featured products) driven by the database and admin settings.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  // On a fresh install with no owner yet, guide to the setup wizard.
+  if (!(await isSetupComplete())) {
+    redirect("/setup");
+  }
   return (
     <main className="min-h-screen">
       {/* Top bar */}

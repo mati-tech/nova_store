@@ -2,6 +2,30 @@
 
 Short log of notable choices. Newest first.
 
+## Phase 2 — Auth, roles, setup wizard (2026-12-14)
+
+**Decisions**
+
+- **Streamlined setup wizard.** The original 7-step wizard is condensed to a single
+  screen that creates the owner account + confirms the shop name, because the store,
+  hours, delivery rules, catalog and other settings are already seeded (Phase 1) and
+  are all editable in `/admin/settings` (Phase 3). This gets the owner logged in fast
+  without re-entering seeded data.
+- **Owner account** is created via the Supabase Auth Admin API with `email_confirm: true`
+  (no email verification step for the owner), then a `profiles` row with `role = 'owner'`,
+  then `settings.setup.completed = true`. On profile-insert failure the auth user is rolled
+  back so setup can be retried.
+- **Server-side locks everywhere.** `/setup` refuses if any owner exists (checked on the
+  server, not the UI). `/admin/*` is guarded in the admin layout: not-signed-in → `/login`,
+  signed-in-but-not-staff → `/`. `/` and `/login` redirect to `/setup` on a fresh install.
+- **Sessions** are refreshed by middleware on every request (`@supabase/ssr`), which also
+  replaced the earlier i18n middleware.
+- Auth forms use React 19 `useActionState` + server actions; errors are generic
+  ("e-mail ou mot de passe incorrect") to avoid leaking which field was wrong.
+
+**Verified:** DB confirms 0 owners + setup flag false, so the wizard will run on first
+visit. The Auth user-creation path runs at runtime and will be confirmed on deploy.
+
 ## Phase 1 — Database (2026-12-14)
 
 **Decisions**
