@@ -2,6 +2,17 @@
 
 Short log of notable choices. Newest first.
 
+## Phase 5 — Customer storefront (2026-12-15)
+
+- The home page, category pages and product detail pages read active catalog
+  data from Supabase using the public server client and existing RLS policies.
+- Search uses product names, money is formatted from integer cents, and missing
+  product photos use category-colored branded tiles instead of remote hotlinks.
+- Store selection and category navigation are represented in page URLs so
+  browsing can be shared and works without client-side state.
+- Cart, checkout, stock-by-store availability and online ordering remain out of
+  scope until their planned phases.
+
 ## Public preview mode (2026-12-15)
 
 - The homepage is available without completing Supabase setup, so the storefront
