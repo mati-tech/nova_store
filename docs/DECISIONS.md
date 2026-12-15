@@ -12,6 +12,9 @@ Short log of notable choices. Newest first.
   a Next.js cache tag; all writes revalidate the `settings` tag.
 - **Runtime appearance.** The public primary and accent HSL values are injected
   into the root layout, keeping the CSS variable approach without a redeploy.
+- **Dynamic root layout and local system fonts.** Settings are rendered at
+  request time, and the system font stack avoids build-time network access to
+  Google Fonts.
 - **Audit trail.** Settings, store, hours and closure writes create audit-log
   entries with the actor and entity identifier.
 

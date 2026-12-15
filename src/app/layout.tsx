@@ -1,14 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
 import { getSettings } from "@/lib/settings";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   // metadataBase lets Open Graph / canonical URLs resolve correctly once the
@@ -52,7 +47,7 @@ export default async function RootLayout({
       <head>
         <style>{`:root { --primary: ${primary}; --accent: ${accent}; }`}</style>
       </head>
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         {children}
         <PwaInstallPrompt />
       </body>

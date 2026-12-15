@@ -42,7 +42,7 @@ export function PwaInstallPrompt() {
     >
       <div>
         <p className="text-sm font-semibold">Installer Nova Market</p>
-        <p className="text-xs text-muted-foreground">Accès rapide depuis votre écran d'accueil</p>
+        <p className="text-xs text-muted-foreground">Accès rapide depuis votre écran d&apos;accueil</p>
       </div>
       <div className="flex shrink-0 gap-2">
         <button
