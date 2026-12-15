@@ -2,6 +2,20 @@
 
 Short log of notable choices. Newest first.
 
+## Phase 8 — PWA (2026-12-15)
+
+**Decisions**
+
+- **Serwist service worker.** The app uses `@serwist/next` and `serwist` with
+  precaching for public app assets and a navigation fallback to `/offline`.
+- **Private routes stay network-only.** `/admin`, `/login`, `/setup`, `/api`,
+  and cross-origin requests are never placed in the runtime cache.
+- **Install prompt.** The layout provides a lightweight install prompt for
+  browsers that support `beforeinstallprompt`; private routes do not opt into
+  offline caching.
+- **Manifest.** The install manifest declares the app identity, route scope,
+  standalone display mode, French locale and brand theme.
+
 ## Deployment — Render (2026-12-14)
 
 - **Live service:** `nova` → https://nova-u7yt.onrender.com (Render Web Service,

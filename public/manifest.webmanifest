@@ -1,6 +1,8 @@
 {
   "name": "Nova Market",
   "short_name": "Nova",
+  "id": "/",
+  "scope": "/",
   "description": "Votre épicerie en ligne — commandez en ligne, retrait en magasin ou livraison.",
   "start_url": "/",
   "display": "standalone",
