@@ -58,7 +58,8 @@ returns boolean language sql stable security definer set search_path = public as
   select coalesce(current_user_role() = 'owner', false);
 $$;
 
--- Keep role helpers out of the public REST API (still usable inside policies).
+-- Remove default PUBLIC execution. Migration 0007 grants the API roles the
+-- explicit EXECUTE permission required to evaluate policies that call them.
 revoke all on function current_user_role() from anon, authenticated, public;
 revoke all on function is_staff()         from anon, authenticated, public;
 revoke all on function is_owner()         from anon, authenticated, public;
