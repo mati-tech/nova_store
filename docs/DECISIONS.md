@@ -2,6 +2,36 @@
 
 Short log of notable choices. Newest first.
 
+## Phase 3 — Admin settings (2026-12-15)
+
+**Decisions**
+
+- **Owner-only settings writes.** Every settings, store, hours and closure server
+  action verifies the current owner role and uses RLS-protected server clients.
+- **Public settings cache.** Public settings are read through `getSettings()` with
+  a Next.js cache tag; all writes revalidate the `settings` tag.
+- **Runtime appearance.** The public primary and accent HSL values are injected
+  into the root layout, keeping the CSS variable approach without a redeploy.
+- **Dynamic root layout and local system fonts.** Settings are rendered at
+  request time, and the system font stack avoids build-time network access to
+  Google Fonts.
+- **Audit trail.** Settings, store, hours and closure writes create audit-log
+  entries with the actor and entity identifier.
+
+## Phase 8 — PWA (2026-12-15)
+
+**Decisions**
+
+- **Serwist service worker.** The app uses `@serwist/next` and `serwist` with
+  precaching for public app assets and a navigation fallback to `/offline`.
+- **Private routes stay network-only.** `/admin`, `/login`, `/setup`, `/api`,
+  and cross-origin requests are never placed in the runtime cache.
+- **Install prompt.** The layout provides a lightweight install prompt for
+  browsers that support `beforeinstallprompt`; private routes do not opt into
+  offline caching.
+- **Manifest.** The install manifest declares the app identity, route scope,
+  standalone display mode, French locale and brand theme.
+
 ## Deployment — Render (2026-12-14)
 
 - **Live service:** `nova` → https://nova-u7yt.onrender.com (Render Web Service,
