@@ -2,6 +2,19 @@
 
 Short log of notable choices. Newest first.
 
+## Phase 3 — Admin settings (2026-12-15)
+
+**Decisions**
+
+- **Owner-only settings writes.** Every settings, store, hours and closure server
+  action verifies the current owner role and uses RLS-protected server clients.
+- **Public settings cache.** Public settings are read through `getSettings()` with
+  a Next.js cache tag; all writes revalidate the `settings` tag.
+- **Runtime appearance.** The public primary and accent HSL values are injected
+  into the root layout, keeping the CSS variable approach without a redeploy.
+- **Audit trail.** Settings, store, hours and closure writes create audit-log
+  entries with the actor and entity identifier.
+
 ## Phase 8 — PWA (2026-12-15)
 
 **Decisions**

@@ -26,6 +26,7 @@ insert into settings (key, value, is_public) values
   ('announcement', '{"enabled":false,"text":""}'::jsonb, true),
   ('ordering', '{"pickup_enabled":true,"delivery_enabled":false,"slot_length_minutes":30,"lead_time_minutes":60,"max_orders_per_slot":8}'::jsonb, true),
   ('payments', '{"pay_at_store":true,"online":false}'::jsonb, true),
+  ('notifications', '{"order_email":null,"new_order_sound":true}'::jsonb, true),
   ('legal', '{"mentions_legales":"","cgv":"","privacy":""}'::jsonb, true),
   ('setup', '{"completed":false}'::jsonb, false)
 on conflict (key) do nothing;
