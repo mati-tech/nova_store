@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
-import { getSettings } from "@/lib/settings";
 import "./globals.css";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   // metadataBase lets Open Graph / canonical URLs resolve correctly once the
@@ -35,18 +32,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const settings = await getSettings();
-  const primary = String(settings.appearance.primary_hsl ?? "103 92% 31%");
-  const accent = String(settings.appearance.accent_hsl ?? "32 92% 50%");
-
   return (
     <html lang="fr" suppressHydrationWarning>
-      <head>
-        <style>{`:root { --primary: ${primary}; --accent: ${accent}; }`}</style>
-      </head>
       <body className="font-sans antialiased">
         {children}
         <PwaInstallPrompt />
