@@ -1,90 +1,133 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { ShoppingBasket, Truck, Store, Leaf } from "lucide-react";
+import { ArrowRight, Leaf, MapPin, Sparkles } from "lucide-react";
+import { CatalogNotice } from "@/components/storefront/catalog-notice";
+import { ProductGrid } from "@/components/storefront/product-card";
+import { StorefrontHeader, StoreSearch } from "@/components/storefront/storefront-header";
+import { getHomeData } from "@/lib/storefront/queries";
 
-/**
- * Temporary landing page for Phase 0/2.
- * Phase 5 replaces this with the real storefront (banner, categories,
- * featured products) driven by the database and admin settings.
- */
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    q?: string | string[];
+    category?: string | string[];
+    store?: string | string[];
+  }>;
+}) {
+  const params = await searchParams;
+  const data = await getHomeData(params);
+  if (data.errors.length > 0) {
+    console.error("Storefront catalog query failed:", data.errors);
+  }
+
+  const title = data.search
+    ? `Résultats pour « ${data.search} »`
+    : (data.selectedCategory?.name ?? "Les produits du magasin");
+
   return (
     <main className="min-h-screen">
-      {/* Top bar */}
-      <header className="border-b bg-background">
-        <div className="container flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-extrabold tracking-tight">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Leaf className="h-5 w-5" />
-            </span>
-            <span className="text-xl">
-              Nova <span className="text-primary">Market</span>
-            </span>
-          </Link>
-          <nav className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/">Boutique</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link href="/">
-                <ShoppingBasket className="h-4 w-4" />
-                Panier
-              </Link>
-            </Button>
-          </nav>
-        </div>
-      </header>
+      <StorefrontHeader
+        categories={data.categories}
+        stores={data.stores}
+        selectedStore={data.selectedStore}
+        search={data.search}
+      />
 
-      {/* Hero */}
-      <section className="bg-gradient-to-b from-secondary to-background">
-        <div className="container flex flex-col items-center gap-6 py-20 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-1 text-sm font-medium text-primary">
-            <Leaf className="h-4 w-4" /> Des produits frais chaque jour
-          </span>
-          <h1 className="max-w-2xl text-balance text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Des produits frais, <span className="text-primary">livrés</span> ou{" "}
-            <span className="text-accent">à emporter</span>
-          </h1>
-          <p className="max-w-xl text-pretty text-lg text-muted-foreground">
-            Commandez en ligne et récupérez en magasin, ou faites-vous livrer. Nova Market,
-            votre épicerie de quartier à Schiltigheim.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button size="lg" asChild>
-              <Link href="/">Commander maintenant</Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href="/">Voir les catégories</Link>
-            </Button>
+      <section className="overflow-hidden bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-100 via-secondary to-background">
+        <div className="container grid gap-8 py-12 sm:py-16 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:py-20">
+          <div className="space-y-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/80 px-4 py-2 text-sm font-semibold text-primary shadow-sm">
+              <Sparkles className="h-4 w-4" />
+              Votre épicerie de quartier, en ligne
+            </span>
+            <div className="space-y-4">
+              <h1 className="max-w-2xl text-balance text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
+                Les saveurs du quotidien, <span className="text-primary">près de chez vous.</span>
+              </h1>
+              <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Découvrez une sélection de produits frais et d’épicerie chez Nova Market, à
+                Schiltigheim. La commande en ligne arrive bientôt.
+              </p>
+            </div>
+            <StoreSearch initialValue={data.search} storeId={data.selectedStore?.id} />
+            {data.selectedStore ? (
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <MapPin className="h-4 w-4 text-primary" />
+                {[data.selectedStore.address, data.selectedStore.postcode, data.selectedStore.city]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+            ) : null}
+          </div>
+          <div className="relative hidden min-h-[300px] items-center justify-center lg:flex">
+            <div className="absolute h-72 w-72 rounded-full bg-primary/10 blur-2xl" />
+            <div className="relative flex h-72 w-72 -rotate-3 flex-col items-center justify-center rounded-[2rem] border border-white/80 bg-white/75 p-8 text-center shadow-xl backdrop-blur">
+              <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary text-primary-foreground shadow-lg">
+                <Leaf className="h-10 w-10" />
+              </div>
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">
+                Nova Market
+              </p>
+              <p className="mt-2 text-2xl font-black">Bon, frais & proche</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                103 Route de Bischwiller · Schiltigheim
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Value props */}
-      <section className="container grid gap-6 py-16 sm:grid-cols-3">
-        <Feature icon={<Store className="h-6 w-6" />} title="Click & Collect" desc="Commandez en ligne, retirez en magasin à l'heure qui vous arrange." />
-        <Feature icon={<Truck className="h-6 w-6" />} title="Livraison" desc="Faites-vous livrer vos courses directement chez vous." />
-        <Feature icon={<Leaf className="h-6 w-6" />} title="Produits frais" desc="Un large choix de produits de qualité, mis à jour chaque jour." />
+      <section className="container space-y-6 py-10 sm:py-14" id="catalogue">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-primary">À découvrir</p>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+          </div>
+          {!data.errors.length && data.products.length ? (
+            <p className="text-sm text-muted-foreground">{data.products.length} produits</p>
+          ) : null}
+        </div>
+
+        {data.errors.length ? <CatalogNotice /> : null}
+        {!data.errors.length ? (
+          <ProductGrid
+            products={data.products}
+            categories={data.categories}
+            storeId={data.selectedStore?.id}
+          />
+        ) : data.products.length ? (
+          <ProductGrid
+            products={data.products}
+            categories={data.categories}
+            storeId={data.selectedStore?.id}
+          />
+        ) : null}
       </section>
 
-      <footer className="border-t">
-        <div className="container flex flex-col items-center gap-2 py-8 text-center text-sm text-muted-foreground">
-          <p>103 Route de Bischwiller, 67300 Schiltigheim</p>
-          <p>© {new Date().getFullYear()} Nova Market — Tous droits réservés</p>
+      <section className="border-y bg-secondary/60">
+        <div className="container flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-bold">Vous cherchez quelque chose en particulier ?</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Explorez les rayons de Nova Market.
+            </p>
+          </div>
+          <Link
+            href="#catalogue"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+          >
+            Voir le catalogue <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
+      </section>
+
+      <footer className="container flex flex-col gap-3 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <span className="font-bold text-foreground">Nova Market</span>
+        <span>103 Route de Bischwiller, 67300 Schiltigheim</span>
+        <span>© {new Date().getFullYear()} Nova Market</span>
       </footer>
     </main>
-  );
-}
-
-function Feature({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
-  return (
-    <div className="flex flex-col items-start gap-3 rounded-xl border bg-card p-6">
-      <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        {icon}
-      </span>
-      <h3 className="text-lg font-semibold">{title}</h3>
-      <p className="text-sm text-muted-foreground">{desc}</p>
-    </div>
   );
 }
