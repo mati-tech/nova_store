@@ -2,6 +2,15 @@
 
 Short log of notable choices. Newest first.
 
+## Public preview mode (2026-12-15)
+
+- The homepage is available without completing Supabase setup, so the storefront
+  preview can be viewed while deployment credentials are being configured.
+- Admin, login and setup routes temporarily redirect to the public homepage.
+- The root layout uses default brand CSS tokens instead of querying Supabase.
+  Restore dynamic settings and the admin/setup routes once server credentials
+  are confirmed and the owner is ready to resume those features.
+
 ## Phase 3 — Admin settings (2026-12-15)
 
 **Decisions**

@@ -6,3 +6,11 @@ test("home page loads and shows the brand", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByText("Schiltigheim")).toBeVisible();
 });
+
+test("admin and setup routes return visitors to the public preview", async ({ page }) => {
+  for (const route of ["/admin", "/setup", "/login"]) {
+    await page.goto(route);
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+});
