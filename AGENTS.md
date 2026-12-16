@@ -368,3 +368,13 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 - Enable Supabase leaked-password protection if supported by the project plan.
 - Run staff-session authorization and checkout E2E tests in a safe staging environment. Do not create real orders or deploy without explicit authorization.
 - Update the README progress tracker as the implementation and verification gates are completed.
+
+
+### Phase 9 Turnstile implementation follow-up — 2026-12-16
+
+- Added `src/components/storefront/turnstile-field.tsx` with explicit Cloudflare Turnstile rendering and a hidden `cf-turnstile-response` form field. The widget action is `guest_checkout`; users can refresh a one-time token before retrying.
+- The checkout page passes only `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the client component. The server action reads `TURNSTILE_SECRET_KEY` only on the server and calls Cloudflare Siteverify with the token and trusted client IP, with an eight-second timeout and no-store behavior.
+- Production accepts the token only when Siteverify reports success and both the hostname matches `NEXT_PUBLIC_SITE_URL` and the action matches `guest_checkout`. Development still requires Siteverify success but skips the production hostname/action comparison to support Cloudflare's documented test credentials.
+- Checkout is not rendered when the public site key is absent; the server action also fails closed if the secret or token is absent. Add both values in Render environment settings before preview checkout testing. Never expose `TURNSTILE_SECRET_KEY` as a `NEXT_PUBLIC_*` variable.
+- Added the two variables to `.env.example` and a unit test for the submitted token field. Cloudflare's official docs require Siteverify; the client widget alone is not protection.
+- Updated README progress estimate to 78% overall and Phase 9 to 45%. These remain estimates; the migration and full CI/staging verification are still pending.
