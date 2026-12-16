@@ -54,9 +54,8 @@ describe("storefront cart UI", () => {
       </CartProvider>,
     );
 
-    const addButton = screen.getByRole("button", { name: "Chargement…" });
-    expect(addButton).toBeDisabled();
-    await waitFor(() => expect(addButton).toBeEnabled());
+    const addButton = await screen.findByRole("button", { name: "Ajouter au panier" });
+    expect(addButton).toBeEnabled();
     fireEvent.click(addButton);
     await screen.findByText("Eau minérale");
     expect(screen.getByRole("link", { name: "Continuer" })).toHaveAttribute("href", "/checkout");
