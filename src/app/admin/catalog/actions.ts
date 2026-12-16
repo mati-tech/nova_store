@@ -128,7 +128,7 @@ export async function toggleProductStockAction(formData: FormData) {
   const inStock = z.enum(["true", "false"]).parse(formData.get("in_stock")) === "true";
 
   const { error } = await supabase.from("store_stock").upsert(
-    { product_id: productId, store_id: storeId, in_stock },
+    { product_id: productId, store_id: storeId, in_stock: inStock },
     { onConflict: "store_id,product_id" }
   );
   if (error) throw error;
