@@ -2,95 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
-/**
- * NOVA Market design tokens.
- *
- * Brand colors come from the logo:
- *   primary  = grass green  #259B07  -> hsl(103 92% 31%)
- *   accent   = orange       #F5870C  -> hsl(32 92% 50%)
- *
- * --primary is intentionally a plain CSS variable so the admin can override it
- * at runtime: the root layout injects `--primary: <h s l>` from the saved
- * settings. Everything else keys off these tokens.
- */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 9%;
-
+    --background: 45 33% 98%;
+    --foreground: 140 20% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
-
+    --card-foreground: 140 20% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
-
-    /* Brand — overridable from admin settings */
-    --primary: 103 92% 31%;
+    --popover-foreground: 140 20% 12%;
+    --primary: 137 48% 30%;
     --primary-foreground: 0 0% 100%;
-
-    --accent: 32 92% 50%;
-    --accent-foreground: 0 0% 100%;
-
-    --secondary: 103 30% 96%;
-    --secondary-foreground: 103 40% 20%;
-
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 42%;
-
+    --accent: 36 83% 66%;
+    --accent-foreground: 140 25% 14%;
+    --secondary: 95 30% 94%;
+    --secondary-foreground: 140 30% 20%;
+    --muted: 90 14% 94%;
+    --muted-foreground: 135 8% 42%;
     --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
-
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: var(--primary);
-
-    --radius: 0.75rem;
+    --border: 90 14% 88%;
+    --input: 90 14% 88%;
+    --ring: 137 48% 30%;
+    --radius: 1rem;
   }
 
-  .dark {
-    --background: 0 0% 7%;
-    --foreground: 0 0% 96%;
+  * { @apply border-border; }
 
-    --card: 0 0% 11%;
-    --card-foreground: 0 0% 96%;
+  html { scroll-behavior: smooth; }
 
-    --popover: 0 0% 11%;
-    --popover-foreground: 0 0% 96%;
-
-    --primary: 93 70% 45%;
-    --primary-foreground: 0 0% 7%;
-
-    --accent: 32 92% 52%;
-    --accent-foreground: 0 0% 7%;
-
-    --secondary: 103 15% 18%;
-    --secondary-foreground: 0 0% 96%;
-
-    --muted: 0 0% 18%;
-    --muted-foreground: 0 0% 64%;
-
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 96%;
-
-    --border: 0 0% 22%;
-    --input: 0 0% 22%;
-    --ring: var(--primary);
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
   }
-  /* Respect reduced-motion preferences for the order-flash and other anims */
+
+  ::selection {
+    background: hsl(var(--primary) / 0.16);
+    color: hsl(var(--foreground));
+  }
+
+  a, button { -webkit-tap-highlight-color: transparent; }
+
+  :focus-visible {
+    outline: 3px solid hsl(var(--ring) / 0.55);
+    outline-offset: 3px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
       animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
