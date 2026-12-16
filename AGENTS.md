@@ -456,7 +456,7 @@ Reproduction checklist:
 
 ### Next agent handoff — ordered tasks
 
-1. Reproduce and fix the owner-reported basket/product/Continue issue in a focused implementation branch. Add regression tests and update this file in the same commit as each code/config/test change.
+1. Review the open fix PR for the owner-reported basket/product/Continue issue. A focused branch now hardens persisted cart validation, image URL handling, cart hydration/clear timing, checkout slot generation, and navigation; regression tests have been added. Do not mark the issue resolved until CI passes and the flow is verified in a browser using a safe non-production setup.
 2. Run lint, typecheck, unit tests and production build; add Playwright coverage for cart persistence, product add-to-cart, navigation to checkout, empty-cart behavior, Turnstile missing-config behavior and validation errors.
 3. Verify staff role/status behavior with an authorized staff session and automated tests.
 4. Before migration 0010: create and verify a manual export/backup of the existing Supabase project. The owner has prohibited new staging infrastructure; do not create a branch or new project. Obtain explicit approval before applying migration 0010 to production. Never create test orders.
@@ -474,3 +474,17 @@ Reproduction checklist:
 - Files delivered: `AGENTS.md`, `README.md`, and `docs/DECISIONS.md`.
 - The merge updates the authoritative handoff after PRs #15–#17, documents the guest-only Click & Collect customer flow, records the owner-reported basket/Continue issue as open and unreproduced, and makes the Phase 9 production rollout gates explicit.
 - Verification: GitHub confirms PR #18 merged and `main` HEAD is the merge commit above. This was documentation-only; no application tests, database changes, customer/order data changes, or deployment were performed.
+
+
+### Guest basket / checkout defect — implementation branch opened (2026-12-16)
+
+- Owner asked to fix product/basket errors and the basket “Continuer” navigation problem.
+- Branch: `fix/guest-cart-checkout-navigation` (PR pending).
+- Code changes on this branch:
+  - Added `src/lib/storefront/cart.ts` to validate persisted `nova-cart` entries, constrain quantities and price metadata, and reject unsafe/malformed image sources instead of allowing an invalid Next Image `src` to crash a product/basket view.
+  - Refactored `src/components/storefront/ordering.tsx` to safely hydrate/persist the cart when browser storage is unavailable, constrain quantity updates, disable speculative prefetch for the checkout link, and clear the cart only after localStorage hydration (avoids a race that could restore the basket on the confirmation page).
+  - Applied the same image URL validation to product cards and product detail pages.
+  - Hardened checkout pickup-slot generation against invalid timezone/settings values, cached Intl formatters/timezone validation, and added a clear return-to-basket path when no pickup slots can be generated.
+  - Added unit/component tests for cart storage validation, unsafe images, checkout link rendering, confirmation clear timing and invalid timezone fallback.
+- Important limitation: GitHub file inspection showed that the basket already contained a real `Link href="/checkout"`; no source evidence yet proves that the link itself was the root cause. The exact owner-reported production error has not been reproduced. These changes address plausible crash/race paths and add regression checks, but the issue remains **unverified** until CI and browser testing pass.
+- No production orders, Supabase data, migrations, secrets, or Render settings were changed. No deployment was triggered.
