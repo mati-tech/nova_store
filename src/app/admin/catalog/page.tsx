@@ -29,7 +29,7 @@ export default async function CatalogAdminPage() {
         <div><p className="text-sm font-medium text-primary">Gestion du magasin</p><h1 className="text-3xl font-extrabold tracking-tight">Catalogue</h1><p className="mt-1 text-sm text-muted-foreground">Gérez les catégories, les prix, la visibilité et la disponibilité.</p></div>
         <Button asChild variant="outline"><Link href="/">Voir la boutique</Link></Button>
       </div>
-      {hasError ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">Certaines données n'ont pas pu être chargées. Vérifiez Supabase et les droits du compte.</p> : null}
+      {hasError ? <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">Certaines données n&apos;ont pas pu être chargées. Vérifiez Supabase et les droits du compte.</p> : null}
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card><CardHeader><CardTitle>Ajouter une catégorie</CardTitle></CardHeader><CardContent>
