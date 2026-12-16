@@ -344,3 +344,27 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 - README update commit: `ad1f973f4ca9bc6a18b0020870c7e75460abc8b0`.
 - Verified the updated README content on `phase-7-staff-orders`. This was documentation-only; no application code, database, orders, or deployment were changed.
 - Keep the README tracker synchronized whenever phase scope/status changes. Revisit the estimates after Phase 6/7 review and E2E verification, security hardening, and deployment checks.
+
+
+## Phase 9 — Guest checkout abuse protection (2026-12-16)
+
+### Implemented on `phase-9-security-hardening`
+
+- Inspected the actual guest checkout server action and live Supabase security findings. The action previously called `public.create_order()` through the anonymous server client, and the live advisor confirmed anonymous and authenticated execution of that SECURITY DEFINER RPC.
+- Added migration `supabase/migrations/0010_checkout_abuse_protection.sql`:
+  - Creates private `private.checkout_rate_limits` storage with HMAC-only keys and a seven-day cleanup window.
+  - Adds an atomic, concurrency-safe `public.consume_checkout_rate_limit()` function. Only `service_role` can execute it; the backing table is not accessible to API roles.
+  - Revokes direct `create_order()` execution from `PUBLIC`, `anon`, and `authenticated`; grants it only to `service_role`.
+- Updated `src/app/checkout/actions.ts` to validate phone digits, read the first `x-forwarded-for` IP (Render documents this as the originating client IP), HMAC the IP and normalized phone using the server-only service-role secret, consume both database counters, then call `create_order()` through `createAdminClient()`.
+- Limits implemented: 10 checkout attempts per IP per 15 minutes and 3 per normalized phone per 24 hours. Limits are atomic and shared across Render instances; missing production IP metadata or rate-limit DB errors fail closed.
+- Added `src/lib/orders/checkout-rate-limit.ts`, generated-type declaration for the new RPC, and unit tests covering trusted ingress parsing, fail-closed behavior, HMAC domain separation, and phone normalization.
+- No raw IP or phone number is persisted in the rate-limit table. The HMAC secret is the server-only Supabase service-role key; rotating that key resets active rate-limit buckets.
+- Supabase migrations 0010 has **not** been applied to the live database. Until migration 0010 is reviewed and applied, direct anonymous RPC access remains possible in the live project. No orders were created/changed and no deployment was performed.
+
+### Remaining Phase 9 security work
+
+- Add server-side Cloudflare Turnstile verification and client widget before public launch; rate limiting is a baseline control, not a complete bot defense. Configure the site key in the browser and the secret only in server-side environment variables.
+- Apply migration 0010 only after review, then verify grants as `anon`, `authenticated`, and `service_role`; verify both rate-limit windows with controlled database tests that do not create orders.
+- Enable Supabase leaked-password protection if supported by the project plan.
+- Run staff-session authorization and checkout E2E tests in a safe staging environment. Do not create real orders or deploy without explicit authorization.
+- Update the README progress tracker as the implementation and verification gates are completed.
