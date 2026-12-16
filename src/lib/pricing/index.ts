@@ -68,6 +68,10 @@ export function computeOrderTotals(params: {
   fulfillment: "pickup" | "delivery";
   deliveryFeeCents?: number;
 }): OrderTotals {
+  if (params.fulfillment !== "pickup" && params.fulfillment !== "delivery") {
+    throw new Error("Unsupported fulfillment method");
+  }
+
   const subtotal = subtotalCents(params.lines);
   const fee = params.deliveryFeeCents ?? 0;
 
