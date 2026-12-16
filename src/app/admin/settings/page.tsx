@@ -19,6 +19,7 @@ import {
 } from "./actions";
 
 export const metadata = { title: "Paramètres" };
+export const dynamic = "force-dynamic";
 
 export default async function Page() {
   const settings = await getSettings();
