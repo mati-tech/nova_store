@@ -38,7 +38,11 @@ as $$
   select coalesce(private.current_user_role() in ('owner'::public.user_role, 'staff'::public.user_role), false);
 $$;
 
-revoke all on function private.current_user_role() from public;\nrevoke all on function private.is_owner() from public;\nrevoke all on function private.is_staff() from public;\n\ngrant execute on function private.current_user_role() to anon, authenticated;
+revoke all on function private.current_user_role() from public;
+revoke all on function private.is_owner() from public;
+revoke all on function private.is_staff() from public;
+
+grant execute on function private.current_user_role() to anon, authenticated;
 grant execute on function private.is_owner() to anon, authenticated;
 grant execute on function private.is_staff() to anon, authenticated;
 
