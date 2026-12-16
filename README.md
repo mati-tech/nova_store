@@ -9,12 +9,12 @@ Customers browse products, search, fill a cart and order for **Click & Collect**
 
 ## Project progress
 
-> **Estimated overall build progress: 77%**  
+> **Estimated overall build progress: 78%**  
 > This is a phase-delivery estimate, not a production-readiness score. It reflects implemented product scope; pending review, end-to-end testing, security work, and deployment still count as remaining work. Optional online payments are shown separately and are not included in the 75%.
 
 ```text
 Core application build
-[███████████████░░░░░] 77%
+[███████████████▌░░░░] 78%
 ```
 
 **Phase tracker**
@@ -30,12 +30,12 @@ Core application build
 | 6 | Guest cart and Click & Collect checkout | 80% | Implemented; PR #15 open; browser/E2E and launch checks remain |
 | 7 | Staff order queue and status management | 70% | Implemented; PR #16 open; staff-session/E2E verification remains |
 | 8 | Progressive Web App and install experience | 100% | Implemented; production behavior still needs final verification |
-| 9 | Security hardening, full test coverage and launch readiness | 35% | In progress — guest-order RPC lockdown and database-backed rate limiting implemented on the feature branch; migration and CI verification pending |
+| 9 | Security hardening, full test coverage and launch readiness | 45% | In progress — guest-order RPC lockdown, database-backed rate limiting, and server-verified Turnstile challenge implemented on the feature branch; migration and CI verification pending |
 | 10 | Stripe / online payments | Optional | Not started; requires owner approval and payment-provider setup |
 
 **What remains before launch**
 
-1. Complete guest-checkout abuse protection. The feature branch now routes order creation through a server-only service-role client, revokes direct anon/authenticated RPC execution, and adds atomic database-backed limits (10 per IP / 15 minutes; 3 per normalized phone / 24 hours). Migration 0010 must be reviewed and applied before this protection is active; add Turnstile challenge verification before public launch.
+1. Complete guest-checkout abuse protection. The feature branch now routes order creation through a server-only service-role client, revokes direct anon/authenticated RPC execution, and adds atomic database-backed limits (10 per IP / 15 minutes; 3 per normalized phone / 24 hours). Migration 0010 must be reviewed and applied before this protection is active; configure the Cloudflare Turnstile site key and secret in the hosting environment, then test the challenge on the deployed preview.
 2. Finish staff authorization and checkout browser/E2E tests in a safe staging environment.
 3. Review and merge PR #15 (Phase 6), then PR #16 (Phase 7); both are currently draft/open and must be reviewed in dependency order.
 4. Enable Supabase leaked-password protection if available on the project's plan. Add and verify Turnstile site/secret keys before enabling public checkout.
