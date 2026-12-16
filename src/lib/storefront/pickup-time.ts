@@ -1,0 +1,99 @@
+const dateTimeFormatter = (timeZone: string) =>
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+
+function partsInTimeZone(date: Date, timeZone: string) {
+  const parts = dateTimeFormatter(timeZone).formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value ?? 0);
+
+  return {
+    year: get("year"),
+    month: get("month"),
+    day: get("day"),
+    hour: get("hour"),
+    minute: get("minute"),
+    second: get("second"),
+  };
+}
+
+export function localDateInTimeZone(date: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+/**
+ * Converts a wall-clock pickup time to UTC. Non-existent local times during
+ * the spring DST jump return null. Ambiguous autumn times resolve to the
+ * earlier occurrence so a displayed slot always maps to one stable instant.
+ */
+export function localDateTimeToUtc(
+  date: string,
+  time: string,
+  timeZone: string,
+): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
+    return null;
+  }
+
+  const [year, month, day] = date.split("-").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+  const naiveUtc = Date.UTC(year, month - 1, day, hour, minute);
+  const checkDate = new Date(naiveUtc);
+  if (
+    checkDate.getUTCFullYear() !== year ||
+    checkDate.getUTCMonth() + 1 !== month ||
+    checkDate.getUTCDate() !== day ||
+    hour > 23 ||
+    minute > 59
+  ) {
+    return null;
+  }
+
+  const candidates = new Set<number>();
+  for (const offsetHours of [-36, -24, -12, 0, 12, 24, 36]) {
+    const sample = new Date(naiveUtc + offsetHours * 60 * 60 * 1000);
+    const local = partsInTimeZone(sample, timeZone);
+    const representedAsUtc = Date.UTC(
+      local.year,
+      local.month - 1,
+      local.day,
+      local.hour,
+      local.minute,
+      local.second,
+    );
+    const offset = representedAsUtc - sample.getTime();
+    const candidate = naiveUtc - offset;
+    const actual = partsInTimeZone(new Date(candidate), timeZone);
+
+    if (
+      actual.year === year &&
+      actual.month === month &&
+      actual.day === day &&
+      actual.hour === hour &&
+      actual.minute === minute &&
+      actual.second === 0
+    ) {
+      candidates.add(candidate);
+    }
+  }
+
+  const earliest = [...candidates].sort((a, b) => a - b)[0];
+  return earliest === undefined ? null : new Date(earliest);
+}

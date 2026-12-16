@@ -266,3 +266,11 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 - **CI follow-up (2026-12-16):** First push run #105 failed during ESLint only (prefer-const in checkout slot array and unescaped apostrophes in two French text nodes). These lint findings are being corrected in the next commit; typecheck, unit tests and build were skipped by the workflow and remain unverified.
 
 - **CI follow-up #106 (2026-12-16):** ESLint passed. TypeScript found two RPC argument nullability mismatches (generated function types require strings) and four possibly-undefined time components. These are being corrected; unit tests and build were skipped and remain pending.
+
+
+## Phase 6 checkout hardening follow-up (2026-12-16)
+
+- Extracted timezone-safe pickup date conversion into `src/lib/storefront/pickup-time.ts`. Non-existent spring-forward local times are rejected; repeated autumn times resolve consistently to the earlier occurrence.
+- Added strict server-side UUID, UTC timestamp, numeric quantity and precision validation in `src/lib/checkout-validation.ts`. Duplicate product IDs are combined before the database RPC call.
+- Added unit coverage for DST transitions, invalid calendar values, malformed cart input, precision limits and duplicate lines. Run CI before treating this follow-up as verified.
+- Supabase migration `0007_harden_create_order` was rechecked in project `nova` and is present in migration history. No test order was created.

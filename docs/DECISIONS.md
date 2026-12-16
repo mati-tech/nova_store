@@ -212,3 +212,11 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 - Added a migration draft to harden `create_order()` before checkout is exposed. It requires an active store, checks store-level and global fulfillment flags, restricts payment to pay-at-store, validates pickup/delivery slots against local opening hours and closure dates, enforces lead time and slot alignment, serializes capacity checks with a row lock, validates item quantities/products, and recalculates totals from current database prices.
 - The migration is in the feature branch for review and has not been applied to the production Supabase project. Customer cart/checkout UI and order confirmation are still not implemented.
 - Important current-state mismatch: the store row advertises delivery, but the global ordering setting disables it. The RPC must honor both, so delivery remains unavailable.
+
+
+## Phase 6 checkout hardening follow-up (2026-12-16)
+
+- Review found the original wall-clock-to-UTC conversion did not verify round-trip local time and could silently shift a nonexistent DST time. Conversion now tests timezone offsets, rejects spring-forward gaps and resolves autumn overlaps to the earlier instant.
+- Server action now accepts canonical UUIDs, UTC ISO timestamps and numeric quantities with at most three decimal places (matching the database quantity format); repeated product IDs are aggregated before RPC submission.
+- Added unit tests for timezone conversion and malformed cart payloads. These tests are pending CI execution; no live checkout or order was submitted.
+- Confirmed Supabase project `nova` migration history contains `0007_harden_create_order` (version `20261216102714`).
