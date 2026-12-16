@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localDateInTimeZone, localDateTimeToUtc } from "@/lib/storefront/pickup-time";
+import { getValidTimeZone, localDateInTimeZone, localDateTimeToUtc } from "@/lib/storefront/pickup-time";
 
 describe("pickup time conversion", () => {
   it("formats the current local calendar date in the store timezone", () => {
@@ -28,6 +28,12 @@ describe("pickup time conversion", () => {
     expect(localDateTimeToUtc("2026-10-25", "02:30", "Europe/Paris")?.toISOString()).toBe(
       "2026-10-25T00:30:00.000Z",
     );
+  });
+
+  it("falls back to the Paris timezone when store metadata is invalid", () => {
+    expect(getValidTimeZone("Not/A_Timezone")).toBe("Europe/Paris");
+    expect(localDateInTimeZone(new Date("2026-12-16T23:30:00.000Z"), "Not/A_Timezone")).toBe("2026-12-17");
+    expect(localDateTimeToUtc("2026-01-15", "09:00", "Not/A_Timezone")?.toISOString()).toBe("2026-01-15T08:00:00.000Z");
   });
 
   it("rejects invalid dates and times", () => {

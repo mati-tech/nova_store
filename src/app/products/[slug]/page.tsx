@@ -6,6 +6,7 @@ import { BadgeCheck, MapPin } from "lucide-react";
 import { CatalogNotice } from "@/components/storefront/catalog-notice";
 import { StorefrontHeader } from "@/components/storefront/storefront-header";
 import { AddToCartButton } from "@/components/storefront/ordering";
+import { safeProductImageUrl } from "@/lib/storefront/cart";
 import { formatPrice } from "@/lib/pricing";
 import { getProductData } from "@/lib/storefront/queries";
 
@@ -44,6 +45,7 @@ export default async function ProductPage({
   const data = await getProductData(slug);
   const storeId = Array.isArray(query.store) ? query.store[0] : query.store;
   const selectedStore = data.stores.find((store) => store.id === storeId) ?? data.stores[0] ?? null;
+  const imageUrl = safeProductImageUrl(data.product?.image_url);
 
   if (!data.product && !data.error) notFound();
   if (data.error) console.error(`Product query failed for ${slug}:`, data.error);
@@ -54,7 +56,7 @@ export default async function ProductPage({
         "@type": "Product",
         name: data.product.name,
         description: data.product.description ?? undefined,
-        image: data.product.image_url ? [data.product.image_url] : undefined,
+        image: imageUrl ? [imageUrl] : undefined,
         category: data.category?.name,
         offers: {
           "@type": "Offer",
@@ -92,9 +94,9 @@ export default async function ProductPage({
         {data.product ? (
           <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
             <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-secondary to-primary/10">
-              {data.product.image_url ? (
+              {imageUrl ? (
                 <Image
-                  src={data.product.image_url}
+                  src={imageUrl}
                   alt={data.product.name}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"

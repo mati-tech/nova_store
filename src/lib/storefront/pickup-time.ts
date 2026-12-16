@@ -1,14 +1,60 @@
-const dateTimeFormatter = (timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  });
+const dateTimeFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const dateFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const validTimeZoneCache = new Map<string, string>();
+
+function dateTimeFormatter(timeZone: string) {
+  let formatter = dateTimeFormatterCache.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    dateTimeFormatterCache.set(timeZone, formatter);
+  }
+  return formatter;
+}
+
+function dateFormatter(timeZone: string) {
+  let formatter = dateFormatterCache.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    dateFormatterCache.set(timeZone, formatter);
+  }
+  return formatter;
+}
+
+export function getValidTimeZone(
+  value: string | null | undefined,
+  fallback = "Europe/Paris",
+): string {
+  const cacheKey = `${value ?? ""}|${fallback}`;
+  const cached = validTimeZoneCache.get(cacheKey);
+  if (cached) return cached;
+
+  for (const candidate of [value, fallback, "UTC"]) {
+    if (!candidate) continue;
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: candidate }).format(new Date(0));
+      validTimeZoneCache.set(cacheKey, candidate);
+      return candidate;
+    } catch {
+      // Try the configured fallback; invalid store metadata must not crash checkout.
+    }
+  }
+  validTimeZoneCache.set(cacheKey, "UTC");
+  return "UTC";
+}
 
 function partsInTimeZone(date: Date, timeZone: string) {
   const parts = dateTimeFormatter(timeZone).formatToParts(date);
@@ -26,12 +72,8 @@ function partsInTimeZone(date: Date, timeZone: string) {
 }
 
 export function localDateInTimeZone(date: Date, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const resolvedTimeZone = getValidTimeZone(timeZone);
+  const parts = dateFormatter(resolvedTimeZone).formatToParts(date);
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
 
@@ -69,10 +111,11 @@ export function localDateTimeToUtc(
     return null;
   }
 
+  const resolvedTimeZone = getValidTimeZone(timeZone);
   const candidates = new Set<number>();
   for (const offsetHours of [-36, -24, -12, 0, 12, 24, 36]) {
     const sample = new Date(naiveUtc + offsetHours * 60 * 60 * 1000);
-    const local = partsInTimeZone(sample, timeZone);
+    const local = partsInTimeZone(sample, resolvedTimeZone);
     const representedAsUtc = Date.UTC(
       local.year,
       local.month - 1,
@@ -83,7 +126,7 @@ export function localDateTimeToUtc(
     );
     const offset = representedAsUtc - sample.getTime();
     const candidate = naiveUtc - offset;
-    const actual = partsInTimeZone(new Date(candidate), timeZone);
+    const actual = partsInTimeZone(new Date(candidate), resolvedTimeZone);
 
     if (
       actual.year === year &&
