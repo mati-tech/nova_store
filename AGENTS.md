@@ -145,10 +145,11 @@ Each update must:
 
 If the commit is documentation-only, update this handoff as appropriate; do not create noisy duplicate log entries for edits that merely correct typos. If work is split into multiple commits, every commit must carry its own accurate handoff update. A commit must not claim tests, deployment, uploads, or runtime behavior that were not actually verified.
 
-### Pull requests and phase completion
-- Keep the normal feature-branch and PR-to-`main` workflow. Include `AGENTS.md` in every implementation PR.
+### Direct-to-main commits and phase completion
+- The owner has explicitly requested incremental commits directly to `main` while Nova Market remains under development. Follow this workflow unless the owner changes it.
+- Every application/configuration/migration/test commit must include the updated `AGENTS.md`; meaningful decisions must also update `docs/DECISIONS.md`.
 - At phase boundaries, add a clear phase summary: delivered scope, acceptance criteria met/not met, test/deployment status, known gaps, and the next phase.
-- When a PR is merged, update the handoff with the merge commit and final CI/deployment outcome when known. A merge is not proof of a successful production deployment.
+- A successful GitHub CI run or Render deployment is not proof of browser-level acceptance or production readiness.
 - If an agent cannot update this file, it must stop before declaring the task complete and explain the blocker.
 
 ## Current project snapshot — verified handoff (2026-12-16)
@@ -517,15 +518,14 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - Found that `tests/e2e/home.spec.ts` still asserted that `/admin`, `/setup`, and `/login` redirect to the public homepage. That assertion is stale: `/setup` redirects to `/login`, and login/admin routes are implemented.
 - Corrected the stale E2E assertion to test the actual public `/setup` redirect without requiring an authenticated Supabase session. Browser E2E was not run in this environment; the next CI push should validate lint/typecheck/unit/build only unless the workflow is extended.
 - Confirmed migration `0010_checkout_abuse_protection.sql` is present in Git but documented as not yet applied to the connected Supabase project. Do not apply it without a verified backup and explicit owner approval. Turnstile Render configuration and deployed browser flow remain unverified.
-- GitHub repository metadata still reports `phase-0-scaffold` as the default branch. The available GitHub connection can read repository metadata and push file commits, but does not expose the repository-settings write operation required to change the default branch. Owner action required in Settings > General > Default branch.
+- At the time of this initial audit, GitHub still reported `phase-0-scaffold` as the default branch. The owner subsequently changed the repository default to `main`; rechecked with GitHub repository metadata on 2026-12-16.
 - No Supabase data, migrations, secrets, Render configuration, or deployment were changed.
 
 ### Next agent handoff
-1. Change the GitHub repository default branch to `main` in Settings > General > Default branch (or grant a GitHub integration with repository administration write access).
-2. Verify Render service `nova` is configured to deploy `main`, then confirm the latest deployment status.
-3. Browser-test product → basket → reload → edit/remove → Continue → checkout without submitting an order; capture console/server errors if any.
-4. Verify Turnstile site/secret configuration and review migration 0010. Back up Supabase, verify the backup, and obtain explicit owner approval before applying it.
-5. Continue with staff authorization, accessibility, responsive and full E2E coverage.
+1. Continue using `main`; GitHub default branch and Render auto-deploy branch are both verified as `main`.
+2. Browser-test product → basket → reload → edit/remove → Continue → checkout without submitting an order; capture console/server errors if any.
+3. Verify Turnstile site/secret configuration and review migration 0010. Back up Supabase, verify the backup, and obtain explicit owner approval before applying it.
+4. Continue with staff authorization, accessibility, responsive and full E2E coverage.
 
 
 ## Progress and change log — 2026-12-16
@@ -547,3 +547,11 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 3. Get owner approval after a verified Supabase backup before applying migration 0010; configure Turnstile keys in Render.
 4. Review Auth leaked-password protection and RLS findings; retain historical order/customer data.
 5. Improve real product image coverage only with confirmed product-to-image matches.
+
+
+### Follow-up verification — cart indicator commit 55ec6fe (2026-12-16)
+- Commit: `55ec6fe711530a2d0ea0ad0d7215d3867195afeb`.
+- Added the accessible hydrated cart product count in the shared storefront header, corrected metadata to avoid advertising disabled delivery, restored the improvement plan to main, and added a cart-count regression test.
+- GitHub Actions run #49836589984: dependency installation, lint, typecheck and unit tests passed; production build was still running at the last check.
+- Render deployed the new commit and was still building at the last check; no live deployment success is claimed yet.
+- No Supabase data/schema/configuration or Render environment variables were changed.

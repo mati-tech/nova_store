@@ -16,3 +16,10 @@
 - Corrected the global French metadata description: it now describes Click & Collect pickup only and no longer advertises delivery, which is currently disabled.
 - Added a regression test for the hydrated cart count.
 - No pricing, order, stock, Supabase schema/data, or business fulfillment behavior changed.
+
+## Follow-up verification — storefront cart indicator (2026-12-16)
+
+- Commit `55ec6fe711530a2d0ea0ad0d7215d3867195afeb` adds a product-count badge and accessible count label to the cart link, and corrects global metadata so it advertises Click & Collect pickup only.
+- Added a unit regression test for cart count after localStorage hydration.
+- No business fulfillment, pricing, database, or order behavior changed.
+- CI install/lint/typecheck/unit tests passed at the last check; build was still running. Render was building the same commit at the last check.
