@@ -138,7 +138,7 @@ export async function toggleProductStockAction(formData: FormData) {
     actor_id: user.id,
     entity: "store_stock",
     entity_id: productId,
-    diff: { store_id: storeId, in_stock },
+    diff: { store_id: storeId, in_stock: inStock },
   });
   revalidatePath("/admin/catalog");
 }
