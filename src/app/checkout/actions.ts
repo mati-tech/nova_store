@@ -108,6 +108,52 @@ export async function createGuestOrder(
     };
   }
 
+  const turnstileToken = String(f.get("cf-turnstile-response") ?? "");
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  if (!turnstileSecret || !turnstileToken || turnstileToken.length > 2048) {
+    return { error: "Veuillez effectuer la vérification anti-robot avant de commander." };
+  }
+
+  try {
+    const verificationBody = new URLSearchParams({
+      secret: turnstileSecret,
+      response: turnstileToken,
+      remoteip: clientIp,
+    });
+    const verificationResponse = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: verificationBody,
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    const verification = (await verificationResponse.json()) as {
+      success?: boolean;
+      hostname?: string;
+      action?: string;
+    };
+    const expectedHostname = process.env.NEXT_PUBLIC_SITE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SITE_URL).hostname
+      : null;
+
+    if (
+      !verificationResponse.ok ||
+      verification.success !== true ||
+      (process.env.NODE_ENV === "production" &&
+        (!expectedHostname ||
+          verification.hostname !== expectedHostname ||
+          verification.action !== "guest_checkout"))
+    ) {
+      return { error: "La vérification anti-robot a échoué. Réessayez." };
+    }
+  } catch (verificationError) {
+    console.error("Turnstile verification unavailable", verificationError);
+    return { error: "La vérification anti-robot est momentanément indisponible." };
+  }
+
   const { data, error } = await admin.rpc("create_order", {
     p_store_id: store,
     p_fulfillment: "pickup",
