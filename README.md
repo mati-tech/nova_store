@@ -50,6 +50,8 @@ Core application build
 - [PR #16 — Staff order queue and status management](https://github.com/mati-tech/nova_store/pull/16) — merged with commit `5e741fae`.
 - [PR #17 — Phase 9 guest checkout security hardening](https://github.com/mati-tech/nova_store/pull/17) — merged with commit `c5621464`.
 
+Documentation status update: [PR #18 — reconcile project handoff](https://github.com/mati-tech/nova_store/pull/18) merged with commit `261a98a4`.
+
 See [`AGENTS.md`](AGENTS.md) for the detailed agent handoff, phase history and mandatory update protocol, and [`docs/DECISIONS.md`](docs/DECISIONS.md) for architecture and product decisions.
 
 ## Tech stack

@@ -1,3 +1,8 @@
+## Documentation merge follow-up — PR #18 (2026-12-16)
+
+- PR #18 merged the refreshed `AGENTS.md`, `README.md`, and this decision log into `main` with merge commit `261a98a418eb06f769d8a73ff82bcad039257758`.
+- This was documentation-only. No application behavior, database schema/data, customer orders, environment configuration, or Render deployment changed.
+
 ## Documentation reconciliation — merged guest ordering and open checkout defect (2026-12-16)
 
 - PR #15, #16 and #17 are merged to `main` with merge commits `e71c2b7d05826f285b5947b56e25d9581ea8c1e1`, `5e741faee3ad155804243f15922794db7ae5d9e2`, and `c5621464d08deb63765cd27ca4ef196ada2bd6f1` respectively. These merges do not prove a Render deployment or production database rollout.

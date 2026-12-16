@@ -466,3 +466,11 @@ Reproduction checklist:
 ### Progress and change log
 
 - **2026-12-16 — Documentation reconciliation after PR #15/#16/#17 merges:** refreshed the canonical handoff to reflect the merged main branch, guest-only customer flow, current route/file map, owner-reported basket issue, and incomplete production rollout gates. Documentation-only update; no application code, database, customer/order data, or deployment changed. No browser reproduction or application tests were run as part of this documentation refresh.
+
+
+### Documentation merge follow-up — PR #18 (2026-12-16)
+
+- Documentation reconciliation PR #18 was merged into `main` with merge commit `261a98a418eb06f769d8a73ff82bcad039257758`.
+- Files delivered: `AGENTS.md`, `README.md`, and `docs/DECISIONS.md`.
+- The merge updates the authoritative handoff after PRs #15–#17, documents the guest-only Click & Collect customer flow, records the owner-reported basket/Continue issue as open and unreproduced, and makes the Phase 9 production rollout gates explicit.
+- Verification: GitHub confirms PR #18 merged and `main` HEAD is the merge commit above. This was documentation-only; no application tests, database changes, customer/order data changes, or deployment were performed.
