@@ -1,11 +1,40 @@
 import Link from "next/link";
-import { ArrowRight, Leaf, MapPin, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Clock3,
+  Leaf,
+  MapPin,
+  PackageCheck,
+  Search,
+  ShoppingBasket,
+  Sparkles,
+  Store,
+} from "lucide-react";
 import { CatalogNotice } from "@/components/storefront/catalog-notice";
 import { ProductGrid } from "@/components/storefront/product-card";
 import { StorefrontHeader, StoreSearch } from "@/components/storefront/storefront-header";
 import { getHomeData } from "@/lib/storefront/queries";
 
 export const dynamic = "force-dynamic";
+
+const benefits = [
+  {
+    icon: ShoppingBasket,
+    title: "Vos essentiels, simplement",
+    description: "Retrouvez les produits du magasin et composez votre panier en quelques instants.",
+  },
+  {
+    icon: Clock3,
+    title: "Un retrait organisé",
+    description: "Choisissez un créneau disponible et récupérez votre commande en magasin.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Un commerce de proximité",
+    description: "Une équipe locale à votre écoute, au cœur de Schiltigheim.",
+  },
+];
 
 export default async function HomePage({
   searchParams,
@@ -25,6 +54,7 @@ export default async function HomePage({
   const title = data.search
     ? `Résultats pour « ${data.search} »`
     : (data.selectedCategory?.name ?? "Les produits du magasin");
+  const isBrowsing = Boolean(data.search || data.selectedCategory);
 
   return (
     <main className="min-h-screen">
@@ -35,54 +65,120 @@ export default async function HomePage({
         search={data.search}
       />
 
-      <section className="overflow-hidden bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-100 via-secondary to-background">
-        <div className="container grid gap-8 py-12 sm:py-16 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:py-20">
-          <div className="space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/80 px-4 py-2 text-sm font-semibold text-primary shadow-sm">
+      <section className="relative isolate overflow-hidden bg-[#f4f7ef]">
+        <div className="pointer-events-none absolute -right-24 -top-28 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#dcebcf] blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-[#fce6c9] blur-3xl" />
+        <div className="container grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
+          <div className="max-w-2xl space-y-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-primary shadow-sm">
               <Sparkles className="h-4 w-4" />
-              Votre épicerie de quartier, en ligne
+              Votre marché de quartier
             </span>
             <div className="space-y-4">
-              <h1 className="max-w-2xl text-balance text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-                Les saveurs du quotidien, <span className="text-primary">près de chez vous.</span>
+              <h1 className="text-balance text-4xl font-black leading-[1.08] tracking-tight text-[#172417] sm:text-5xl lg:text-6xl">
+                Le bon goût du quotidien,
+                <span className="block text-primary">tout près de chez vous.</span>
               </h1>
-              <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                Découvrez une sélection de produits frais et d’épicerie chez Nova Market, à
-                Schiltigheim. Composez votre panier et choisissez votre créneau de retrait.
+              <p className="max-w-xl text-base leading-7 text-[#526052] sm:text-lg">
+                Faites vos courses chez Nova Market, à Schiltigheim. Découvrez les produits du magasin,
+                préparez votre panier et choisissez votre retrait Click & Collect.
               </p>
             </div>
             <StoreSearch initialValue={data.search} storeId={data.selectedStore?.id} />
-            {data.selectedStore ? (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="h-4 w-4 text-primary" />
-                {[data.selectedStore.address, data.selectedStore.postcode, data.selectedStore.city]
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-            ) : null}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-[#526052]">
+              <span className="inline-flex items-center gap-2">
+                <PackageCheck className="h-4 w-4 text-primary" />
+                Retrait en magasin
+              </span>
+              {data.selectedStore ? (
+                <span className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-primary" />
+                  {data.selectedStore.city ?? "Schiltigheim"}
+                </span>
+              ) : null}
+            </div>
           </div>
-          <div className="relative hidden min-h-[300px] items-center justify-center lg:flex">
-            <div className="absolute h-72 w-72 rounded-full bg-primary/10 blur-2xl" />
-            <div className="relative flex h-72 w-72 -rotate-3 flex-col items-center justify-center rounded-[2rem] border border-white/80 bg-white/75 p-8 text-center shadow-xl backdrop-blur">
-              <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary text-primary-foreground shadow-lg">
-                <Leaf className="h-10 w-10" />
+
+          <div className="relative mx-auto flex min-h-[280px] w-full max-w-[500px] items-center justify-center sm:min-h-[360px]">
+            <div className="absolute inset-8 rounded-[3rem] bg-white/65 shadow-[0_30px_90px_-45px_rgba(27,65,21,0.35)]" />
+            <div className="relative grid w-full grid-cols-2 gap-3 p-5 sm:gap-4 sm:p-8">
+              <div className="flex aspect-square flex-col justify-between rounded-[2rem] bg-primary p-5 text-white shadow-xl sm:p-7">
+                <Leaf className="h-8 w-8 sm:h-10 sm:w-10" />
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">Nova Market</p>
+                  <p className="mt-1 text-2xl font-black leading-tight sm:text-3xl">Bon, frais & proche.</p>
+                </div>
               </div>
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">
-                Nova Market
-              </p>
-              <p className="mt-2 text-2xl font-black">Bon, frais & proche</p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                103 Route de Bischwiller · Schiltigheim
-              </p>
+              <div className="mt-8 flex aspect-square flex-col items-center justify-center rounded-[2rem] border border-white bg-[#fff4e5] p-4 text-center shadow-lg sm:mt-10">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-primary shadow-sm sm:h-20 sm:w-20">
+                  <ShoppingBasket className="h-9 w-9 sm:h-11 sm:w-11" />
+                </div>
+                <p className="mt-4 text-sm font-bold text-[#3c4b35] sm:text-base">Vos courses, à votre rythme</p>
+              </div>
+              <div className="flex aspect-square flex-col items-center justify-center rounded-[2rem] border border-white bg-[#e8f0df] p-4 text-center shadow-lg">
+                <Store className="h-10 w-10 text-primary sm:h-12 sm:w-12" />
+                <p className="mt-3 text-sm font-bold text-[#3c4b35]">Votre magasin à Schiltigheim</p>
+              </div>
+              <div className="mt-8 flex aspect-square flex-col justify-between rounded-[2rem] bg-[#f8dfc0] p-5 shadow-lg sm:mt-10 sm:p-7">
+                <Sparkles className="h-7 w-7 text-[#a65b16]" />
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#8d4d17]">Click & Collect</p>
+                  <p className="mt-1 text-xl font-black leading-tight text-[#51371e] sm:text-2xl">Commandez. Retirez. Profitez.</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="container space-y-6 py-10 sm:py-14" id="catalogue">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      {!isBrowsing ? (
+        <section className="container grid gap-4 py-8 sm:grid-cols-3 sm:py-10">
+          {benefits.map(({ icon: Icon, title: benefitTitle, description }) => (
+            <article key={benefitTitle} className="flex gap-4 rounded-2xl border bg-card p-5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-bold">{benefitTitle}</h2>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : null}
+
+      <section className="container space-y-6 py-8 sm:py-12" id="catalogue">
+        {!isBrowsing && data.categories.length > 0 ? (
+          <div className="space-y-4">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Explorer</p>
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Nos rayons</h2>
+              </div>
+              <span className="hidden text-sm text-muted-foreground sm:inline">Choisissez une catégorie</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {data.categories.map((category, index) => (
+                <Link
+                  key={category.id}
+                  href={`/category/${category.slug}${data.selectedStore ? `?store=${data.selectedStore.id}` : ""}`}
+                  className={`group flex min-h-24 items-center justify-between rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md ${index % 4 === 1 ? "bg-[#fff6e9]" : index % 4 === 2 ? "bg-[#eef4e8]" : "bg-card"}`}
+                >
+                  <span className="pr-2 font-bold leading-snug">{category.name}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm transition-transform group-hover:translate-x-1">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-4">
           <div>
-            <p className="text-sm font-semibold text-primary">À découvrir</p>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">
+              {data.search ? "Votre recherche" : data.selectedCategory ? "Dans ce rayon" : "La sélection du magasin"}
+            </p>
             <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
           </div>
           {!data.errors.length && data.products.length ? (
@@ -92,41 +188,34 @@ export default async function HomePage({
 
         {data.errors.length ? <CatalogNotice /> : null}
         {!data.errors.length ? (
-          <ProductGrid
-            products={data.products}
-            categories={data.categories}
-            storeId={data.selectedStore?.id}
-          />
+          <ProductGrid products={data.products} categories={data.categories} storeId={data.selectedStore?.id} />
         ) : data.products.length ? (
-          <ProductGrid
-            products={data.products}
-            categories={data.categories}
-            storeId={data.selectedStore?.id}
-          />
+          <ProductGrid products={data.products} categories={data.categories} storeId={data.selectedStore?.id} />
         ) : null}
       </section>
 
-      <section className="border-y bg-secondary/60">
-        <div className="container flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+      <section className="border-y bg-[#f5f7f1]">
+        <div className="container flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:py-10">
           <div>
-            <p className="font-bold">Vous cherchez quelque chose en particulier ?</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Explorez les rayons de Nova Market.
-            </p>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Nova Market · Schiltigheim</p>
+            <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">Prêt à remplir votre panier ?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Parcourez les rayons et préparez votre retrait en magasin.</p>
           </div>
-          <Link
-            href="#catalogue"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-          >
-            Voir le catalogue <ArrowRight className="h-4 w-4" />
+          <Link href="#catalogue" className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90">
+            Voir les produits <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
-      <footer className="container flex flex-col gap-3 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <span className="font-bold text-foreground">Nova Market</span>
-        <span>103 Route de Bischwiller, 67300 Schiltigheim</span>
-        <span>© {new Date().getFullYear()} Nova Market</span>
+      <footer className="container flex flex-col gap-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <span className="font-extrabold text-foreground">Nova Market</span>
+          <p className="mt-1">Votre commerce de proximité à Schiltigheim.</p>
+        </div>
+        <div className="flex flex-col gap-1 sm:text-right">
+          <span>103 Route de Bischwiller, 67300 Schiltigheim</span>
+          <span>© {new Date().getFullYear()} Nova Market</span>
+        </div>
       </footer>
     </main>
   );
