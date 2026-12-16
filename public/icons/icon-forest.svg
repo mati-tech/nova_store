@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Nova Market">
+  <rect width="512" height="512" rx="112" fill="#176B24"/>
+  <g transform="rotate(-8 256 256)">
+    <path d="M256 128c-70 18-118 70-118 142 0 14 3 28 9 40 44-6 86-30 114-70 8-11 19-14 30-9-26 44-70 74-120 84 20 20 48 29 85 29 72 0 130-58 130-130 0-86-58-158-130-186z" fill="#ffffff"/>
+    <path d="M300 86l18 40 40 18-40 18-18 40-18-40-40-18 40-18z" fill="#F9A21B"/>
+  </g>
+</svg>
