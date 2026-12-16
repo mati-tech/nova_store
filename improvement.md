@@ -576,3 +576,11 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - Refined the cart empty state, item-image placeholders, page hierarchy, summary panel, and checkout call to action for mobile and desktop.
 - Browser-displayed cart totals remain estimates only. Server/database pricing, stock, and checkout validation remain authoritative.
 - No database schema, product data, pricing, stock, fulfillment, payment, or customer/order records changed.
+
+
+## Checkout presentation (2026-12-16)
+
+- Improved the Click & Collect checkout page hierarchy, explanatory copy, and pickup/payment summary presentation.
+- Kept pickup-only fulfillment and pay-at-store behavior unchanged. No online payment or delivery claims were introduced.
+- Preserved the fail-closed behavior when Turnstile is not configured and the existing server-side validation/rate limits.
+- No database schema, product data, pricing, stock, fulfillment, payment, or customer/order records changed.
