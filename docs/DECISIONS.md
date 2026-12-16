@@ -1,3 +1,7 @@
+## Phase 6 checkout — second CI feedback (2026-12-16)
+
+- GitHub Actions run #106 passed ESLint and failed TypeScript: generated Supabase RPC types require string values for customer email/note, and strict indexed access flagged possibly undefined hour/minute array values. The server action now sends empty strings for optional contact fields (the SQL function normalizes them to null) and the slot parser supplies numeric defaults. Unit tests and build did not run; rerun CI.
+
 ## Phase 6 checkout — initial CI feedback (2026-12-16)
 
 - GitHub Actions run #105 for the first checkout commit installed dependencies successfully but failed at ESLint: one `prefer-const` finding and two unescaped French apostrophes. Typecheck, unit tests and build were skipped. A follow-up commit fixes the reported lint issues; the workflow must be rerun before the feature is review-ready.

@@ -264,3 +264,5 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 
 
 - **CI follow-up (2026-12-16):** First push run #105 failed during ESLint only (prefer-const in checkout slot array and unescaped apostrophes in two French text nodes). These lint findings are being corrected in the next commit; typecheck, unit tests and build were skipped by the workflow and remain unverified.
+
+- **CI follow-up #106 (2026-12-16):** ESLint passed. TypeScript found two RPC argument nullability mismatches (generated function types require strings) and four possibly-undefined time components. These are being corrected; unit tests and build were skipped and remain pending.
