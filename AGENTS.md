@@ -17,7 +17,7 @@ Nova Market is a French-language grocery store website and installable PWA for a
 ## Current implementation state
 
 - Public storefront exists: homepage, category pages, product detail pages, search, product prices formatted from integer cents, and branded fallback tiles for missing images.
-- Auth/setup exists: login, first-run owner setup, Supabase session middleware, and staff-protected admin layout.
+- Authentication: login, Supabase session middleware, and staff-protected admin layout exist. Public self-service setup/registration is disabled: `/setup` redirects to `/login`; administrators are provisioned through the existing owner-controlled team flow or Supabase.
 - Admin settings exists: store/settings/hours/closures management with owner-only server actions and audit logging.
 - Catalog admin exists: staff can create/edit categories and products; slugs are generated from French names when omitted; visibility/order, euro-entered prices (stored as integer cents), descriptions, category, unit, VAT, SKU, barcode, origin, featured/halal flags and active status are supported.
 - Per-store stock availability is managed through the existing `store_stock` table, with audit-log entries.
@@ -27,9 +27,10 @@ Nova Market is a French-language grocery store website and installable PWA for a
 
 ## Next work — recommended order
 
-1. **Finish catalog administration**
-   - Product/category archive actions and product image upload have been added on `phase-4-catalog-completion` (PR #6); merge only after CI passes and review confirms the UI.
-   - Still add CSV catalog import with validation, preview/error reporting, and safe handling of invalid rows. Reuse existing validation and server-side authorization patterns.
+1. **Catalogue follow-ups**
+   - Product/category archive actions and the product image uploader are already merged (PR #6). Do not reimplement them.
+   - CSV catalogue import is not present in the current admin UI; consider it a later catalogue enhancement.
+   - Review candidate product photos and upload only verified, correctly matched assets. Do not bulk-attach unreviewed search results.
 2. **Implement customer cart and checkout (planned Phase 6)**
    - Support guest checkout unless existing product decisions say otherwise.
    - Recalculate all prices, stock, delivery eligibility/fees, minimum order, and totals on the server. Never trust client-submitted prices or totals.
@@ -53,13 +54,13 @@ Do not assume these tasks are already complete. Inspect the current `main` branc
 - Preserve audit logging for staff/admin mutations.
 - Avoid destructive changes to order history. Check schema foreign keys and existing RLS policies before changing tables or deleting records.
 - Keep secrets out of commits, logs, screenshots, and user-facing output.
-- Do not bypass login/setup or weaken admin authorization to make preview/deployment easier. The authenticated admin shell and setup/login routes were deliberately restored.
+- Do not bypass login or weaken admin authorization to make preview/deployment easier. Public `/setup` is intentionally disabled; do not restore public self-service registration without an explicit product/security decision.
 - Update `docs/DECISIONS.md` when making meaningful schema, security, product, or deployment decisions.
 
 ## Environment and deployment notes
 
 - Required Supabase variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
-- `SUPABASE_SERVICE_ROLE_KEY` must be configured as a secret in Render for the first-run setup flow. The owner must add/verify this in the Render dashboard; agents cannot infer or retrieve secret values.
+- `SUPABASE_SERVICE_ROLE_KEY` is required only for trusted server-side admin operations that use the Supabase Auth Admin API (such as staff account provisioning). Keep it secret; the owner must configure/verify it in Render.
 - Also configure `NEXT_PUBLIC_SITE_URL` to the deployed site URL.
 - Render should deploy branch `main`. After pushing/merging, verify the Render deploy actually starts and succeeds; a GitHub merge alone does not prove deployment succeeded.
 - Historical Render build configuration documented in `docs/DECISIONS.md` used pnpm 9.12.0. Check the live service settings before changing build/start commands.
@@ -193,3 +194,36 @@ Use the actual code and acceptance criteria to confirm phase labels; do not trea
 - Verify deployment and CI status independently; report merge, checks, and production deployment as separate facts.
 - For the next product-catalogue task, inspect the actual 108-image archive and product records, produce a reviewed product-to-image manifest, reject ambiguous/mismatched photos, then determine a supported Storage upload path. Do not modify production product image URLs until matches are approved and uploads are verified.
 - After each implementation commit, update this file and `docs/DECISIONS.md` where a meaningful decision was made, following the mandatory protocol above.
+
+
+## Verified state refresh — Phase 6 kickoff (2026-12-16)
+
+This section records a fresh inspection after PR #12. It supersedes conflicting older progress notes above; preserve the historical entries but do not rely on stale claims.
+
+### Repository and CI
+- `main` currently points to `5a9d8ba4512a96c03bcd0ec7b20b2053dff6d05a` (PR #12 merge).
+- GitHub Actions CI run #95 for that exact `main` commit completed successfully. This confirms the configured CI workflow only; it does not prove a Render deployment.
+- Render production deployment was not verified during this inspection.
+
+### Catalogue and images
+- The live `public.products` table currently contains 49 products; the latest query found one non-null `image_url` and 48 null `image_url` values. Recheck before any future bulk operation.
+- Apify dataset `Qg6SrKKXgRQyoVGuO` remains readable and contains 113 candidate result records. A sample review showed unsuitable matches (including recipe imagery for packaged products and generic/unrelated Red Bull imagery). Do not upload or attach these without per-product visual and source/licensing review.
+- The historical actor run ID could not be resolved in the connected Apify account during this inspection. The dataset itself was accessible.
+- No Supabase Storage binary-upload action was exposed by the currently connected tools during this inspection. Do not claim files were uploaded. The existing admin product image uploader remains the supported manual in-app route.
+
+### Customer ordering — verified starting point
+- No customer `/cart` or `/checkout` route exists in the current `src/app` tree. The storefront header still displays “Panier bientôt”, and product detail pages state that online ordering is not yet available.
+- `src/app/admin/orders/page.tsx` is still a placeholder (“Bientôt disponible”).
+- Migrations `0003_orders.sql` and `0004_functions.sql` already define orders/order_items and the transactional `create_order()` RPC. It recalculates product prices, checks active products and out-of-stock flags, applies delivery-zone fee/minimum rules, and snapshots item names/prices. Review and harden its store/fulfillment/slot validation before exposing checkout; do not trust browser totals.
+- Live ordering setting currently has `pickup_enabled: true`, `delivery_enabled: false`, 60-minute lead time, 30-minute slot length, and 8 orders per slot. The live store row has pickup and delivery offers enabled, but there are no active delivery zones. Treat delivery as unavailable until settings and zones are explicitly configured and verified.
+- Store hours currently show Monday–Saturday 09:00–20:00 and Sunday closed. Recheck live settings before deriving available pickup slots.
+- Phase 6 should begin with a guest-friendly cart and Click & Collect checkout using pay-at-store only. Keep delivery and online payment disabled until their operational rules/providers are confirmed. Ensure the database enforces slot capacity and store/fulfillment eligibility transactionally before accepting orders.
+
+### Next agent handoff — ordered tasks
+1. Inspect `src/lib/storefront/queries.ts`, root layout, auth/server-client patterns, all relevant migrations and current RLS policies before implementation.
+2. Implement a persistent client cart and accessible add/remove/quantity controls; preserve selected store context and show accurate server-derived product names/prices on checkout.
+3. Implement a server-validated pickup checkout that calls `create_order()` only; use guest checkout and `pay_at_store`, and never accept client-supplied prices or totals.
+4. Before enabling slot selection, harden the RPC in a new migration to validate active store, pickup eligibility, opening hours/closures, lead time and max orders per slot under concurrency. Keep delivery disabled while no active delivery zones exist.
+5. Add confirmation page using order number and an appropriately protected public token; avoid exposing customer data through guessable identifiers.
+6. Add tests for cart math/state, checkout validation, RPC failure mapping, slot capacity/concurrency and RLS. Update this file and `docs/DECISIONS.md` in every implementation commit.
+7. Build staff order operations only after customer order creation is verified; the current admin orders page is a placeholder.
