@@ -49,6 +49,14 @@ export default async function CheckoutPage() {
     const now = Date.now();
     const today = localDateInTimeZone(new Date(), timeZone);
     const base = new Date(`${today}T12:00:00Z`);
+    const slotLabelFormatter = new Intl.DateTimeFormat("fr-FR", {
+      timeZone,
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
     for (let dayOffset = 0; dayOffset < 14; dayOffset += 1) {
       const day = new Date(base);
@@ -81,14 +89,7 @@ export default async function CheckoutPage() {
 
         slots.push({
           value: slot.toISOString(),
-          label: new Intl.DateTimeFormat("fr-FR", {
-            timeZone,
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            hour: "2-digit",
-            minute: "2-digit",
-          }).format(slot),
+          label: slotLabelFormatter.format(slot),
         });
       }
     }
