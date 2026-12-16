@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getCurrentUser, isStaffRole } from "@/lib/auth";
 import { formatPrice } from "@/lib/pricing";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { changeOrderStatusAction } from "../actions";
+import { changeOrderStatusAction, saveStaffOrderNoteAction } from "../actions";
 import {
   getNextOrderStatuses,
   ORDER_STATUS_LABELS,
@@ -16,6 +18,7 @@ export const metadata = { title: "Détail de la commande" };
 export const dynamic = "force-dynamic";
 
 type PageParams = Promise<{ id: string }>;
+type SearchParams = Promise<{ note?: string; error?: string }>;
 
 function formatDate(value: string | null, timeZone: string | null) {
   if (!value) return "À confirmer";
@@ -43,9 +46,12 @@ function statusClass(status: OrderStatus) {
   }
 }
 
-export default async function OrderDetailsPage({ params }: { params: PageParams }) {
+export default async function OrderDetailsPage({ params, searchParams }: { params: PageParams; searchParams: SearchParams }) {
   const { id } = await params;
+  const query = await searchParams;
   if (!z.string().uuid().safeParse(id).success) notFound();
+  const user = await getCurrentUser();
+  if (!user || !isStaffRole(user.role)) notFound();
 
   const supabase = await createClient();
   const { data: order, error } = await supabase
@@ -61,6 +67,12 @@ export default async function OrderDetailsPage({ params }: { params: PageParams 
   const { data: store } = order.store_id
     ? await supabase.from("stores").select("name, timezone").eq("id", order.store_id).maybeSingle()
     : { data: null };
+
+  const admin = createAdminClient();
+  const { data: noteEvents } = await admin.from("audit_log")
+    .select("id, created_at, diff")
+    .eq("entity", "order").eq("entity_id", id).eq("action", "staff_note_updated")
+    .order("created_at", { ascending: false }).limit(20);
 
   const nextStatuses = getNextOrderStatuses(order.status);
   const history = [...order.order_status_history].sort(
@@ -87,6 +99,10 @@ export default async function OrderDetailsPage({ params }: { params: PageParams 
         </div>
       </div>
 
+      {query.note === "saved" ? <p role="status" className="rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">Note interne enregistrée.</p> : null}
+      {query.note === "unchanged" ? <p role="status" className="rounded-md border p-3 text-sm text-muted-foreground">Aucun changement : la note est identique.</p> : null}
+      {query.error === "note" ? <p role="alert" className="rounded-md border border-destructive/40 p-3 text-sm text-destructive">Impossible d’enregistrer la note interne.</p> : null}
+      {query.error === "note_audit" ? <p role="alert" className="rounded-md border border-destructive/40 p-3 text-sm text-destructive">La note a été enregistrée, mais son historique n’a pas pu être sauvegardé. Prévenez le responsable.</p> : null}
       <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
         <div className="space-y-5">
           <Card>
@@ -147,6 +163,36 @@ export default async function OrderDetailsPage({ params }: { params: PageParams 
                   </li>
                 ))}
               </ul>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle>Note interne de l’équipe</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <form action={saveStaffOrderNoteAction} className="space-y-3">
+                <input type="hidden" name="order_id" value={order.id} />
+                <label className="grid gap-2 text-sm font-medium">
+                  Note privée (visible uniquement par l’équipe)
+                  <textarea name="staff_note" rows={5} maxLength={2000} defaultValue={order.staff_note ?? ""} placeholder="Ex. : appeler le client avant la préparation…" className="w-full rounded-md border bg-background p-3 text-sm" />
+                </label>
+                <p className="text-xs text-muted-foreground">2 000 caractères maximum. N’inscrivez pas de données bancaires ou médicales.</p>
+                <Button type="submit">Enregistrer la note</Button>
+              </form>
+              {noteEvents?.length ? (
+                <div className="border-t pt-4">
+                  <h3 className="text-sm font-semibold">Historique des modifications</h3>
+                  <ol className="mt-3 space-y-3">
+                    {noteEvents.map((event) => {
+                      const diff = event.diff as { previous_note?: string | null; staff_note?: string | null } | null;
+                      return <li key={event.id} className="rounded-lg bg-secondary/60 p-3 text-sm">
+                        <p className="text-xs text-muted-foreground">{formatDate(event.created_at, store?.timezone ?? null)} · Équipe</p>
+                        {diff?.previous_note ? <p className="mt-2 text-xs text-muted-foreground">Précédente : {diff.previous_note}</p> : null}
+                        {diff?.staff_note ? <p className="mt-1 whitespace-pre-wrap">{diff.staff_note}</p> : <p className="mt-1 italic text-muted-foreground">Note effacée</p>}
+                      </li>;
+                    })}
+                  </ol>
+                </div>
+              ) : null}
             </CardContent>
           </Card>
 

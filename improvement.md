@@ -618,3 +618,11 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - The detail page displays customer contact, pickup/fulfillment slot, item snapshots and optional item notes, authoritative totals, payment state, and status history.
 - Status changes continue through the existing database function and staff authorization checks. No order creation or live business-data changes were performed.
 - Remaining Phase 5 work: staff-only internal notes with audit logging, order search and pagination, and authorized browser verification. Inventory reservation and delivery rules require separate business-policy review.
+
+
+## Staff order queue follow-up (2026-12-16)
+
+- Added search by order number, customer name, and phone, plus server-side pagination (20 orders per page) while preserving status filters.
+- Added staff-only private order notes using the existing `orders.staff_note` field, with revision history in the existing `audit_log` table.
+- No schema migration or test order was required.
+- Remaining: verify search/pagination edge cases, note access and audit history, and status transitions in an authorized browser session. Then review inventory/slot correctness.

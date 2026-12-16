@@ -83,3 +83,13 @@
 - The detail page reads through the session-aware Supabase client and relies on the existing staff authorization in the admin layout plus the existing RLS policies. It does not use the service-role client.
 - Existing database status transitions remain authoritative through `change_order_status()`, which checks staff role, locks the order row, validates the transition, and writes status history transactionally.
 - No schema or business rules changed. Pickup-only fulfillment, pay-at-store, and the existing order data remain unchanged.
+
+
+## Staff order search and private notes (2026-12-16)
+
+- The staff queue supports searching by order number, customer name, and phone, with 20 results per page. Search and status filters persist through pagination.
+- Private staff notes reuse the existing nullable `orders.staff_note` field; no migration was required.
+- Note changes are authorized by a server-side staff/owner role check and written through the server-only service-role client because current order RLS does not grant staff direct update access.
+- Each revision is recorded in `audit_log` with previous and new note values. The detail page shows the latest 20 revisions, read server-side only after staff role validation.
+- Status-change audit records are also written through the server-only admin client. Status transition authority remains in the existing database function.
+- No customer/order data was changed and no test order was created.

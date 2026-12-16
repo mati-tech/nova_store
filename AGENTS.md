@@ -30,7 +30,7 @@ Nova Market is a French-language grocery store website and installable PWA for a
 
 ## Next work — current priority (verified 2026-12-16)
 
-1. **Complete staff order operations.** The current order queue supports status filters and staff-validated transitions. The current increment adds a compact queue and a dedicated order detail page with customer contact, pickup slot, item snapshots, totals, and status history. Next: add safe order search/pagination, staff-only internal notes with audit history, and verify status transitions in an authorized browser session without creating test orders.
+1. **Complete staff order operations.** The current order queue supports status filters and staff-validated transitions. The current increment adds a compact queue and a dedicated order detail page with customer contact, pickup slot, item snapshots, totals, and status history. Added order search by order number/name/phone, 20-item pagination, staff-only internal notes, and an audit trail for note revisions. Next: authorized browser verification of order list/details and status/note actions without creating test orders.
 2. **Verify customer checkout end-to-end without submitting an order.** Inspect cart hydration, product add-to-cart, checkout form validation, Turnstile, and confirmation routing. Do not create a real order.
 3. **Re-check rollout configuration.** Migration 0010 is applied and verified. Confirm current Render Turnstile site/secret configuration before enabling public checkout; keep checkout fail-closed when either is absent.
 4. **Inventory and fulfillment correctness.** Review stock reservation/deduction timing and slot capacity behavior. Do not invent business policy or change delivery/payment availability; pickup-only and pay-at-store remain the approved configuration.
@@ -566,3 +566,13 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - No migration, order/customer/product data mutation, test order, payment, delivery, or stock change was performed.
 - Verification at commit time: inspected the live migration history, `change_order_status()` definition, and relevant RLS policies. Local lint/typecheck/test/build were not run in this environment; GitHub Actions and Render must be checked after the push.
 - Next: verify the new page against an authorized staff session, then add order search/pagination and staff-only internal notes with audit logging.
+
+
+## Order queue search, pagination and internal notes (2026-12-16)
+
+- Added order search by order number, customer name, and phone, with 20 results per page. Search terms and status filters persist through pagination.
+- Search text is normalized and stripped to letters, digits, and whitespace before being used in the PostgREST OR filter.
+- Staff can save private order notes (maximum 2,000 characters) on the order detail page. The server action checks the signed-in staff/owner role and uses the server-only service-role client because current order RLS is read-only.
+- Each note revision records previous and new values in `audit_log`; the detail page displays the latest 20 revisions after a staff-role check.
+- Status-change audit entries now use the server-only admin client because normal audit-log RLS does not grant staff insert access. The database status RPC remains authoritative.
+- No migration, test order, or live customer/order mutation was performed. CI and Render checks remain required; authorized browser verification is outstanding.
