@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, MapPin } from "lucide-react";
+import { BadgeCheck, ImageOff, MapPin, PackageCheck, ShoppingBasket } from "lucide-react";
 import { CatalogNotice } from "@/components/storefront/catalog-notice";
 import { StorefrontHeader } from "@/components/storefront/storefront-header";
 import { AddToCartButton } from "@/components/storefront/ordering";
@@ -93,7 +93,7 @@ export default async function ProductPage({
         ) : null}
         {data.product ? (
           <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
-            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-br from-secondary to-primary/10">
+            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[2rem] border bg-gradient-to-br from-[#eef4e8] via-[#f8f6ee] to-[#f8e6d1] shadow-sm">
               {imageUrl ? (
                 <Image
                   src={imageUrl}
@@ -104,23 +104,32 @@ export default async function ProductPage({
                   unoptimized
                 />
               ) : (
-                <div className="max-w-sm p-8 text-center">
+                <div className="relative flex max-w-md flex-col items-center p-8 text-center">
+                  <div className="absolute -right-20 -top-20 h-52 w-52 rounded-full border-[28px] border-white/35" />
+                  <div className="absolute -bottom-24 -left-20 h-56 w-56 rounded-full border-[32px] border-white/30" />
+                  <span className="relative flex h-24 w-24 items-center justify-center rounded-[1.75rem] border border-white/80 bg-white/80 text-primary shadow-lg backdrop-blur">
+                    <ImageOff className="h-10 w-10" />
+                  </span>
                   {data.category ? (
-                    <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">
+                    <span className="relative mt-6 rounded-full bg-white/75 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                       {data.category.name}
                     </span>
                   ) : null}
-                  <p className="mt-5 text-4xl font-black leading-tight sm:text-5xl">
+                  <p className="relative mt-4 text-3xl font-black leading-tight text-[#233322] sm:text-4xl">
                     {data.product.name}
                   </p>
-                  <p className="mt-3 text-sm text-muted-foreground">Nova Market · Schiltigheim</p>
+                  <p className="relative mt-3 text-sm font-medium text-[#526052]">Photo du produit à venir</p>
+                  <span className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-white/75 px-4 py-2 text-xs font-semibold text-[#526052]">
+                    <PackageCheck className="h-4 w-4 text-primary" />
+                    Nova Market · Schiltigheim
+                  </span>
                 </div>
               )}
             </div>
             <div className="flex flex-col items-start justify-center">
               {data.category ? (
                 <Link
-                  href={`/category/${data.category.slug}`}
+                  href={selectedStore ? `/category/${data.category.slug}?store=${selectedStore.id}` : `/category/${data.category.slug}`}
                   className="text-sm font-semibold text-primary hover:underline"
                 >
                   {data.category.name}
@@ -134,13 +143,8 @@ export default async function ProductPage({
                   <BadgeCheck className="h-4 w-4" /> Certifié halal
                 </span>
               ) : null}
-              <p className="mt-6 text-3xl font-black text-primary">
-                {formatPrice(data.product.price_cents)}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {data.product.unit_label ??
-                  (data.product.unit_type === "weight" ? "par kg" : "par pièce")}
-                {" · "}TVA incluse
+              <p className="mt-3 text-sm text-muted-foreground">
+                Informations et disponibilité confirmées lors de la validation de votre commande.
               </p>
               {data.product.description ? (
                 <p className="mt-6 max-w-prose leading-relaxed text-muted-foreground">
@@ -160,7 +164,24 @@ export default async function ProductPage({
                   </p>
                 </div>
               </div>
-              <div className="mt-6 w-full max-w-sm"><AddToCartButton product={data.product}/></div>
+              <div className="mt-8 w-full max-w-md rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Prix en magasin</p>
+                    <p className="mt-1 text-2xl font-black text-primary">{formatPrice(data.product.price_cents)}</p>
+                  </div>
+                  <span className="rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-secondary-foreground">
+                    {data.product.unit_label ?? (data.product.unit_type === "weight" ? "par kg" : "par pièce")}
+                  </span>
+                </div>
+                <div className="mt-4">
+                  <AddToCartButton product={data.product} />
+                </div>
+                <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+                  <ShoppingBasket className="h-3.5 w-3.5" />
+                  Ajoutez-le à votre panier pour préparer votre retrait en magasin.
+                </p>
+              </div>
             </div>
           </div>
         ) : null}
