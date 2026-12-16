@@ -98,3 +98,25 @@ docs/
 Built in phases (see `docs/DECISIONS.md` for status): scaffold → database →
 auth & setup wizard → admin settings → catalog admin → storefront → cart &
 checkout → realtime admin orders → PWA → Stripe (optional) → hardening.
+
+
+## Project documentation and AI agent workflow
+
+Use these documents as the project's source of guidance. Each has a distinct responsibility; do not let them become competing or duplicated specifications.
+
+| Document | Responsibility | When to update |
+| --- | --- | --- |
+| `README.md` | Developer-facing project overview: what Nova Market is, stack, setup, scripts, environment variables, deployment, and links to project guidance. | When setup, dependencies, scripts, architecture overview, deployment, or actual project status changes. |
+| `docs/DECISIONS.md` | Record of approved technical and business decisions, assumptions, their rationale, and unresolved owner questions. | Whenever the owner approves or changes a meaningful project decision. |
+| `improvement.md` | Main implementation and code-review guide for AI coding agents: priorities, quality standards, security requirements, phased roadmap, and definition of done. | When project priorities, constraints, architecture guidance, or acceptance criteria materially change. |
+
+### Required workflow for AI coding agents
+
+1. Read all three documents before making substantial changes.
+2. Inspect the current branch, source code, migrations, tests, and deployment configuration. Documentation describes intent; the repository determines what is actually implemented.
+3. Use `improvement.md` as the main engineering and review checklist. Work in small, reviewable phases rather than rewriting the application all at once.
+4. Never invent business rules. Ask the owner about unresolved decisions and record approved answers in `docs/DECISIONS.md`.
+5. After implementation, update the relevant documentation so it reflects the real code. Keep the README concise and do not copy the full improvement plan into it.
+6. Report files changed, migrations, security implications, tests and build results, remaining risks, and owner decisions still needed.
+
+**Rule:** README explains how developers work with the project; DECISIONS explains why the project is designed and configured this way; improvement.md explains how an AI agent should safely improve and review it.
