@@ -28,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 alt="Nova Market"
                 width={84}
                 height={56}
-                className="h-9 w-auto shrink-0 object-contain sm:h-10"
+                className="h-9 w-auto shrink-0 rounded-lg object-contain sm:h-10"
               />
               <span className="truncate text-sm">Administration</span>
             </Link>

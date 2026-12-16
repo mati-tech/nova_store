@@ -603,3 +603,9 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - The admin content area now has a zero-minimum-width flex layout and responsive spacing so wide page content is less likely to force the viewport horizontally.
 - Admin pages were reviewed for responsive grid and flex breakpoints. No database or business data changes were made.
 - Manual verification on physical mobile devices remains required; CI/build checks are the automated verification gate.
+
+
+## Logo corner treatment (2026-12-17)
+
+- Rounded the displayed Nova Market logo corners in both the storefront header and admin header.
+- The original logo artwork, colors, proportions, and source image remain unchanged; this is a presentation-only clipping treatment.

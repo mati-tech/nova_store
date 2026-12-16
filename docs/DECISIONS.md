@@ -119,3 +119,9 @@
 - Navigation remains role-aware; the settings link is only rendered for owners. The current route is visibly highlighted.
 - The shared admin shell now uses min-width-safe flex containers and smaller mobile padding. Existing admin page forms, cards, filters and product/order lists were reviewed; their responsive breakpoints were retained.
 - This is a presentation/navigation-only change. No database schema, roles, permissions, orders, products, inventory, pricing, or store settings were changed.
+
+
+## Logo corner treatment (2026-12-17)
+
+- Apply rounded corners to the existing logo image in the storefront and admin headers.
+- Keep the original logo artwork and colors unchanged; no redesign or source-image replacement.
