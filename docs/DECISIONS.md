@@ -2,6 +2,14 @@
 
 Short log of notable choices. Newest first.
 
+## Phase 6 kickoff — Customer ordering scope (2026-12-16)
+
+- A fresh inspection confirms that customer cart/checkout routes are not implemented and the admin orders page is still a placeholder. The order schema and `create_order()` RPC already exist, but the RPC must be reviewed and hardened before public checkout is exposed.
+- Initial customer ordering scope is guest checkout for Click & Collect with payment at the store. This matches the current `ordering` setting (`pickup_enabled: true`, `delivery_enabled: false`) and avoids advertising delivery while no active delivery zones exist. Online payment remains optional and out of scope.
+- Pickup slot selection must use the live store hours, closure records, lead-time and capacity settings. The database must enforce eligibility and capacity transactionally; a client-only availability check is insufficient.
+- Live inspection on 2026-12-16 found 49 products and one non-null product image URL. The Apify dataset has 113 candidates, but sampled results include incorrect/generic matches. No unreviewed image will be attached to production products.
+- CI run #95 passed for `main` at `5a9d8ba4512a96c03bcd0ec7b20b2053dff6d05a`; Render deployment was not verified.
+
 ## Phase 4 — Catalog administration (2026-12-16)
 
 - Staff-only server actions create and update categories and products; the role is checked on the server and Supabase RLS remains a second boundary.
