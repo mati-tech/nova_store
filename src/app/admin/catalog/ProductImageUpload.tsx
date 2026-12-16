@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +23,7 @@ export function ProductImageUpload({
 }) {
   const [state, formAction, pending] = useActionState(uploadProductImageAction, initialState);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const visibleImage = previewUrl ?? state.imageUrl ?? imageUrl;
 
   useEffect(() => {
@@ -31,9 +32,15 @@ export function ProductImageUpload({
     };
   }, [previewUrl]);
 
+  useEffect(() => {
+    if (state.status === "success") {
+      setPreviewUrl(null);
+      if (inputRef.current) inputRef.current.value = "";
+    }
+  }, [state.status, state.imageUrl]);
+
   return (
     <form
-      key={state.imageUrl ?? productId}
       action={formAction}
       className="flex flex-col gap-3 border-t pt-3 sm:flex-row sm:items-end"
     >
@@ -50,6 +57,7 @@ export function ProductImageUpload({
         <div className="min-w-0 space-y-1">
           <Label htmlFor={`image-${productId}`}>Photo du produit</Label>
           <Input
+            ref={inputRef}
             id={`image-${productId}`}
             name="image"
             type="file"
