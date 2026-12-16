@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PwaInstallPrompt } from "@/components/pwa-install-prompt";
+import { CartProvider } from "@/components/storefront/ordering";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -39,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <body className="font-sans antialiased">
-        {children}
+        <CartProvider>{children}</CartProvider>
         <PwaInstallPrompt />
       </body>
     </html>

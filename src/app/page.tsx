@@ -48,7 +48,7 @@ export default async function HomePage({
               </h1>
               <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Découvrez une sélection de produits frais et d’épicerie chez Nova Market, à
-                Schiltigheim. La commande en ligne arrive bientôt.
+                Schiltigheim. Composez votre panier et choisissez votre créneau de retrait.
               </p>
             </div>
             <StoreSearch initialValue={data.search} storeId={data.selectedStore?.id} />

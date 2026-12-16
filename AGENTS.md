@@ -244,3 +244,20 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 4. Implement server-derived pickup slot availability from the same hours, closures, lead-time and capacity rules; the RPC remains the final authority.
 5. Add unit/integration/e2e tests, update generated Supabase types only if signatures change, and keep the admin order queue as a separate follow-on.
 6. Include this handoff in every implementation commit, update `docs/DECISIONS.md`, and verify CI and Render separately.
+
+
+## Phase 6 implementation update — customer checkout (2026-12-16)
+
+- **Branch:** `phase-6-customer-checkout`, based on merged PR #14 / commit `0998dbe7a01543a03125c3323cbb26720bf8be74`.
+- **Scope in progress:** guest cart, product add-to-cart controls, checkout form, pickup slot generation from live store hours/closures/settings, transactional `create_order()` submission, and order confirmation page.
+- **Database:** migration `0007_harden_create_order` is recorded as applied in Supabase project `nova`. Existing data was preserved. No test order was created.
+- **Live checkout constraints:** pickup is enabled; delivery is globally disabled; pay-at-store only. Known opening hours are Monday–Saturday 09:00–20:00, Sunday closed, Europe/Paris timezone, 60-minute lead time and 30-minute slots. Re-check live settings before opening orders.
+- **Security design:** cart prices are display-only; checkout submits product IDs and quantities. The database RPC is authoritative for prices, stock, slot eligibility and capacity. The form never accepts client-supplied totals.
+- **Verification:** no local install/build, CI, browser test, live order test, or Render deployment has yet been run for this branch. Do not mark the feature complete until checks pass.
+
+### Next agent handoff — Phase 6
+1. Review cart persistence, checkout server action, timezone conversion and accessibility/quantity edge cases.
+2. Verify malformed IDs/quantities, stale store IDs and unavailable slots are rejected; verify cart clears only after successful order confirmation.
+3. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`; add cart/checkout unit and E2E coverage. Do not create a real order in the connected database without explicit test authorization.
+4. Check GitHub Actions for the feature branch, fix failures, then open a PR to `main`. Do not merge or deploy without review.
+5. Keep delivery disabled and online payments out of scope until delivery zones/rules and payment provider are confirmed.

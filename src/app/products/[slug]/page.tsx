@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { BadgeCheck, MapPin } from "lucide-react";
 import { CatalogNotice } from "@/components/storefront/catalog-notice";
 import { StorefrontHeader } from "@/components/storefront/storefront-header";
+import { AddToCartButton } from "@/components/storefront/ordering";
 import { formatPrice } from "@/lib/pricing";
 import { getProductData } from "@/lib/storefront/queries";
 
@@ -157,9 +158,7 @@ export default async function ProductPage({
                   </p>
                 </div>
               </div>
-              <p className="mt-6 rounded-lg bg-secondary px-4 py-3 text-sm text-secondary-foreground">
-                La commande en ligne sera bientôt disponible. Retrouvez ce produit en magasin.
-              </p>
+              <div className="mt-6 w-full max-w-sm"><AddToCartButton product={data.product}/></div>
             </div>
           </div>
         ) : null}

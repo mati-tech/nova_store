@@ -1,3 +1,11 @@
+## Phase 6 — Customer cart and guest Click & Collect checkout (2026-12-16)
+
+- Implementation started on feature branch `phase-6-customer-checkout`, based on merged PR #14 / commit `0998dbe7a01543a03125c3323cbb26720bf8be74`.
+- Initial scope is guest checkout for Click & Collect with payment in store. Delivery and online payments remain disabled/out of scope until the owner configures delivery zones and confirms a payment provider.
+- Cart contents are stored in the visitor's browser. The browser sends product IDs and quantities only; the database `create_order()` RPC is authoritative for prices, stock, slot eligibility, capacity and order-item snapshots.
+- Pickup slot choices use the selected store timezone, opening hours, closure records, lead time and slot length. Capacity is finally enforced by the database when submitting; a displayed slot may become full before submission.
+- No test order has been submitted to the connected database. CI, local checks and Render deployment remain unverified for this branch.
+
 # Decisions & assumptions
 
 Short log of notable choices. Newest first.
