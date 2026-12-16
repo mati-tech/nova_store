@@ -244,3 +244,43 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 4. Implement server-derived pickup slot availability from the same hours, closures, lead-time and capacity rules; the RPC remains the final authority.
 5. Add unit/integration/e2e tests, update generated Supabase types only if signatures change, and keep the admin order queue as a separate follow-on.
 6. Include this handoff in every implementation commit, update `docs/DECISIONS.md`, and verify CI and Render separately.
+
+
+## Phase 6 implementation update — customer checkout (2026-12-16)
+
+- **Branch:** `phase-6-customer-checkout`, based on merged PR #14 / commit `0998dbe7a01543a03125c3323cbb26720bf8be74`.
+- **Scope in progress:** guest cart, product add-to-cart controls, checkout form, pickup slot generation from live store hours/closures/settings, transactional `create_order()` submission, and order confirmation page.
+- **Database:** migration `0007_harden_create_order` is recorded as applied in Supabase project `nova`. Existing data was preserved. No test order was created.
+- **Live checkout constraints:** pickup is enabled; delivery is globally disabled; pay-at-store only. Known opening hours are Monday–Saturday 09:00–20:00, Sunday closed, Europe/Paris timezone, 60-minute lead time and 30-minute slots. Re-check live settings before opening orders.
+- **Security design:** cart prices are display-only; checkout submits product IDs and quantities. The database RPC is authoritative for prices, stock, slot eligibility and capacity. The form never accepts client-supplied totals.
+- **Verification:** GitHub Actions run #108 passed dependency installation, ESLint, TypeScript, the existing unit-test suite, and production build. No local run, checkout-specific unit/E2E coverage, browser test, live order test, or Render deployment has been run. Do not mark production-ready until those are addressed.
+
+### Next agent handoff — Phase 6
+1. Review cart persistence, checkout server action, timezone conversion and accessibility/quantity edge cases.
+2. Verify malformed IDs/quantities, stale store IDs and unavailable slots are rejected; verify cart clears only after successful order confirmation.
+3. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`; add cart/checkout unit and E2E coverage. Do not create a real order in the connected database without explicit test authorization.
+4. Check GitHub Actions for the feature branch, fix failures, then open a PR to `main`. Do not merge or deploy without review.
+5. Keep delivery disabled and online payments out of scope until delivery zones/rules and payment provider are confirmed.
+
+
+- **CI follow-up (2026-12-16):** First push run #105 failed during ESLint only (prefer-const in checkout slot array and unescaped apostrophes in two French text nodes). These lint findings are being corrected in the next commit; typecheck, unit tests and build were skipped by the workflow and remain unverified.
+
+- **CI follow-up #106 (2026-12-16):** ESLint passed. TypeScript found two RPC argument nullability mismatches (generated function types require strings) and four possibly-undefined time components. These are being corrected; unit tests and build were skipped and remain pending.
+
+
+## Phase 6 checkout hardening follow-up (2026-12-16)
+
+- Extracted timezone-safe pickup date conversion into `src/lib/storefront/pickup-time.ts`. Non-existent spring-forward local times are rejected; repeated autumn times resolve consistently to the earlier occurrence.
+- Added strict server-side UUID, UTC timestamp, numeric quantity and precision validation in `src/lib/checkout-validation.ts`. Duplicate product IDs are combined before the database RPC call.
+- Added unit coverage for DST transitions, invalid calendar values, malformed cart input, precision limits and duplicate lines. Run CI before treating this follow-up as verified.
+- Supabase migration `0007_harden_create_order` was rechecked in project `nova` and is present in migration history. No test order was created.
+
+
+## Phase 6 hardening verification update (2026-12-16)
+
+- **Current branch head:** `a01c8210cfc58b649c3a9c463d2794306067890a` on `phase-6-customer-checkout`.
+- Added automated unit coverage for Paris timezone conversion across winter/summer and DST gaps/overlaps, strict UUID/UTC timestamp/email validation, quantity precision, duplicate cart lines and quantity limits.
+- GitHub Actions push run #49784979355 and PR run #49784988357 passed: dependency install, ESLint, TypeScript, unit tests and production build.
+- No Playwright/browser checkout run, real Supabase order, rate-limiting implementation, or Render deployment has been completed. Do not treat checkout as launch-ready.
+- Reconfirmed Supabase migration `0007_harden_create_order` exists in project `nova` migration history; no order was created.
+- Supabase security advisor still reports SECURITY DEFINER RPC exposure warnings (including the intended public `create_order`, staff-guarded status/role helpers) and disabled leaked-password protection. Review function grants/guards and enable password protection before public launch; add order abuse/rate limiting before opening checkout.

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck } from "lucide-react";
 import { formatPrice } from "@/lib/pricing";
+import { AddToCartButton } from "./ordering";
 import type { Category, Product } from "@/lib/storefront/queries";
 
 const categoryColors: Record<string, string> = {
@@ -78,6 +79,7 @@ export function ProductCard({
           </div>
         </div>
       </Link>
+      <div className="px-4 pb-4"><AddToCartButton product={product}/></div>
     </article>
   );
 }

@@ -1,3 +1,25 @@
+## Phase 6 checkout — CI verification (2026-12-16)
+
+- GitHub Actions run #108 passed for commit `adf335a3cf389168953752348ba6752740a953bb`: dependency installation, ESLint, TypeScript, existing unit tests and production build.
+- The existing unit suite does not yet include dedicated cart/checkout coverage. No Playwright/browser checkout test or real Supabase order test was run. Render deployment is not verified.
+- PR #15 remains a draft pending code review and safe staging checkout validation.
+
+## Phase 6 checkout — second CI feedback (2026-12-16)
+
+- GitHub Actions run #106 passed ESLint and failed TypeScript: generated Supabase RPC types require string values for customer email/note, and strict indexed access flagged possibly undefined hour/minute array values. The server action now sends empty strings for optional contact fields (the SQL function normalizes them to null) and the slot parser supplies numeric defaults. Unit tests and build did not run; rerun CI.
+
+## Phase 6 checkout — initial CI feedback (2026-12-16)
+
+- GitHub Actions run #105 for the first checkout commit installed dependencies successfully but failed at ESLint: one `prefer-const` finding and two unescaped French apostrophes. Typecheck, unit tests and build were skipped. A follow-up commit fixes the reported lint issues; the workflow must be rerun before the feature is review-ready.
+
+## Phase 6 — Customer cart and guest Click & Collect checkout (2026-12-16)
+
+- Implementation started on feature branch `phase-6-customer-checkout`, based on merged PR #14 / commit `0998dbe7a01543a03125c3323cbb26720bf8be74`.
+- Initial scope is guest checkout for Click & Collect with payment in store. Delivery and online payments remain disabled/out of scope until the owner configures delivery zones and confirms a payment provider.
+- Cart contents are stored in the visitor's browser. The browser sends product IDs and quantities only; the database `create_order()` RPC is authoritative for prices, stock, slot eligibility, capacity and order-item snapshots.
+- Pickup slot choices use the selected store timezone, opening hours, closure records, lead time and slot length. Capacity is finally enforced by the database when submitting; a displayed slot may become full before submission.
+- No test order has been submitted to the connected database. CI, local checks and Render deployment remain unverified for this branch.
+
 # Decisions & assumptions
 
 Short log of notable choices. Newest first.
@@ -190,3 +212,19 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 - Added a migration draft to harden `create_order()` before checkout is exposed. It requires an active store, checks store-level and global fulfillment flags, restricts payment to pay-at-store, validates pickup/delivery slots against local opening hours and closure dates, enforces lead time and slot alignment, serializes capacity checks with a row lock, validates item quantities/products, and recalculates totals from current database prices.
 - The migration is in the feature branch for review and has not been applied to the production Supabase project. Customer cart/checkout UI and order confirmation are still not implemented.
 - Important current-state mismatch: the store row advertises delivery, but the global ordering setting disables it. The RPC must honor both, so delivery remains unavailable.
+
+
+## Phase 6 checkout hardening follow-up (2026-12-16)
+
+- Review found the original wall-clock-to-UTC conversion did not verify round-trip local time and could silently shift a nonexistent DST time. Conversion now tests timezone offsets, rejects spring-forward gaps and resolves autumn overlaps to the earlier instant.
+- Server action now accepts canonical UUIDs, UTC ISO timestamps and numeric quantities with at most three decimal places (matching the database quantity format); repeated product IDs are aggregated before RPC submission.
+- Added unit tests for timezone conversion and malformed cart payloads. These tests are pending CI execution; no live checkout or order was submitted.
+- Confirmed Supabase project `nova` migration history contains `0007_harden_create_order` (version `20261216102714`).
+
+
+## Phase 6 hardening verification (2026-12-16)
+
+- Added pure timezone conversion that rejects nonexistent spring-forward wall-clock times and deterministically selects the earlier autumn overlap. Added strict server-side cart, UUID, UTC timestamp and optional-email validation; duplicate product quantities are combined and rounded to the database's three-decimal quantity precision.
+- CI runs #49784979355 (push) and #49784988357 (pull request) passed install, ESLint, TypeScript, unit tests and production build on commit `a01c8210cfc58b649c3a9c463d2794306067890a`.
+- Supabase migration `0007_harden_create_order` is present in project `nova` history. No test order was created. No browser checkout, live order, or Render deployment was performed.
+- Security advisor warnings remain: exposed SECURITY DEFINER functions (the guest `create_order` RPC is intentionally callable by anon; staff status and role helpers contain authorization checks but should be reviewed) and disabled leaked-password protection. Public-order rate limiting/abuse protection remains outstanding.
