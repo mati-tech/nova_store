@@ -102,15 +102,24 @@ export default async function CheckoutPage() {
         stores={stores ?? []}
         selectedStore={store}
       />
-      <section className="container py-8">
-        <Link href="/cart" className="text-sm text-primary">
+      <section className="container max-w-6xl py-8 sm:py-10">
+        <Link href="/cart" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
           ← Retour au panier
         </Link>
-        <h1 className="mt-3 text-3xl font-extrabold">Finaliser ma commande</h1>
-        <p className="mt-2 text-muted-foreground">
-          Retrait Click & Collect · Paiement en magasin
-        </p>
-        <div className="mt-7">
+        <div className="mt-4 max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Dernière étape</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Finaliser ma commande</h1>
+          <p className="mt-3 leading-6 text-muted-foreground">
+            Renseignez vos coordonnées et choisissez le moment où vous souhaitez récupérer vos courses.
+          </p>
+          <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium">
+            <span className="h-2 w-2 rounded-full bg-primary" />
+            Retrait Click & Collect
+            <span className="text-muted-foreground">·</span>
+            Paiement en magasin
+          </div>
+        </div>
+        <div className="mt-8">
           {store && slots.length > 0 ? (
             <CheckoutForm
               storeId={store.id}
@@ -118,8 +127,8 @@ export default async function CheckoutPage() {
               turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
             />
           ) : (
-            <div className="rounded-xl border p-8 text-center">
-              <p>Aucun créneau de retrait n’est disponible pour le moment.</p>
+            <div className="mx-auto max-w-xl rounded-2xl border bg-card p-8 text-center shadow-sm">
+              <p className="text-lg font-bold">Aucun créneau de retrait n’est disponible pour le moment.</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Votre panier est conservé. Vous pouvez revenir à la boutique ou réessayer plus tard.
               </p>
