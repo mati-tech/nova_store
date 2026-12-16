@@ -98,6 +98,41 @@ export default async function CheckoutPage() {
     }
   }
 
+  if (slots.length > 0) {
+    const rawCapacity = Number(config.max_orders_per_slot ?? 8);
+    const maxOrdersPerSlot = Number.isSafeInteger(rawCapacity) && rawCapacity > 0
+      ? rawCapacity
+      : 0;
+
+    if (maxOrdersPerSlot === 0) {
+      capacityCheckFailed = true;
+      slots.length = 0;
+    } else {
+      const nowIso = new Date().toISOString();
+      const horizonIso = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
+      const admin = createAdminClient();
+      const { data: reservations, error: reservationError } = await admin
+        .from("orders")
+        .select("slot_start,status")
+        .eq("store_id", store.id)
+        .gte("slot_start", nowIso)
+        .lt("slot_start", horizonIso);
+
+      if (reservationError) {
+        console.error("Could not verify pickup slot capacity", reservationError.message);
+        capacityCheckFailed = true;
+        slots.length = 0;
+      } else {
+        const availableSlots = filterAvailablePickupSlots(
+          slots,
+          reservations ?? [],
+          maxOrdersPerSlot,
+        );
+        slots.splice(0, slots.length, ...availableSlots);
+      }
+    }
+  }
+
   return (
     <main>
       <StorefrontHeader
@@ -131,7 +166,7 @@ export default async function CheckoutPage() {
             />
           ) : (
             <div className="mx-auto max-w-xl rounded-2xl border bg-card p-8 text-center shadow-sm">
-              <p className="text-lg font-bold">Aucun créneau de retrait n’est disponible pour le moment.</p>
+              <p className="text-lg font-bold">{capacityCheckFailed ? "Impossible de vérifier les créneaux de retrait pour le moment." : "Aucun créneau de retrait n’est disponible pour le moment."}</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Votre panier est conservé. Vous pouvez revenir à la boutique ou réessayer plus tard.
               </p>
