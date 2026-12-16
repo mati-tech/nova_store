@@ -302,3 +302,10 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 ### Rate-limit ordering refinement — 2026-12-16
 
 Consume the visitor-IP limit before Turnstile verification to bound challenge traffic, but consume the phone-number limit only after Siteverify succeeds. This prevents unauthenticated invalid-token requests from exhausting another person's phone-number bucket. The order-write RPC remains after both checks.
+
+
+## 2026-12-16 — Pickup-only marketing metadata and production launch gates
+
+- The live store is configured for in-store pickup; delivery is disabled. Public metadata must not claim delivery is available. The root metadata description is therefore updated to describe online ordering and in-store pickup only.
+- A live Render deployment is not proof of checkout readiness. Before public orders, confirm both Turnstile keys (including linked environment groups), run click-driven E2E tests without submitting production orders, and verify staff workflows with an authorized session.
+- Migration `0010_checkout_abuse_protection` must not be applied to production until a full export/backup is verified and the owner explicitly approves the migration. The security findings on `create_order()` and `change_order_status()` remain open until the migration and subsequent advisor checks are complete.

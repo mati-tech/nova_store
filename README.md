@@ -164,3 +164,13 @@ This describes the intended guest flow, not a claim that the full journey has pa
 
 
 **Latest merge status (2026-12-16):** PR #20 is merged to `main` with merge commit `4d9c55163d93685f5efe05a4d4b917c0a4b18029`; final PR CI run #242 passed. No live Supabase data or migration, Render environment setting, or deployment was changed/verified by the merge. Browser verification remains outstanding.
+
+
+## Production readiness check — 2026-12-16
+
+- Render production service `nova` is live on `main` at commit `2f68e06ee964a7be4985775a88b4e41e9639e63d`.
+- Read-only route checks returned HTTP 200 for the homepage, basket and checkout; the protected order-admin route redirected to login. This does not replace click-driven browser/E2E testing.
+- Supabase is healthy with migrations 0001–0009 applied; migration 0010 and the security rollout remain pending backup verification and explicit owner approval.
+- Confirm the Turnstile keys in Render service settings or linked environment groups before enabling public checkout.
+- Delivery remains disabled. The site metadata now accurately describes in-store pickup only.
+- No production order, database mutation, migration, Render environment change or deployment was performed by this audit.
