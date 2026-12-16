@@ -220,3 +220,11 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 - Server action now accepts canonical UUIDs, UTC ISO timestamps and numeric quantities with at most three decimal places (matching the database quantity format); repeated product IDs are aggregated before RPC submission.
 - Added unit tests for timezone conversion and malformed cart payloads. These tests are pending CI execution; no live checkout or order was submitted.
 - Confirmed Supabase project `nova` migration history contains `0007_harden_create_order` (version `20261216102714`).
+
+
+## Phase 6 hardening verification (2026-12-16)
+
+- Added pure timezone conversion that rejects nonexistent spring-forward wall-clock times and deterministically selects the earlier autumn overlap. Added strict server-side cart, UUID, UTC timestamp and optional-email validation; duplicate product quantities are combined and rounded to the database's three-decimal quantity precision.
+- CI runs #49784979355 (push) and #49784988357 (pull request) passed install, ESLint, TypeScript, unit tests and production build on commit `a01c8210cfc58b649c3a9c463d2794306067890a`.
+- Supabase migration `0007_harden_create_order` is present in project `nova` history. No test order was created. No browser checkout, live order, or Render deployment was performed.
+- Security advisor warnings remain: exposed SECURITY DEFINER functions (the guest `create_order` RPC is intentionally callable by anon; staff status and role helpers contain authorization checks but should be reviewed) and disabled leaked-password protection. Public-order rate limiting/abuse protection remains outstanding.

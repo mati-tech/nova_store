@@ -274,3 +274,13 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 - Added strict server-side UUID, UTC timestamp, numeric quantity and precision validation in `src/lib/checkout-validation.ts`. Duplicate product IDs are combined before the database RPC call.
 - Added unit coverage for DST transitions, invalid calendar values, malformed cart input, precision limits and duplicate lines. Run CI before treating this follow-up as verified.
 - Supabase migration `0007_harden_create_order` was rechecked in project `nova` and is present in migration history. No test order was created.
+
+
+## Phase 6 hardening verification update (2026-12-16)
+
+- **Current branch head:** `a01c8210cfc58b649c3a9c463d2794306067890a` on `phase-6-customer-checkout`.
+- Added automated unit coverage for Paris timezone conversion across winter/summer and DST gaps/overlaps, strict UUID/UTC timestamp/email validation, quantity precision, duplicate cart lines and quantity limits.
+- GitHub Actions push run #49784979355 and PR run #49784988357 passed: dependency install, ESLint, TypeScript, unit tests and production build.
+- No Playwright/browser checkout run, real Supabase order, rate-limiting implementation, or Render deployment has been completed. Do not treat checkout as launch-ready.
+- Reconfirmed Supabase migration `0007_harden_create_order` exists in project `nova` migration history; no order was created.
+- Supabase security advisor still reports SECURITY DEFINER RPC exposure warnings (including the intended public `create_order`, staff-guarded status/role helpers) and disabled leaked-password protection. Review function grants/guards and enable password protection before public launch; add order abuse/rate limiting before opening checkout.
