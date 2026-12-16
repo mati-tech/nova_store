@@ -335,3 +335,12 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 4. Enable Supabase Auth leaked-password protection in project settings if available; record whether the plan supports it and verify the resulting setting.
 5. Run authenticated staff authorization tests and checkout/order security tests in a safe staging environment. Do not create real orders or deploy without explicit authorization.
 6. Keep `AGENTS.md` updated in every implementation commit and update `docs/DECISIONS.md` for meaningful security/design decisions.
+
+
+## README project progress tracker update — 2026-12-16
+
+- Updated `README.md` with a visible all-phase progress bar, a Phase 0–10 table, current PR links, and a prioritized remaining-before-launch checklist.
+- The displayed 75% is explicitly labeled an estimate of core application build progress, not production readiness; optional Stripe/online payments are excluded. Individual phase estimates and outstanding verification work are shown so the owner can see what remains.
+- README update commit: `ad1f973f4ca9bc6a18b0020870c7e75460abc8b0`.
+- Verified the updated README content on `phase-7-staff-orders`. This was documentation-only; no application code, database, orders, or deployment were changed.
+- Keep the README tracker synchronized whenever phase scope/status changes. Revisit the estimates after Phase 6/7 review and E2E verification, security hardening, and deployment checks.
