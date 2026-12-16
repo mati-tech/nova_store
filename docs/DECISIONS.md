@@ -1,3 +1,12 @@
+## Documentation reconciliation — merged guest ordering and open checkout defect (2026-12-16)
+
+- PR #15, #16 and #17 are merged to `main` with merge commits `e71c2b7d05826f285b5947b56e25d9581ea8c1e1`, `5e741faee3ad155804243f15922794db7ae5d9e2`, and `c5621464d08deb63765cd27ca4ef196ada2bd6f1` respectively. These merges do not prove a Render deployment or production database rollout.
+- Customer ordering is designed as guest-only: no customer registration/login. Browser cart state is stored in localStorage; the checkout collects name and phone, optional email/note, a pickup slot and Turnstile; payment is at the store. Successful submission redirects to the order confirmation page and clears the browser cart there.
+- Delivery is disabled in the live ordering configuration checked previously. Do not advertise delivery or online payment as available until separately configured and verified.
+- Owner reports errors interacting with products in the basket and that the basket “Continuer” link does not navigate to checkout. This is an open, untriaged defect. No cause has been established and no fix is claimed. Next work must reproduce with browser console/server logs and add regression tests before changing behavior.
+- Migration `0010_checkout_abuse_protection.sql` and Turnstile server/client implementation are merged in GitHub, but migration 0010 has not been applied to live Supabase. Therefore the database-backed rate-limit table and revocation of direct anonymous/authenticated `create_order()` execution are not active in production. Do not represent the merged code as live protection.
+- Do not create a staging project/branch or test orders. Before any production migration, export the existing database, verify the export, and obtain explicit owner approval. Verify Render environment values and deployment separately.
+
 ## Phase 6 checkout — CI verification (2026-12-16)
 
 - GitHub Actions run #108 passed for commit `adf335a3cf389168953752348ba6752740a953bb`: dependency installation, ESLint, TypeScript, existing unit tests and production build.
