@@ -25,8 +25,8 @@ describe("cart persistence", () => {
     ]));
 
     expect(lines).toHaveLength(2);
-    expect(lines[0].imageUrl).toBe(validLine.imageUrl);
-    expect(lines[1].imageUrl).toBeNull();
+    expect(lines.at(0)?.imageUrl).toBe(validLine.imageUrl);
+    expect(lines.at(1)?.imageUrl).toBeNull();
   });
 
   it("ignores malformed JSON and invalid line data without breaking the basket", () => {
