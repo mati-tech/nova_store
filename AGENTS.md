@@ -12,7 +12,7 @@ This file is the working handoff for the next coding agent. Read it together wit
 
 ## Product context
 
-Nova Market is a French-language grocery store website and installable PWA for an oriental/halal supermarket in Schiltigheim, France. Customers should be able to browse/search products, add items to a cart, and place Click & Collect or delivery orders. Staff manage catalog, stock, orders, and store settings in the admin dashboard. Keep customer-facing UI in French unless the owner explicitly changes this requirement.
+Nova Market is a French-language grocery store website and installable PWA for an oriental/halal supermarket in Schiltigheim, France. Customers browse/search products and use guest checkout (no customer account) for Click & Collect. Delivery is currently disabled in the live ordering configuration and must not be advertised as available until explicitly enabled and verified. Staff manage catalog, stock, orders, and store settings in the admin dashboard. Keep customer-facing UI in French unless the owner explicitly changes this requirement.
 
 ## Current implementation state
 
@@ -25,25 +25,15 @@ Nova Market is a French-language grocery store website and installable PWA for a
 - Supabase migrations are the schema source of truth under `supabase/migrations/`; generated database types live at `src/lib/supabase/database.types.ts`.
 - Application code is under `src/app/`, `src/components/`, and `src/lib/`. Trust the checked-out tree if older docs disagree.
 
-## Next work — recommended order
+## Next work — current priority (refreshed 2026-12-16)
 
-1. **Catalogue follow-ups**
-   - Product/category archive actions and the product image uploader are already merged (PR #6). Do not reimplement them.
-   - CSV catalogue import is not present in the current admin UI; consider it a later catalogue enhancement.
-   - Review candidate product photos and upload only verified, correctly matched assets. Do not bulk-attach unreviewed search results.
-2. **Implement customer cart and checkout (planned Phase 6)**
-   - Support guest checkout unless existing product decisions say otherwise.
-   - Recalculate all prices, stock, delivery eligibility/fees, minimum order, and totals on the server. Never trust client-submitted prices or totals.
-   - Create orders through the existing database `create_order()` RPC; it is the transactional source of truth and snapshots prices into order items.
-   - Support Click & Collect and delivery according to database settings/store rules.
-3. **Implement realtime staff order management (planned Phase 7)**
-   - Use the existing order status transition RPC/state machine; do not update statuses through arbitrary table writes.
-   - Add realtime updates and staff notifications without weakening RLS.
-4. **Finish hardening and end-to-end coverage**
-   - Run Playwright tests with Chromium available; prior catalog-admin CI passed lint, typecheck, unit tests and production build, but browser tests were not run because Chromium was unavailable.
-   - Add coverage for auth/roles, catalog CRUD, stock, checkout, order state transitions, and PWA behavior.
+1. **Reproduce and fix the reported customer basket/checkout defects.** The owner reports product/cart interactions showing errors and the basket's “Continuer” link not progressing. Inspect `src/components/storefront/ordering.tsx`, `src/app/cart/page.tsx`, `src/app/checkout/page.tsx`, `src/app/checkout/actions.ts`, `src/app/order-confirmation/page.tsx`, `src/app/layout.tsx`, and `src/components/storefront/storefront-header.tsx`. Reproduce in a browser with safe local/demo data; capture the exact console/server error. Do not create a real order. Verify `CartProvider` wraps every route that uses `useCart`, cart hydration/localStorage behavior, product image URLs, navigation, and required Turnstile configuration. Do not guess at the cause.
+2. **Complete guest checkout validation.** The intended customer journey is browse → add to basket → edit quantities/remove items → continue to `/checkout` → enter name/phone (email/note optional) → select a pickup slot → complete Turnstile → submit → `/order-confirmation?number=...`. No customer account is required. The database is authoritative for prices, stock, slot eligibility/capacity and order creation.
+3. **Finish Phase 9 rollout gates before public orders.** Back up/export the existing Supabase project first; review and apply migration `0010_checkout_abuse_protection.sql` only with explicit owner approval; run `supabase/tests/0010_checkout_abuse_protection.sql` only after the migration is present and with a safe rollback-only verification plan. Configure `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and server-only `TURNSTILE_SECRET_KEY` in Render. The migration is not applied to the live database as of this handoff.
+4. **Verify staff operations and launch behavior.** Test staff authorization and order status transitions with an authorized staff session, run Playwright/E2E for cart/checkout/staff flows without creating production orders, verify CI and Render separately, and check responsive/accessibility behavior.
+5. **Keep the catalogue and owner-training work later in sequence.** Review product-image matches before attaching them; produce the owner training video only after real workflows are verified.
 
-Do not assume these tasks are already complete. Inspect the current `main` branch and database migrations before implementation; update this handoff and `docs/DECISIONS.md` as work lands.
+Do not assume a merge proves deployment or a database migration. Do not create a staging branch/new infrastructure, test orders, or modify production data without the owner's explicit authorization. Preserve live data.
 
 ## Critical implementation rules
 
@@ -62,6 +52,7 @@ Do not assume these tasks are already complete. Inspect the current `main` branc
 - Required Supabase variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
 - `SUPABASE_SERVICE_ROLE_KEY` is required only for trusted server-side admin operations that use the Supabase Auth Admin API (such as staff account provisioning). Keep it secret; the owner must configure/verify it in Render.
 - Also configure `NEXT_PUBLIC_SITE_URL` to the deployed site URL.
+- Guest checkout additionally requires `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (public) and `TURNSTILE_SECRET_KEY` (server-only). Checkout intentionally fails closed if the Turnstile configuration is missing.
 - Render should deploy branch `main`. After pushing/merging, verify the Render deploy actually starts and succeeds; a GitHub merge alone does not prove deployment succeeded.
 - Historical Render build configuration documented in `docs/DECISIONS.md` used pnpm 9.12.0. Check the live service settings before changing build/start commands.
 
@@ -405,3 +396,73 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 
 - Latest CI run on the current checkout code passed all workflow stages: dependency install, lint, type check, unit tests, and production build. The code changes in the rate-limit ordering refinement are included in this run.
 - CI passing does not validate migration 0010 against Postgres. The migration and rollback-only SQL verification script still require a safe staging database before rollout. The live project remains unchanged.
+
+
+---
+
+## Authoritative project status refresh — 2026-12-16 (after PRs #15–#17 merged)
+
+This section is the current handoff and supersedes older statements above that describe Phases 6, 7, or 9 as planned, open, or not implemented. Historical entries are retained for audit context.
+
+### Main branch and merged implementation
+
+- Repository: `mati-tech/nova_store`; production branch: `main`.
+- Verified `main` HEAD at refresh: `c5621464d08deb63765cd27ca4ef196ada2bd6f1`.
+- PR #15 (Phase 6 guest cart and Click & Collect checkout) merged with merge commit `e71c2b7d05826f285b5947b56e25d9581ea8c1e1`.
+- PR #16 (Phase 7 staff order queue/status management) merged with merge commit `5e741faee3ad155804243f15922794db7ae5d9e2`.
+- PR #17 (Phase 9 checkout abuse protection and Turnstile application code) merged with merge commit `c5621464d08deb63765cd27ca4ef196ada2bd6f1`.
+- Merges used merge commits; feature commits were preserved. Merged PRs are not evidence of successful Render deployment.
+
+### Customer journey — implemented design, not yet launch-verified
+
+- Customers do **not** create accounts or sign in. The ordering journey is guest-only.
+- Product browsing and add-to-cart are implemented. Cart state is stored in browser `localStorage` under `nova-cart`.
+- Basket route: `/cart`. It shows items, quantity controls, remove controls, and an estimated total. “Continuer” navigates to `/checkout`.
+- Checkout route: `/checkout`. It asks for customer name and phone (required), email and note (optional), and a pickup slot. Payment is at the store; there is no online payment in this flow.
+- Checkout requires a configured Cloudflare Turnstile site key in the browser and a server-side secret. Missing public site key intentionally prevents checkout rendering; server verification also fails closed.
+- The server action sends product IDs and quantities only. Database `create_order()` is intended to remain authoritative for prices, stock, slot rules/capacity and order snapshots.
+- Success redirects to `/order-confirmation?number=...`; that page displays the order number and clears the browser cart. It does not currently establish a customer account or provide a customer order-history portal.
+- Staff use the admin order queue to review orders and update permitted statuses.
+- Live ordering configuration previously checked: Click & Collect enabled; delivery disabled; payment at store. Re-check before launch.
+
+### Owner-reported issue — OPEN, NOT YET REPRODUCED OR FIXED
+
+The owner reports that some product/cart interactions display errors and that clicking “Continuer” in the basket does not navigate to checkout. Treat this as the next engineering task. No root cause has been established and no fix is claimed.
+
+Inspect these current files first:
+- `src/components/storefront/ordering.tsx` — `CartProvider`, `AddToCartButton`, `CartPage`, `CheckoutForm`, `ClearCartOnMount`.
+- `src/app/cart/page.tsx`, `src/app/checkout/page.tsx`, `src/app/checkout/actions.ts`, `src/app/order-confirmation/page.tsx`.
+- `src/app/layout.tsx` and `src/components/storefront/storefront-header.tsx` — verify provider placement and cart navigation.
+- Product cards/detail pages — verify add-to-cart receives valid product fields and images use supported URLs.
+
+Reproduction checklist:
+1. Run the app locally with safe demo/test data and correct non-production environment variables.
+2. Open a product detail and a category listing; add one product from each path.
+3. Open `/cart`, reload, change quantity, remove an item, and confirm localStorage persistence.
+4. Click “Continuer”; confirm the browser reaches `/checkout` and the cart context remains available.
+5. Check browser console, Next.js server logs and network responses for the exact failure.
+6. Verify missing Turnstile configuration produces a clear, actionable message rather than a broken-looking form.
+7. Do not submit a real order or mutate production records during debugging.
+
+### Phase and rollout status
+
+- Phase 6: implementation merged; **not launch-ready**. Owner-reported basket/checkout navigation issue remains open; dedicated browser/E2E coverage and successful checkout verification remain outstanding.
+- Phase 7: implementation merged; **not fully verified**. Staff-session authorization/browser testing and order-queue E2E remain outstanding.
+- Phase 9: application code merged; **production security rollout incomplete**. Migration `0010_checkout_abuse_protection.sql` has not been applied to the live Supabase project. Until it is applied, the live database still permits the older direct anonymous/authenticated `create_order()` RPC path. Do not describe the new rate limiting/RPC lockdown as active in production.
+- Turnstile environment values in Render have not been verified. Missing configuration will block checkout by design.
+- Supabase leaked-password protection was previously found disabled; verify and enable if available before launch.
+- Render deployment after the three merges has not been verified in this handoff.
+- No production test order was created as part of these merges.
+
+### Next agent handoff — ordered tasks
+
+1. Reproduce and fix the owner-reported basket/product/Continue issue in a focused implementation branch. Add regression tests and update this file in the same commit as each code/config/test change.
+2. Run lint, typecheck, unit tests and production build; add Playwright coverage for cart persistence, product add-to-cart, navigation to checkout, empty-cart behavior, Turnstile missing-config behavior and validation errors.
+3. Verify staff role/status behavior with an authorized staff session and automated tests.
+4. Before migration 0010: create and verify a manual export/backup of the existing Supabase project. The owner has prohibited new staging infrastructure; do not create a branch or new project. Obtain explicit approval before applying migration 0010 to production. Never create test orders.
+5. Configure and verify Turnstile environment values, then verify Render deployment separately from GitHub merge/CI.
+6. Update README phase statuses and this handoff whenever acceptance criteria change. Update `docs/DECISIONS.md` for meaningful architecture/security/product decisions.
+
+### Progress and change log
+
+- **2026-12-16 — Documentation reconciliation after PR #15/#16/#17 merges:** refreshed the canonical handoff to reflect the merged main branch, guest-only customer flow, current route/file map, owner-reported basket issue, and incomplete production rollout gates. Documentation-only update; no application code, database, customer/order data, or deployment changed. No browser reproduction or application tests were run as part of this documentation refresh.
