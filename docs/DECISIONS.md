@@ -103,3 +103,11 @@
 - Staff availability updates are server-authorized and audited through the server-only admin client. No bulk stock initialization, quantity change, schema migration, or order mutation was performed.
 - Pickup capacity remains governed by the existing database order function: it serializes order creation per store and checks the configured per-slot maximum. Current settings are 30-minute slots, 60-minute lead time, and 8 orders per slot.
 - The store record currently says delivery is offered, but the ordering settings disable delivery. Checkout remains pickup-only; this inconsistent store flag was not modified.
+
+
+## Product image upload authorization (2026-12-16)
+
+- Root cause: the product-images Storage INSERT/UPDATE/DELETE policies still called public.is_staff() after migration 0009 revoked execution of public RLS helper RPCs. Render logs showed PostgreSQL permission denied for function is_staff (HTTP 403).
+- Approved fix: update only those three Storage policies to call private.is_staff(), the existing SECURITY DEFINER helper already granted to anon and authenticated for RLS policy evaluation. The helper resolves the signed-in profile role and returns true only for owner or staff.
+- Do not expose public.is_staff() again as an authenticated RPC. Public product-image reads remain unchanged; writes remain staff/owner-only.
+- Verification required: migration recorded, all three policy expressions reference private.is_staff(), helper execution grants are intact, and a real staff upload succeeds.
