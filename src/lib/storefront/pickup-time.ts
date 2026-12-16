@@ -1,14 +1,53 @@
-const dateTimeFormatter = (timeZone: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  });
+const dateTimeFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const dateFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function dateTimeFormatter(timeZone: string) {
+  let formatter = dateTimeFormatterCache.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    dateTimeFormatterCache.set(timeZone, formatter);
+  }
+  return formatter;
+}
+
+function dateFormatter(timeZone: string) {
+  let formatter = dateFormatterCache.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    dateFormatterCache.set(timeZone, formatter);
+  }
+  return formatter;
+}
+
+export function getValidTimeZone(
+  value: string | null | undefined,
+  fallback = "Europe/Paris",
+): string {
+  for (const candidate of [value, fallback, "UTC"]) {
+    if (!candidate) continue;
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: candidate }).format(new Date(0));
+      return candidate;
+    } catch {
+      // Try the configured fallback; invalid store metadata must not crash checkout.
+    }
+  }
+  return "UTC";
+}
 
 function partsInTimeZone(date: Date, timeZone: string) {
   const parts = dateTimeFormatter(timeZone).formatToParts(date);
@@ -26,12 +65,7 @@ function partsInTimeZone(date: Date, timeZone: string) {
 }
 
 export function localDateInTimeZone(date: Date, timeZone: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  const parts = dateFormatter(timeZone).formatToParts(date);
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
 
