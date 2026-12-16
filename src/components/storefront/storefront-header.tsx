@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Search, ShoppingBasket, Store, LogIn } from "lucide-react";
+import { Search, Store, LogIn } from "lucide-react";
+import { CartLink } from "@/components/storefront/ordering";
 import type { Category, Store as StoreType } from "@/lib/storefront/queries";
 
 export function StorefrontHeader({
@@ -60,7 +61,7 @@ export function StorefrontHeader({
               <LogIn className="h-4 w-4" />
               <span className="hidden sm:inline">Connexion admin</span>
             </Link>
-            <Link href="/cart" className="inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-secondary" aria-label="Voir le panier"><ShoppingBasket className="h-4 w-4"/><span className="hidden sm:inline">Panier</span></Link>
+            <CartLink />
           </div>
         </div>
         {categories.length > 0 ? (

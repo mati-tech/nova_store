@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ImgHTMLAttributes } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { AddToCartButton, CartProvider, CartPage, ClearCartOnMount } from "@/components/storefront/ordering";
+import { AddToCartButton, CartLink, CartProvider, CartPage, ClearCartOnMount } from "@/components/storefront/ordering";
 
 vi.mock("next/image", () => ({
   default: (props: ImgHTMLAttributes<HTMLImageElement>) => <img {...props} />,
@@ -59,6 +59,25 @@ describe("storefront cart UI", () => {
     fireEvent.click(addButton);
     await screen.findByText("Eau minérale");
     expect(screen.getByRole("link", { name: "Continuer" })).toHaveAttribute("href", "/checkout");
+  });
+
+  it("shows the number of distinct products in the header cart after hydration", async () => {
+    const secondLine = {
+      ...savedLine,
+      productId: "550e8400-e29b-41d4-a716-446655440001",
+      slug: "jus-orange",
+      name: "Jus d'orange",
+    };
+    window.localStorage.setItem("nova-cart", JSON.stringify([
+      { ...savedLine, imageUrl: null },
+      { ...secondLine, imageUrl: null },
+    ]));
+
+    render(<CartProvider><CartLink /></CartProvider>);
+
+    expect(await screen.findByRole("link", { name: "Voir le panier (2 produits)" }))
+      .toHaveAttribute("href", "/cart");
+    expect(screen.getByText("2")).toBeInTheDocument();
   });
 
   it("renders a checkout navigation link after cart hydration", async () => {

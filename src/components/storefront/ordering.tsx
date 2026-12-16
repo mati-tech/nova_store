@@ -125,6 +125,34 @@ function useCart() {
   return value;
 }
 
+export function CartLink() {
+  const { items, ready } = useCart();
+  const productCount = items.length;
+  const label = ready
+    ? `Voir le panier${productCount ? ` (${productCount} produit${productCount > 1 ? "s" : ""})` : ""}`
+    : "Voir le panier";
+
+  return (
+    <Link
+      href="/cart"
+      aria-label={label}
+      aria-busy={!ready}
+      className="relative inline-flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-secondary"
+    >
+      <ShoppingBasket className="h-4 w-4" />
+      <span className="hidden sm:inline">Panier</span>
+      {ready && productCount > 0 ? (
+        <span
+          aria-hidden="true"
+          className="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-accent-foreground shadow-sm"
+        >
+          {productCount}
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
 export function AddToCartButton({
   product,
 }: {

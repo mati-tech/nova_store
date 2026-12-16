@@ -1,7 +1,7 @@
 # Agent Handoff — Nova Market
 
 
-> **Owner-approved workflow (2026-12-16):** This repository is still in development. The owner has explicitly requested that focused, verified development commits be pushed directly to `main` so they can review each Render update. This overrides older feature-branch/PR workflow notes in this handoff until the owner changes the instruction. Keep changes incremental, preserve existing functionality, and do not perform destructive Supabase migrations, create test orders, or alter live data without explicit approval. GitHub's repository default branch is a separate setting; it must be changed from `phase-0-scaffold` to `main` in repository Settings > General > Default branch.
+> **Owner-approved workflow (2026-12-16):** This repository is still in development. The owner has explicitly requested that focused, verified development commits be pushed directly to `main` so they can review each Render update. This overrides older feature-branch/PR workflow notes in this handoff until the owner changes the instruction. Keep changes incremental, preserve existing functionality, and do not perform destructive Supabase migrations, create test orders, or alter live data without explicit approval. GitHub repository default branch is verified as `main`.
 
 This file is the working handoff for the next coding agent. Read it together with `README.md` and `docs/DECISIONS.md` before making changes.
 
@@ -78,7 +78,7 @@ pnpm test:e2e:install
 pnpm test:e2e
 ```
 
-Report any test that could not be run; do not claim it passed. Keep changes focused, use a feature branch, and open a PR to `main` rather than pushing unreviewed work directly to production.
+Report any test that could not be run; do not claim it passed. Keep changes focused and commit directly to `main` as the owner requested while the application remains in development. Verify CI and Render after each meaningful push.
 
 
 ## Requested deliverable — Nova Market owner training video
@@ -526,3 +526,24 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 3. Browser-test product → basket → reload → edit/remove → Continue → checkout without submitting an order; capture console/server errors if any.
 4. Verify Turnstile site/secret configuration and review migration 0010. Back up Supabase, verify the backup, and obtain explicit owner approval before applying it.
 5. Continue with staff authorization, accessibility, responsive and full E2E coverage.
+
+
+## Progress and change log — 2026-12-16
+
+### Main-branch review and storefront usability increment
+- Verified repository default branch `main`, Render service `nova` configured for automatic deploys from `main`, and the current deployed commit.
+- Reconciled the improvement plan from the earlier scaffold branch with the current main implementation; restored `improvement.md` on main and added a current implementation snapshot so the old scaffold checklist is not mistaken for current reality.
+- Supabase inspection: project `nova` is healthy; 13/13 public tables have RLS enabled; 49 active products, 9 active categories, one image object, one existing order and one owner/staff profile. No data was changed.
+- Migration 0010 is not applied. The current live database still permits anon/authenticated execution of the SECURITY DEFINER `public.create_order()` RPC; the application server action now expects the rate-limit RPC from migration 0010. This is a security and checkout rollout blocker. Do not apply without a verified backup and explicit owner approval.
+- Turnstile variables are absent from Render configuration; checkout correctly fails closed until configured.
+- Supabase security advisor also reports leaked-password protection disabled. Performance advisor reports five unindexed foreign keys, five auth RLS initplan warnings, twelve unused indexes and multiple permissive policy warnings. Do not remove indexes or rewrite policies blindly; assess query patterns and policy semantics first.
+- Render error logs include historical missing-admin-env and `permission denied for function is_staff` messages from earlier deploys. The latest deploy is live; re-check fresh logs before treating historical errors as current.
+- Current implementation increment: add an accessible product-count indicator to the cart link, correct metadata that incorrectly advertises delivery, and add regression coverage. No database or secret changes.
+- Verification: GitHub CI and Render deployment for the new commit must be checked after push. Browser-based cart and checkout verification remains outstanding; no test order created.
+
+### Next handoff
+1. Review fresh Render app/request logs and verify public routes on the live service.
+2. Test browse → add to cart → refresh → quantity edit/remove → checkout route, without submitting an order.
+3. Get owner approval after a verified Supabase backup before applying migration 0010; configure Turnstile keys in Render.
+4. Review Auth leaked-password protection and RLS findings; retain historical order/customer data.
+5. Improve real product image coverage only with confirmed product-to-image matches.
