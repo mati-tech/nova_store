@@ -2,6 +2,16 @@
 
 Short log of notable choices. Newest first.
 
+## Phase 4 — Catalog administration (2026-12-16)
+
+- Staff-only server actions create and update categories and products; the role is checked on the server and Supabase RLS remains a second boundary.
+- Product prices are entered in euros in the admin form, validated to two decimal places, and persisted as integer cents.
+- Product and category URLs are generated from French names when no explicit slug is supplied.
+- Product visibility, featured status, halal certification, VAT rate, unit type, SKU, barcode, origin and sort order are editable.
+- Per-store availability is managed through the existing `store_stock` table.
+- The admin layout and login/setup pages have been restored from the earlier authenticated implementation. Setup requires `SUPABASE_SERVICE_ROLE_KEY` to be configured in the hosting environment; do not treat the admin as production-ready until this is verified.
+- This phase is on `phase-4-catalog-admin`; it is not deployed by Render until the service's configured branch is updated or this work is merged into that branch.
+
 ## Phase 5 — Customer storefront (2026-12-15)
 
 - The home page, category pages and product detail pages read active catalog
@@ -9,18 +19,20 @@ Short log of notable choices. Newest first.
 - Search uses product names, money is formatted from integer cents, and missing
   product photos use category-colored branded tiles instead of remote hotlinks.
 - Store selection and category navigation are represented in page URLs so
-  browsing can be shared and works without client-side state.
+  browsing is shared and works without client-side state.
 - Cart, checkout, stock-by-store availability and online ordering remain out of
   scope until their planned phases.
 
-## Public preview mode (2026-12-15)
+## Public preview mode (2026-12-15; superseded in part by Phase 4)
 
-- The homepage is available without completing Supabase setup, so the storefront
-  preview can be viewed while deployment credentials are being configured.
-- Admin, login and setup routes temporarily redirect to the public homepage.
-- The root layout uses default brand CSS tokens instead of querying Supabase.
-  Restore dynamic settings and the admin/setup routes once server credentials
-  are confirmed and the owner is ready to resume those features.
+- The homepage was made available without completing Supabase setup so the storefront
+  preview could be viewed while deployment credentials were being configured.
+- Admin, login and setup routes temporarily redirected to the public homepage.
+  Phase 4 restores the authenticated admin shell and the login/setup pages.
+- The root layout still uses default brand CSS tokens instead of querying Supabase;
+  runtime appearance settings have not yet been reconnected to the public layout.
+- The first-run setup flow still requires `SUPABASE_SERVICE_ROLE_KEY` in the hosting
+  environment. Confirm that secret before relying on setup.
 
 ## Phase 3 — Admin settings (2026-12-15)
 
