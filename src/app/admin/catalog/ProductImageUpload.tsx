@@ -25,6 +25,10 @@ async function normalizeProductImage(file: File): Promise<File> {
   }
 
   const bitmap = await createImageBitmap(file);
+  console.info("[Nova Market] Product image dimensions", {
+    width: bitmap.width,
+    height: bitmap.height,
+  });
   try {
     const canvas = document.createElement("canvas");
     canvas.width = IMAGE_SIZE;

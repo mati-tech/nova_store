@@ -208,6 +208,10 @@ export async function uploadProductImageAction(
       return { status: "error", message: "Le fichier envoyé n’est pas une image WebP valide." };
     }
 
+    console.info("[Nova Market] Saving optimized product image", {
+      contentType: file.type,
+      bytes: file.size,
+    });
     uploadedPath = `${productId}/${crypto.randomUUID()}.webp`;
     const { error: uploadError } = await supabase.storage.from("product-images").upload(uploadedPath, file, {
       contentType: "image/webp",
@@ -235,8 +239,10 @@ export async function uploadProductImageAction(
     revalidatePath("/admin/catalog");
     revalidatePath("/");
     revalidatePath("/products");
+    console.info("[Nova Market] Product image saved successfully");
     return { status: "success", message: "Photo enregistrée avec succès.", imageUrl };
   } catch (error) {
+    console.error("[Nova Market] Product image server action failed", error);
     if (supabase && uploadedPath) {
       await supabase.storage.from("product-images").remove([uploadedPath]);
     }
