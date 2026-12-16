@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Search, ShoppingBasket, Store, LogIn } from "lucide-react";
 import type { Category, Store as StoreType } from "@/lib/storefront/queries";
 
@@ -20,13 +21,8 @@ export function StorefrontHeader({
       </div>
       <header className="border-b bg-background">
         <div className="container flex min-h-16 flex-wrap items-center justify-between gap-3 py-3">
-          <Link href="/" className="flex items-center gap-2 font-extrabold tracking-tight">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg text-primary-foreground">
-              N
-            </span>
-            <span className="text-xl">
-              Nova <span className="text-primary">Market</span>
-            </span>
+          <Link href="/" className="flex items-center gap-2" aria-label="Nova Market, accueil">
+            <Image src="/logo-nova-market.jpg" alt="Nova Market" width={108} height={72} priority className="h-14 w-auto object-contain" />
           </Link>
           <div className="flex items-center gap-2">
             {stores.length > 1 ? (
