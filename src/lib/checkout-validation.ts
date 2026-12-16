@@ -6,7 +6,7 @@ export function isUuid(value: string): boolean {
 }
 
 export function isValidOptionalEmail(value: string): boolean {
-  return value === "" || (value.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value));
+  return value === "" || (value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
 }
 
 export function isUtcIsoTimestamp(value: string): boolean {
