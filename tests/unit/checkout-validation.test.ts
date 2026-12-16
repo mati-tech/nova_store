@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUtcIsoTimestamp, isUuid, parseCheckoutItems } from "@/lib/checkout-validation";
+import { isUtcIsoTimestamp, isUuid, parseCheckoutItems, isValidOptionalEmail } from "@/lib/checkout-validation";
 
 const productA = "123e4567-e89b-12d3-a456-426614174000";
 const productB = "123e4567-e89b-12d3-a456-426614174001";
