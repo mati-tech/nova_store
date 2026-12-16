@@ -1,7 +1,20 @@
 "use server";
+
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { parseCheckoutItems, isUuid, isUtcIsoTimestamp, isValidOptionalEmail } from "@/lib/checkout-validation";
+import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  getCheckoutClientIp,
+  hashCheckoutRateLimitKey,
+  normalizeCheckoutPhone,
+} from "@/lib/orders/checkout-rate-limit";
+import {
+  parseCheckoutItems,
+  isUuid,
+  isUtcIsoTimestamp,
+  isValidOptionalEmail,
+} from "@/lib/checkout-validation";
 
 export interface CheckoutState {
   error?: string;
@@ -18,7 +31,13 @@ export async function createGuestOrder(
   const store = String(f.get("store_id") ?? "");
   const slot = String(f.get("slot_start") ?? "");
 
-  if (name.length < 2 || name.length > 120 || phone.length < 6 || phone.length > 40) {
+  if (
+    name.length < 2 ||
+    name.length > 120 ||
+    phone.length < 6 ||
+    phone.length > 40 ||
+    normalizeCheckoutPhone(phone).length < 6
+  ) {
     return { error: "Veuillez saisir un nom et un téléphone valides." };
   }
   if (!isValidOptionalEmail(email) || note.length > 1000) {
@@ -47,7 +66,49 @@ export async function createGuestOrder(
     .maybeSingle();
   if (!shop) return { error: "Ce magasin n'est plus disponible." };
 
-  const { data, error } = await s.rpc("create_order", {
+  // Checkout writes now run only with the server-only service role client.
+  // The migration revokes direct anon/authenticated execution of create_order().
+  const serviceSecret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const clientIp = getCheckoutClientIp(await headers());
+  if (!serviceSecret || !clientIp) {
+    console.error("Checkout security configuration is unavailable");
+    return { error: "La validation des commandes est momentanément indisponible." };
+  }
+
+  const admin = createAdminClient();
+  const ipKey = hashCheckoutRateLimitKey("ip", clientIp, serviceSecret);
+  const phoneKey = hashCheckoutRateLimitKey(
+    "phone",
+    normalizeCheckoutPhone(phone),
+    serviceSecret,
+  );
+
+  // Atomic counters in Postgres are shared across Render instances. Apply both
+  // limits before any order write: 10 per IP / 15 minutes and 3 per phone / day.
+  const [ipLimit, phoneLimit] = await Promise.all([
+    admin.rpc("consume_checkout_rate_limit", {
+      p_key_hash: ipKey,
+      p_limit: 10,
+      p_window_seconds: 900,
+    }),
+    admin.rpc("consume_checkout_rate_limit", {
+      p_key_hash: phoneKey,
+      p_limit: 3,
+      p_window_seconds: 86400,
+    }),
+  ]);
+
+  if (ipLimit.error || phoneLimit.error) {
+    console.error("Checkout rate-limit check failed", ipLimit.error ?? phoneLimit.error);
+    return { error: "La validation des commandes est momentanément indisponible." };
+  }
+  if (ipLimit.data !== true || phoneLimit.data !== true) {
+    return {
+      error: "Trop de tentatives de commande. Veuillez patienter avant de réessayer.",
+    };
+  }
+
+  const { data, error } = await admin.rpc("create_order", {
     p_store_id: store,
     p_fulfillment: "pickup",
     p_payment_method: "pay_at_store",
