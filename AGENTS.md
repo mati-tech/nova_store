@@ -488,3 +488,20 @@ Reproduction checklist:
   - Added unit/component tests for cart storage validation, unsafe images, checkout link rendering, confirmation clear timing and invalid timezone fallback.
 - Important limitation: GitHub file inspection showed that the basket already contained a real `Link href="/checkout"`; no source evidence yet proves that the link itself was the root cause. The exact owner-reported production error has not been reproduced. These changes address plausible crash/race paths and add regression checks, but the issue remains **unverified** until CI and browser testing pass.
 - No production orders, Supabase data, migrations, secrets, or Render settings were changed. No deployment was triggered.
+
+
+## Latest verified handoff — PR #20 merged (2026-12-16)
+
+This entry supersedes earlier statements in this file that describe PR #20 as open or its implementation as pending review.
+
+- PR [#20](https://github.com/mati-tech/nova_store/pull/20) is merged into `main` with merge commit `4d9c55163d93685f5efe05a4d4b917c0a4b18029`; the merge preserved the PR commit history.
+- Final pull-request CI run #242 completed successfully on PR head `08fb5fda6db60a82418a041b46f0040327955821` (install, lint, typecheck, unit tests and production build as defined by the workflow).
+- Delivered: persisted basket validation, safe product image URL handling, cart storage/hydration safeguards, checkout navigation prefetch adjustment, confirmation cart-clear timing fix, resilient pickup-slot/timezone handling, and regression tests. Changed areas include `src/lib/storefront/cart.ts`, `src/components/storefront/ordering.tsx`, product card/detail rendering, checkout page and pickup-time helpers, plus unit tests.
+- The original owner-reported browser failure was not reproduced during this work. The merged fix addresses plausible failure paths; do not state that the production symptom is definitively resolved until the deployed app is browser-tested.
+- No Supabase migration, live database/order/customer data, secrets, Render environment settings or deployment were changed by this merge. Migration 0010 remains unapplied to live Supabase; Turnstile Render configuration and Render deployment outcome remain unverified.
+
+### Next agent handoff — ordered tasks
+1. Verify the Render deployment triggered by the merge, if any, and confirm its result without changing service settings.
+2. Browser-test product listing/detail → add to basket → reload → edit/remove → **Continuer** → checkout, using safe non-production settings and without submitting an order. Capture console/server errors if the issue persists.
+3. Keep Phase 9 rollout gated: obtain a verified export/backup and explicit owner approval before applying migration 0010; verify both Turnstile environment variables in Render before enabling public checkout.
+4. Verify staff workflows with an authorized staff session and complete the remaining E2E/accessibility checks. Do not create production test orders or mutate live data.
