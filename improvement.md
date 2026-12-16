@@ -584,3 +584,13 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - Kept pickup-only fulfillment and pay-at-store behavior unchanged. No online payment or delivery claims were introduced.
 - Preserved the fail-closed behavior when Turnstile is not configured and the existing server-side validation/rate limits.
 - No database schema, product data, pricing, stock, fulfillment, payment, or customer/order records changed.
+
+
+## Product image handling — implemented upload baseline
+
+- Admin uploads accept JPEG, PNG, WebP and AVIF source images up to 10 MiB.
+- The admin browser converts each selected image to an 800 × 800 WebP, keeps the full product visible on a neutral background, and compresses output to 500 KiB or less before submission.
+- The server action only stores WebP with the RIFF/WEBP signature and a 500 KiB size ceiling, using a .webp storage key and image/webp content type.
+- Existing stored images are left untouched. New uploads use the standard automatically.
+- Follow-up hardening: add trusted server-side decoding/re-encoding and dimension checks (e.g. with a maintained image-processing library) so API clients cannot bypass the browser conversion. Add automated tests for orientation, transparent PNGs, very wide/tall images, malformed files and size limits.
+- Do not bulk-assign the supplied photo ZIP without a reviewed product-to-image mapping and rights review; the archive includes questionable/mismatched results and watermarks.
