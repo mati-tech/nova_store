@@ -594,3 +594,11 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - Existing stored images are left untouched. New uploads use the standard automatically.
 - Follow-up hardening: add trusted server-side decoding/re-encoding and dimension checks (e.g. with a maintained image-processing library) so API clients cannot bypass the browser conversion. Add automated tests for orientation, transparent PNGs, very wide/tall images, malformed files and size limits.
 - Do not bulk-assign the supplied photo ZIP without a reviewed product-to-image mapping and rights review; the archive includes questionable/mismatched results and watermarks.
+
+
+## Current implementation snapshot — staff operations dashboard (2026-12-16)
+
+- Admin landing page now provides operational counts for new, accepted/preparing, ready, and total orders.
+- Shows the six most recent orders with order number, customer, Paris-local timestamp, status, and total. Links into the existing order queue.
+- Quick links expose the existing catalog, team, and owner settings pages according to the current role.
+- This is a read-only dashboard improvement; it does not create or modify customer, order, stock, or payment data.
