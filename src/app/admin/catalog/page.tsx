@@ -79,6 +79,17 @@ export default async function CatalogAdminPage() {
               <Button size="sm" className="ml-auto">Enregistrer</Button>
             </div>
           </form>
+          <div className="mt-3 flex flex-wrap items-end gap-3 border-t pt-3">
+            <form action={uploadProductImageAction} className="flex flex-wrap items-end gap-2">
+              <input type="hidden" name="product_id" value={product.id} />
+              <div className="space-y-1"><Label htmlFor={`image-${product.id}`}>Photo (JPG, PNG, WebP, AVIF — 5 Mo max.)</Label><Input id={`image-${product.id}`} name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required /></div>
+              <Button size="sm" variant="outline">Téléverser la photo</Button>
+            </form>
+            <form action={archiveCatalogItemAction}>
+              <input type="hidden" name="id" value={product.id} /><input type="hidden" name="kind" value="product" />
+              <Button size="sm" variant="ghost">Archiver le produit</Button>
+            </form>
+          </div>
           {stores.length ? <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-3"><span className="text-xs font-semibold uppercase text-muted-foreground">Stock</span>{stores.map((store) => {
             const inStock = stock.find((item) => item.product_id === product.id && item.store_id === store.id)?.in_stock ?? true;
             return <form action={toggleProductStockAction} key={store.id} className="flex items-center gap-2">
