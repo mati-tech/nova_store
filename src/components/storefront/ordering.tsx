@@ -218,7 +218,7 @@ export function CartPage() {
                   <div className="mt-2 flex items-center gap-2">
                     <button
                       type="button"
-                      aria-label={\`Diminuer \${item.name}\`}
+                      aria-label={"Diminuer " + item.name}
                       onClick={() => qty(item.productId, Math.max(item.unitType === "weight" ? 0.1 : 1, item.quantity - step))}
                     >
                       <Minus className="h-4 w-4" />
@@ -226,14 +226,14 @@ export function CartPage() {
                     <span>{item.quantity.toLocaleString("fr-FR", { maximumFractionDigits: 3 })}</span>
                     <button
                       type="button"
-                      aria-label={\`Augmenter \${item.name}\`}
+                      aria-label={"Augmenter " + item.name}
                       onClick={() => qty(item.productId, item.quantity + step)}
                     >
                       <Plus className="h-4 w-4" />
                     </button>
                     <button
                       type="button"
-                      aria-label={\`Supprimer \${item.name}\`}
+                      aria-label={"Supprimer " + item.name}
                       onClick={() => remove(item.productId)}
                       className="ml-2 text-xs text-destructive"
                     >
