@@ -189,24 +189,28 @@ export async function uploadProductImageAction(
       return { status: "error", message: "Choisissez une image avant de continuer." };
     }
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-    if (!allowedTypes.includes(file.type)) {
-      return { status: "error", message: "Format accepté : JPG, PNG, WebP ou AVIF." };
+    if (file.type !== "image/webp") {
+      return {
+        status: "error",
+        message: "La photo doit être optimisée en WebP avant l’envoi. Sélectionnez à nouveau le fichier.",
+      };
     }
-    if (file.size > 5 * 1024 * 1024) {
-      return { status: "error", message: "L'image ne doit pas dépasser 5 Mo." };
+    if (file.size > 500 * 1024) {
+      return { status: "error", message: "La photo optimisée ne doit pas dépasser 500 Ko." };
     }
 
-    const extension = ({
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp",
-      "image/avif": "avif",
-    } as const)[file.type as "image/jpeg" | "image/png" | "image/webp" | "image/avif"];
+    const signature = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    const isWebp =
+      signature.length === 12 &&
+      String.fromCharCode(...signature.slice(0, 4)) === "RIFF" &&
+      String.fromCharCode(...signature.slice(8, 12)) === "WEBP";
+    if (!isWebp) {
+      return { status: "error", message: "Le fichier envoyé n’est pas une image WebP valide." };
+    }
 
-    uploadedPath = `${productId}/${crypto.randomUUID()}.${extension}`;
+    uploadedPath = `${productId}/${crypto.randomUUID()}.webp`;
     const { error: uploadError } = await supabase.storage.from("product-images").upload(uploadedPath, file, {
-      contentType: file.type,
+      contentType: "image/webp",
       cacheControl: "31536000",
       upsert: false,
     });
