@@ -47,3 +47,13 @@
 - Kept pickup-only fulfillment and pay-at-store behavior unchanged. No online payment or delivery claims were introduced.
 - Preserved the fail-closed behavior when Turnstile is not configured and the existing server-side validation/rate limits.
 - No database schema, product data, pricing, stock, fulfillment, payment, or customer/order records changed.
+
+
+## Product image normalization standard (2026-12-16)
+
+- Admin product-image uploads now normalize supported source images (JPEG, PNG, WebP, AVIF) in the browser to a square 800 × 800 WebP before upload.
+- The complete product is contained in the frame (not cropped) on a warm neutral background, preserving consistent card/detail proportions.
+- WebP quality starts at 84% and is reduced as needed to meet a 500 KiB maximum output size. Source files are limited to 10 MiB.
+- The server action accepts only WebP uploads up to 500 KiB and checks the RIFF/WEBP file signature before storing under a .webp key with image/webp content type.
+- Existing product image URLs are not migrated or rewritten. New uploads follow the normalized format. A future server-side image decoder/re-encoder would provide stronger enforcement against clients that bypass the admin UI; current normalization is performed by the admin browser before the server-side signature/size checks.
+- The uploaded ZIP was reviewed visually (108 WebP files across 66 product folders). It contains a mix of plausible product images, unrelated/mismatched results and images with visible watermarks. No bulk product-image assignment was made because the archive metadata does not establish usage rights and several matches are not reliable. Product-specific image selection and storage import remain a separate reviewed step.
