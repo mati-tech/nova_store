@@ -7,14 +7,58 @@ Customers browse products, search, fill a cart and order for **Click & Collect**
 - **Language:** French (single language).
 - **Reference / inspiration:** taza-supermarche.fr
 
+## Project progress
+
+> **Estimated overall build progress: 75%**  
+> This is a phase-delivery estimate, not a production-readiness score. It reflects implemented product scope; pending review, end-to-end testing, security work, and deployment still count as remaining work. Optional online payments are shown separately and are not included in the 75%.
+
+```text
+Core application build
+[███████████████░░░░░] 75%
+```
+
+**Phase tracker**
+
+| Phase | Scope | Progress | Status |
+| --- | --- | ---: | --- |
+| 0 | Project scaffold and foundation | 100% | Complete |
+| 1 | Supabase database, schema, seed data and RLS foundation | 100% | Complete |
+| 2 | Authentication, roles and administrator setup | 100% | Complete |
+| 3 | Store settings, opening hours and closures | 100% | Complete |
+| 4 | Admin catalogue, products, categories and image upload | 100% | Complete |
+| 5 | Public storefront, category/product pages and search | 100% | Complete |
+| 6 | Guest cart and Click & Collect checkout | 80% | Implemented; PR #15 open; browser/E2E and launch checks remain |
+| 7 | Staff order queue and status management | 70% | Implemented; PR #16 open; staff-session/E2E verification remains |
+| 8 | Progressive Web App and install experience | 100% | Implemented; production behavior still needs final verification |
+| 9 | Security hardening, full test coverage and launch readiness | 20% | In progress |
+| 10 | Stripe / online payments | Optional | Not started; requires owner approval and payment-provider setup |
+
+**What remains before launch**
+
+1. Complete guest-checkout abuse protection. The public `create_order()` RPC must not be directly bypassable; CAPTCHA alone in the web form is insufficient while anonymous direct RPC execution remains available.
+2. Finish staff authorization and checkout browser/E2E tests in a safe staging environment.
+3. Review and merge PR #15 (Phase 6), then PR #16 (Phase 7); both are currently draft/open and must be reviewed in dependency order.
+4. Enable Supabase leaked-password protection if available on the project's plan.
+5. Finish security, accessibility, responsive and regression checks; verify the production Render deployment separately.
+6. Confirm store operations and real-world fulfillment settings before accepting customer orders. Delivery remains disabled in the current live ordering configuration.
+7. Produce the owner training video after the workflows are verified in a safe demo environment.
+
+**Progress rules:** A phase is only marked complete when its implementation and acceptance checks are verified. A merged PR does not by itself prove a successful production deployment. Percentages are estimates and should be updated whenever phase scope changes or new work is verified.
+
+**Current development PRs**
+- [PR #15 — Guest cart and Click & Collect checkout](https://github.com/mati-tech/nova_store/pull/15)
+- [PR #16 — Staff order queue and status management](https://github.com/mati-tech/nova_store/pull/16)
+
+See [`AGENTS.md`](AGENTS.md) for the detailed agent handoff, phase history and mandatory update protocol, and [`docs/DECISIONS.md`](docs/DECISIONS.md) for architecture and product decisions.
+
 ## Tech stack
 
 - [Next.js](https://nextjs.org) 15 (App Router) + TypeScript (`strict`)
 - Tailwind CSS + shadcn/ui components
 - Supabase — Postgres, Auth, Storage, Realtime (`@supabase/ssr`)
 - Zod (validation) + React Hook Form (forms)
-- Serwist (PWA service worker — Phase 8)
-- Stripe (online payments — Phase 10, optional)
+- Serwist (PWA service worker)
+- Stripe (online payments — optional future phase)
 - Resend (transactional email)
 - Vitest (unit) + Playwright (e2e)
 - Package manager: **pnpm**
@@ -61,14 +105,14 @@ phases that use them.
 
 SQL migrations live in `supabase/migrations/` and are the source of truth.
 `supabase/seed.sql` loads the Nova Market categories and starter products.
-(Added in Phase 1.)
 
 ## Deployment (Render)
 
 The app is deployed as a Render Web Service built from this repo. The three
 Supabase env vars (plus `NEXT_PUBLIC_SITE_URL`) are set in the Render service.
 Build command: `pnpm install && pnpm build`. Start command: `pnpm start`.
-(Wired up at the end of Phase 0 / start of Phase 2.)
+The actual production deployment must be checked in Render; a GitHub merge alone
+does not prove a successful deployment.
 
 ## Project layout
 
@@ -88,13 +132,7 @@ supabase/
   seed.sql
 tests/
   unit/           # Vitest
-  e2e/            # Playwright
+  e2e/             # Playwright
 docs/
   DECISIONS.md    # notable decisions + assumptions
 ```
-
-## Build phases
-
-Built in phases (see `docs/DECISIONS.md` for status): scaffold → database →
-auth & setup wizard → admin settings → catalog admin → storefront → cart &
-checkout → realtime admin orders → PWA → Stripe (optional) → hardening.
