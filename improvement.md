@@ -541,3 +541,31 @@ When implementation changes project reality:
 - Update `docs/DECISIONS.md` for approved architectural and business decisions, including date and rationale.
 - Update this `improvement.md` only when priorities, constraints, architecture, or acceptance criteria materially change. Do not turn it into a duplicate README or a daily progress log.
 - Keep secrets out of all documentation and examples. Use placeholder values for environment variables.
+
+
+---
+
+## 16. Implementation log — premium storefront foundation (2026-12-16)
+
+**Branch:** `feature/premium-storefront-phase-1`
+
+### Completed in this phase
+
+- Replaced the temporary Phase 0 hero with a responsive French storefront homepage.
+- Introduced a warm off-white and deep-green visual system, refined typography, spacious cards, restrained borders/shadows, and clearer calls to action.
+- Reused the repository's existing Nova Market logo asset; no third-party brand assets or unverified product photography were added.
+- Added store-location and visit-information sections, with a map directions link.
+- Kept unknown opening hours explicitly unconfirmed. The homepage does not promise online ordering, delivery availability, product availability, or unverified services.
+- Hardened pure pricing functions: safe-integer cents, finite non-negative quantities, whole-number piece quantities, delivery fee validation, runtime fulfillment validation, and arithmetic overflow checks.
+- Expanded unit tests for invalid quantities, invalid prices/fees, unsupported fulfillment values, and overflow.
+
+### Not completed / next work
+
+- Product catalog, category data, real product imagery, cart, checkout, order persistence, authentication, and staff administration are not implemented by this phase.
+- Pricing functions are foundations only. They are not yet wired to a server-side checkout or Supabase database.
+- No database schema, production data, secrets, or deployment settings were changed.
+- CI/build results must be checked before considering this phase verified.
+
+### Owner input still required
+
+Confirm opening hours, product/catalog source, pickup workflow and capacity, whether delivery is enabled, delivery postcodes/fees/minimum, payment methods, and customer checkout requirements before those rules are implemented.
