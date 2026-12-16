@@ -477,3 +477,67 @@ At the end of each task or phase, provide:
 ---
 
 **Final instruction:** Build a dependable supermarket operation first, then polish and extend it. Prefer secure, tested, understandable solutions over clever complexity. Never trade order correctness, customer privacy, or inventory integrity for visual effects or speed of implementation.
+
+
+## 15. Repository-specific guidance (reviewed 2026-12-16)
+
+This section reconciles the general roadmap above with the project's own documentation. If the code or newer decisions have changed, inspect the current branch and update this section rather than blindly following a stale snapshot.
+
+### Product and language constraints
+
+- The customer-facing product is **French-only**. Do not add English, Persian, Arabic, locale routing, RTL support, translation libraries, or translation tables unless the owner explicitly changes this decision.
+- The intended business is an oriental / halal supermarket in Schiltigheim, France. Do not invent halal certification, ingredient/allergen data, product origins, or other claims. Display only information supplied and verified by the store.
+- The reference website `taza-supermarche.fr` is design inspiration, not a source to copy wholesale. Create an original Nova Market identity and do not reuse third-party text, images, branding, or code without permission.
+- Keep the existing logo-derived colors as initial design tokens: green `#259B07` and orange `#F5870C`. Check contrast and refine shades accessibly; keep the primary color configurable as documented.
+- Respect the existing stack/version decisions in `docs/DECISIONS.md` and `package.json`. Do not upgrade Next.js, React, Tailwind, or major dependencies merely to use the newest version. Propose and test upgrades separately.
+
+### Resolve the documented business-rule ambiguity
+
+`docs/DECISIONS.md` currently says both pickup and delivery are offered, but its open questions still ask whether delivery should be enabled and what zones, fees, and minimum order apply. Treat delivery availability and its rules as **unconfirmed** until the owner confirms them. Do not expose a delivery option that cannot be fulfilled. Pickup is documented as free, but confirm operating hours and slot capacity before accepting live orders.
+
+The documented defaults/assumptions are not verified production facts:
+- Timezone: `Europe/Paris`.
+- Initial address: 103 Route de Bischwiller, 67300 Schiltigheim.
+- VAT-inclusive display and per-product VAT storage.
+- Pickup slot length 30 minutes and lead time 60 minutes.
+- Maximum orders per slot still requires confirmation.
+
+Do not silently convert assumptions into hard-coded business rules. Keep appropriate values configurable and record owner confirmations in `docs/DECISIONS.md`.
+
+### Follow the project's documented build sequence
+
+Use the sequence in `README.md` as the project's canonical high-level order, refining it with the technical exit criteria in this file:
+
+1. Phase 0 — Scaffold.
+2. Phase 1 — Database and migrations.
+3. Phase 2 — Authentication and setup wizard.
+4. Phase 3 — Admin settings.
+5. Phase 4 — Catalog administration.
+6. Phase 5 — Customer storefront.
+7. Phase 6 — Cart and checkout.
+8. Phase 7 — Realtime admin orders.
+9. Phase 8 — PWA.
+10. Phase 9 — Hardening and production readiness.
+11. Phase 10 — Optional Stripe online payments, only after the owner approves that payment model.
+
+The README currently describes Stripe as Phase 10 (optional), and Serwist as Phase 8. Preserve those intended milestones or update README and this document together if the owner approves a different sequence. Do not make Stripe a prerequisite for accepting orders if the store chooses in-person/on-delivery payment.
+
+### Known scaffold snapshot — do not mistake planned files for implemented features
+
+At the time of this review, the `phase-0-scaffold` tree contained only these Markdown documents: `README.md`, `docs/DECISIONS.md`, and `improvement.md`.
+
+The inspected tree included the initial App Router page, Supabase client/server/admin helpers, pricing utilities and tests, UI button, PWA manifest/icons, CI and Playwright/Vitest configuration. It did **not** show `supabase/migrations/`, `supabase/seed.sql`, completed settings/orders/validation modules, or an admin/storefront implementation. These may have been added after this snapshot or on another branch: always re-check before deciding work is missing.
+
+The README's project-layout and database sections describe the intended structure; they do not prove those directories or migrations already exist. In particular:
+- Verify the actual schema and migration history before designing Phase 1.
+- Verify auth session refresh/middleware behavior. The server Supabase helper's comment refers to middleware handling cookie refresh; confirm the corresponding middleware/proxy implementation exists and is correct for the installed Next.js version.
+- Check whether planned Serwist, Resend, and Stripe packages are actually installed before writing integration code.
+- The landing page in the scaffold was explicitly temporary. Replace it only after confirming what has been implemented since the scaffold snapshot.
+
+### Documentation maintenance
+
+When implementation changes project reality:
+- Update `README.md` so setup steps, scripts, environment variables, project structure, deployment, and phase status match the code.
+- Update `docs/DECISIONS.md` for approved architectural and business decisions, including date and rationale.
+- Update this `improvement.md` only when priorities, constraints, architecture, or acceptance criteria materially change. Do not turn it into a duplicate README or a daily progress log.
+- Keep secrets out of all documentation and examples. Use placeholder values for environment variables.
