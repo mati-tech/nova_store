@@ -253,7 +253,7 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 - **Database:** migration `0007_harden_create_order` is recorded as applied in Supabase project `nova`. Existing data was preserved. No test order was created.
 - **Live checkout constraints:** pickup is enabled; delivery is globally disabled; pay-at-store only. Known opening hours are Monday–Saturday 09:00–20:00, Sunday closed, Europe/Paris timezone, 60-minute lead time and 30-minute slots. Re-check live settings before opening orders.
 - **Security design:** cart prices are display-only; checkout submits product IDs and quantities. The database RPC is authoritative for prices, stock, slot eligibility and capacity. The form never accepts client-supplied totals.
-- **Verification:** no local install/build, CI, browser test, live order test, or Render deployment has yet been run for this branch. Do not mark the feature complete until checks pass.
+- **Verification:** GitHub Actions run #108 passed dependency installation, ESLint, TypeScript, the existing unit-test suite, and production build. No local run, checkout-specific unit/E2E coverage, browser test, live order test, or Render deployment has been run. Do not mark production-ready until those are addressed.
 
 ### Next agent handoff — Phase 6
 1. Review cart persistence, checkout server action, timezone conversion and accessibility/quantity edge cases.

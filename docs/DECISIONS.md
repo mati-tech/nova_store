@@ -1,3 +1,9 @@
+## Phase 6 checkout — CI verification (2026-12-16)
+
+- GitHub Actions run #108 passed for commit `adf335a3cf389168953752348ba6752740a953bb`: dependency installation, ESLint, TypeScript, existing unit tests and production build.
+- The existing unit suite does not yet include dedicated cart/checkout coverage. No Playwright/browser checkout test or real Supabase order test was run. Render deployment is not verified.
+- PR #15 remains a draft pending code review and safe staging checkout validation.
+
 ## Phase 6 checkout — second CI feedback (2026-12-16)
 
 - GitHub Actions run #106 passed ESLint and failed TypeScript: generated Supabase RPC types require string values for customer email/note, and strict indexed access flagged possibly undefined hour/minute array values. The server action now sends empty strings for optional contact fields (the SQL function normalizes them to null) and the slot parser supplies numeric defaults. Unit tests and build did not run; rerun CI.
