@@ -1,3 +1,13 @@
+## Guest basket / checkout hardening — implementation in progress (2026-12-16)
+
+- Owner-reported issue: product/basket interactions sometimes error and the basket “Continuer” action reportedly does not reach checkout. Source review confirms the basket already renders a Next.js link to `/checkout`; the original runtime failure has not yet been reproduced, so do not claim a definitive root cause.
+- Branch `fix/guest-cart-checkout-navigation` hardens `nova-cart` parsing and browser storage access, validates product image URLs before passing them to Next Image, constrains cart quantities, disables checkout-link prefetch, and waits for cart hydration before clearing it on confirmation.
+- Product listing and product detail image rendering now share the same URL validation.
+- Pickup slot generation now validates/falls back from invalid store timezones and malformed numeric settings, and caches Intl formatters/timezone validation to reduce repeated server work.
+- Added tests for persisted cart validation, unsafe image values, quantity normalization, checkout link rendering, confirmation hydration timing and invalid timezone fallback. CI/browser execution is still required.
+- No production database, migration, order/customer data, environment secret, or Render deployment was changed. Do not create test orders.
+- Follow-up: run CI; then verify product listing/detail → add to basket → reload → edit/remove → Continue → checkout with safe non-production environment settings and browser console/server logs. If the reported failure persists, capture its exact runtime error before making further changes.
+
 ## Documentation merge follow-up — PR #18 (2026-12-16)
 
 - PR #18 merged the refreshed `AGENTS.md`, `README.md`, and this decision log into `main` with merge commit `261a98a418eb06f769d8a73ff82bcad039257758`.
