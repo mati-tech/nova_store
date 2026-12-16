@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Leaf, LayoutDashboard, ShoppingBag, Package, Settings, Users } from "lucide-react";
+import Image from "next/image";
+import { LayoutDashboard, ShoppingBag, Package, Settings, Users } from "lucide-react";
 import { getCurrentUser, isStaffRole, isSetupComplete } from "@/lib/auth";
 import { logoutAction } from "@/app/(auth)/login/actions";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!isStaffRole(user.role)) redirect("/");
   return <div className="flex min-h-screen flex-col">
     <header className="sticky top-0 z-10 border-b bg-background"><div className="flex h-14 items-center justify-between gap-4 px-4">
-      <Link href="/admin" className="flex items-center gap-2 font-bold"><span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-primary-foreground"><Leaf className="h-4 w-4" /></span>Nova Admin</Link>
+      <Link href="/admin" className="flex items-center gap-2 font-bold" aria-label="Nova Market administration"><Image src="/logo-nova-market.jpg" alt="Nova Market" width={84} height={56} className="h-10 w-auto object-contain" /><span className="text-sm">Administration</span></Link>
       <div className="flex items-center gap-3"><span className="hidden text-sm text-muted-foreground sm:inline">{user.fullName ?? user.email} · {user.role}</span><form action={logoutAction}><Button variant="outline" size="sm">Déconnexion</Button></form></div>
     </div></header>
     <div className="flex flex-1"><aside className="hidden w-56 shrink-0 border-r p-4 sm:block"><nav className="flex flex-col gap-1">

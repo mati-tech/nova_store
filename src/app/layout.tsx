@@ -14,14 +14,15 @@ export const metadata: Metadata = {
   applicationName: "Nova Market",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/icons/icon.svg",
-    apple: "/icons/apple-touch-icon.png",
+    icon: "/logo-nova-market.jpg",
+    apple: "/logo-nova-market.jpg",
     shortcut: "/icons/favicon-32.png",
   },
   openGraph: {
     type: "website",
     locale: "fr_FR",
     siteName: "Nova Market",
+    images: ["/logo-nova-market.jpg"],
   },
 };
 
