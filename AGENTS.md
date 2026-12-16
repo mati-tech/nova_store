@@ -84,3 +84,44 @@ pnpm test:e2e
 ```
 
 Report any test that could not be run; do not claim it passed. Keep changes focused, use a feature branch, and open a PR to `main` rather than pushing unreviewed work directly to production.
+
+
+## Requested deliverable — Nova Market owner training video
+
+Create a polished, practical educational video that teaches the shop owner (a non-technical user) how to operate the Nova Market platform confidently. Treat this as a required content deliverable, not merely a feature idea.
+
+### Instructions for the video-producing AI agent
+
+- First inspect the current checked-out application and documentation. Read `README.md`, `docs/DECISIONS.md`, this `AGENTS.md`, and the actual relevant routes, components, server actions, database schema/migrations, and admin navigation. The live code is the source of truth; do not teach features that are only planned or not implemented.
+- Gather the real visual assets available in the repository and supplied project materials: the official Nova Market logo (use the exact supplied asset, preserve its aspect ratio), approved product photos, category imagery, and genuine screenshots or screen recordings of the running application. Use the actual current interface in the video. If a needed screenshot or asset is missing, capture it from a working local/staging instance or clearly flag the gap; never fabricate UI screens, data, or functionality.
+- Produce a friendly, clear, step-by-step tutorial aimed at the shop owner and everyday store staff, not developers. Use French narration and on-screen labels because the customer-facing platform is French. Add accurate French subtitles/captions. Keep technical terms to a minimum and explain any that are necessary.
+- Show the real admin sign-in flow, dashboard navigation, and the tasks supported by the current application. At minimum, investigate and demonstrate the following only where the feature exists and works:
+  1. Opening the public store and finding the administrator login link; signing in securely.
+  2. Understanding the dashboard and navigation.
+  3. Finding, adding, editing, activating/deactivating, and organizing products and categories.
+  4. Uploading/replacing a product photo and checking the preview; explain supported formats and size limits from the actual implementation.
+  5. Updating stock availability and understanding per-store stock if exposed in the UI.
+  6. Reviewing and managing orders only if order/checkout management is implemented.
+  7. Updating store information, opening hours, and closures if available.
+  8. Managing administrator accounts: explain who is allowed to create staff accounts, where the Administrateurs page is, and how to provide credentials safely. Do not show real passwords or personal account information.
+  9. Signing out and basic account-security practices.
+- For every workflow, show the exact clicks and fields, explain what to enter, save the change, and visibly confirm the result. Include common mistakes and simple recovery tips where useful. Do not imply that an action succeeded unless it is demonstrated in the current app.
+- Use fictional demonstration products, prices, stock values, names, and email addresses. Never expose real customer data, real admin emails, passwords, API keys, tokens, environment variables, or private order details. Use a staging/demo database or carefully anonymized data.
+- Keep the official brand identity consistent: use the supplied Nova Market logo, the site's real colors and typography, and relevant approved grocery imagery. Avoid generic stock imagery when genuine product/store assets are available. Do not distort, crop off, recolor, or recreate the logo.
+- Make the result accessible and easy to follow: readable large text, deliberate cursor movement, zooms for important controls, clean transitions, balanced pacing, clear audio, subtitles, and no distracting effects. Prefer short chapters with on-screen chapter titles.
+- End with a concise recap and a reminder to save changes, protect login credentials, and contact the designated owner if access is lost.
+
+### Expected deliverables
+
+- A polished full tutorial video in MP4 format, suitable for the shop owner to watch and share privately with staff.
+- A concise chapter/timestamp list and a short quick-reference checklist for daily tasks.
+- The French subtitle file in SRT format.
+- A list of any features that could not be demonstrated because they are not yet implemented or the required demo data/assets were unavailable.
+
+### Accuracy and handoff requirements
+
+- Verify each demonstrated workflow against the current code and a working application before recording the final narration.
+- Do not invent menu labels, routes, permissions, buttons, or feature behavior. If the deployed application differs from the checked-out code, call out the discrepancy and use the verified version.
+- Do not deploy, change production data, create real admin users, or alter store settings as part of making the video.
+- Store the source project/script and final deliverables in a clearly named folder such as `docs/training-video/` or an agreed media location. Keep large rendered video files out of Git if repository policy or size limits make that inappropriate; provide a stable owner-accessible delivery location instead.
+- When complete, update this handoff with the video location, date, app version/commit recorded, and any known limitations.
