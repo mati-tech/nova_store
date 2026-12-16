@@ -505,3 +505,33 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 2. Browser-test product listing/detail → add to basket → reload → edit/remove → **Continuer** → checkout, using safe non-production settings and without submitting an order. Capture console/server errors if the issue persists.
 3. Keep Phase 9 rollout gated: obtain a verified export/backup and explicit owner approval before applying migration 0010; verify both Turnstile environment variables in Render before enabling public checkout.
 4. Verify staff workflows with an authorized staff session and complete the remaining E2E/accessibility checks. Do not create production test orders or mutate live data.
+
+
+## Production readiness audit — 2026-12-16
+
+This entry supersedes earlier deployment/launch statements above where they conflict.
+
+- Render workspace: the only available workspace is `My Workspace`. Production service `nova` is linked to `mati-tech/nova_store`, branch `main`, region Frankfurt, and URL https://nova-u7yt.onrender.com.
+- Render deployment `dep-dch9ghs0916s739bufj0` is **live** on commit `2f68e06ee964a7be4985775a88b4e41e9639e63d`. The current instance logged `Ready`; no `server_failed` or `server_restarted` events were returned for the inspected period. Historical app logs contain earlier `ELIFECYCLE Command failed` messages; they predate the latest successful startup and are not treated as a current failure.
+- Read-only HTTP checks on 2026-12-16 returned HTTP 200 for `/`, `/cart`, and `/checkout`; `/admin/orders` redirected to `/login` as expected. These are route/render checks only, **not** click-driven browser tests. No order was submitted.
+- Render's direct service-variable name list contains the Supabase URL/keys and site URL but does not show `NEXT_PUBLIC_TURNSTILE_SITE_KEY` or `TURNSTILE_SECRET_KEY`. The list omits variables inherited from linked environment groups, so inspect those in the Render Dashboard before concluding Turnstile is absent. Do not copy secret values into chat.
+- Supabase project `nova` remains `ACTIVE_HEALTHY`; migrations 0001–0009 are present and `0010_checkout_abuse_protection` is **not applied**. Security advisors still flag anonymous/authenticated execution of `public.create_order()`, authenticated execution of `public.change_order_status()`, and disabled leaked-password protection. Health advisors returned no findings.
+- The connected Supabase tools do not provide a verified full-project backup/export in this workflow. The live project must be exported/backed up and the result verified before migration 0010; obtain explicit owner approval before applying it. No migration or production data was changed in this audit.
+- Store configuration is pickup-only; delivery is disabled. The public metadata description has been corrected in this commit so it no longer advertises delivery.
+
+### Next agent handoff — ordered launch gates
+
+1. Perform click-driven Playwright testing with safe non-production data; do not create production orders. Verify product add-to-basket, basket persistence, quantity changes/removal, Continue to checkout, and checkout validation.
+2. Verify staff workflows with an authorized staff session, without asking for passwords in chat.
+3. Obtain and verify a full Supabase export/backup. Only after the owner explicitly approves, apply migration 0010 and re-run the security advisors. Do not create a new staging project or branch, and do not mutate live data before approval.
+4. Re-check the Render deployment after the approved code changes and confirm the production routes and logs.
+5. **Last launch task — after the custom domain is purchased:** create/configure the Cloudflare Turnstile widget for the final production domain, add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` to Render (secret server-side only), and verify hostname/action checks plus checkout behavior. The owner has explicitly chosen to defer this until the domain is bought; do not treat it as the next task.
+6. Complete a final launch-readiness review. Do not claim launch readiness until all required gates above are met.
+
+
+### Owner priority decision — Turnstile deferred until custom domain (2026-12-16)
+
+- The owner has chosen to defer Cloudflare Turnstile widget creation and Render key configuration until after purchasing the custom domain.
+- Turnstile is explicitly the **last launch task**, not the next engineering task. At that time, configure the widget for the final custom domain (and any required production hostname), add the public site key and private server secret to Render, and verify checkout.
+- Until then, continue with browser/E2E coverage, staff workflow verification, Supabase backup/export verification, and the separately approved security migration. Do not create test orders or change production data.
+- This is a prioritization/documentation change only; no application code, Supabase data/schema, Render environment, or deployment was changed.

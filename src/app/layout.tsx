@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     default: "Nova Market",
     template: "%s · Nova Market",
   },
-  description: "Votre épicerie en ligne — commandez en ligne, retrait en magasin ou livraison.",
+  description: "Votre épicerie en ligne à Schiltigheim — commandez en ligne et choisissez votre créneau de retrait en magasin.",
   applicationName: "Nova Market",
   manifest: "/manifest.webmanifest",
   icons: {
