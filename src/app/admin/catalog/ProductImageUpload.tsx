@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,12 @@ export function ProductImageUpload({
   const [state, formAction, pending] = useActionState(uploadProductImageAction, initialState);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const visibleImage = previewUrl ?? state.imageUrl ?? imageUrl;
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   return (
     <form
