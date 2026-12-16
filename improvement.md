@@ -626,3 +626,14 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - Added staff-only private order notes using the existing `orders.staff_note` field, with revision history in the existing `audit_log` table.
 - No schema migration or test order was required.
 - Remaining: verify search/pagination edge cases, note access and audit history, and status transitions in an authorized browser session. Then review inventory/slot correctness.
+
+
+## Inventory and pickup operations — first implementation (2026-12-16)
+
+- Added /admin/inventory with per-store availability controls, product search, category and status filters, and availability summary metrics.
+- Surfaces products with no store_stock row: checkout currently treats these as available. Staff can confirm availability or mark a product out of stock.
+- Availability changes are staff-authorized and create audit-log records with previous and new states.
+- No stock rows were bulk-created, no quantities were changed, no order was created, and no schema migration was applied.
+- The existing numeric stock quantity has no agreed unit/reservation/decrement semantics; keep it out of the UI until the owner defines the policy.
+- Pickup slot settings are already present and the database RPC serializes order creation per store and enforces capacity. Further work should prevent full slots from being offered in the checkout UI and verify DST/opening-hour/closure behavior.
+- Owner review needed: the live store row has delivery enabled while the ordering setting disables delivery. Checkout remains pickup-only; reconcile before delivery is offered.

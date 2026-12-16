@@ -93,3 +93,13 @@
 - Each revision is recorded in `audit_log` with previous and new note values. The detail page shows the latest 20 revisions, read server-side only after staff role validation.
 - Status-change audit records are also written through the server-only admin client. Status transition authority remains in the existing database function.
 - No customer/order data was changed and no test order was created.
+
+
+## Inventory availability management (2026-12-16)
+
+- Added a staff inventory page with per-store availability, product search, category/status filters, and summary counts.
+- Missing store_stock rows currently mean "available" in the checkout RPC. The admin page labels this state "Non renseigné · considéré disponible" and does not silently create stock rows.
+- The first inventory phase intentionally manages only in_stock. The numeric quantity column is not exposed until its unit and stock deduction/reservation policy are defined.
+- Staff availability updates are server-authorized and audited through the server-only admin client. No bulk stock initialization, quantity change, schema migration, or order mutation was performed.
+- Pickup capacity remains governed by the existing database order function: it serializes order creation per store and checks the configured per-slot maximum. Current settings are 30-minute slots, 60-minute lead time, and 8 orders per slot.
+- The store record currently says delivery is offered, but the ordering settings disable delivery. Checkout remains pickup-only; this inconsistent store flag was not modified.

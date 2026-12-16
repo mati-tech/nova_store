@@ -576,3 +576,13 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - Each note revision records previous and new values in `audit_log`; the detail page displays the latest 20 revisions after a staff-role check.
 - Status-change audit entries now use the server-only admin client because normal audit-log RLS does not grant staff insert access. The database status RPC remains authoritative.
 - No migration, test order, or live customer/order mutation was performed. CI and Render checks remain required; authorized browser verification is outstanding.
+
+
+## Inventory availability screen (2026-12-16)
+
+- Added a staff inventory page at /admin/inventory with product search, category/status filters, per-store selection, and counts for confirmed available, out of stock, and unconfigured products.
+- The live store has 49 active products and zero store_stock rows. The checkout database function treats a missing stock row as available; the admin UI labels that fallback and requires a staff action to create a stock record.
+- The screen manages only the existing boolean availability field. It does not edit the optional numeric quantity because the business has not defined its unit/meaning or stock deduction policy. No stock rows are bulk-created or changed.
+- Availability updates are staff-authorized and write audit entries with previous/new values using the server-only admin client.
+- Live pickup configuration: 30-minute slots, 60-minute lead time, maximum 8 orders per slot. The order RPC serializes new orders for a store and checks capacity transactionally. No order/slot records were changed.
+- The live store row has offers_delivery=true, while the ordering setting has delivery_enabled=false; checkout remains pickup-only because the setting is false. This mismatch is documented for owner review and was not changed.
