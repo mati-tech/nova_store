@@ -14,6 +14,7 @@ describe("checkout input validation", () => {
     expect(isUtcIsoTimestamp("2026-12-16T12:30:00.000Z")).toBe(true);
     expect(isUtcIsoTimestamp("tomorrow")).toBe(false);
     expect(isUtcIsoTimestamp("2026-12-16 12:30:00")).toBe(false);
+    expect(isUtcIsoTimestamp("2026-02-30T12:30:00.000Z")).toBe(false);
   });
 
   it("rejects empty carts and non-object entries", () => {

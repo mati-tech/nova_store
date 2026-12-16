@@ -6,7 +6,7 @@ export function isUuid(value: string): boolean {
 }
 
 export function isUtcIsoTimestamp(value: string): boolean {
-  return UTC_ISO_PATTERN.test(value) && Number.isFinite(Date.parse(value));
+  return UTC_ISO_PATTERN.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
 }
 
 export function parseCheckoutItems(
@@ -34,7 +34,7 @@ export function parseCheckoutItems(
     }
 
     const normalizedId = id.toLowerCase();
-    const combined = (quantities.get(normalizedId) ?? 0) + quantity;
+    const combined = Math.round(((quantities.get(normalizedId) ?? 0) + quantity) * 1000) / 1000;
     if (combined > 10000) return null;
     quantities.set(normalizedId, combined);
   }
