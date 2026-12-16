@@ -125,3 +125,71 @@ Create a polished, practical educational video that teaches the shop owner (a no
 - Do not deploy, change production data, create real admin users, or alter store settings as part of making the video.
 - Store the source project/script and final deliverables in a clearly named folder such as `docs/training-video/` or an agreed media location. Keep large rendered video files out of Git if repository policy or size limits make that inappropriate; provide a stable owner-accessible delivery location instead.
 - When complete, update this handoff with the video location, date, app version/commit recorded, and any known limitations.
+
+
+---
+
+## Mandatory agent progress and commit handoff protocol
+
+**This section is mandatory for every coding agent and every phase.** `AGENTS.md` is the canonical, continuously maintained handoff for the project.
+
+### Before starting any task
+1. Read this file, `README.md`, `docs/DECISIONS.md`, and inspect the current `main` branch and relevant implementation.
+2. Reconcile this handoff with the actual code, migrations, tests, and deployment state. If anything here is stale or contradictory, verify the repository and correct the handoff as part of your work.
+3. Identify the current phase, the requested task, dependencies, and acceptance criteria before changing code.
+
+### Required update on every application/configuration commit
+For **each commit that changes application code, configuration, migrations, tests, infrastructure, or user-facing assets**, update this `AGENTS.md` in that same commit. Do not wait until the end of a phase, and do not leave progress notes only in a PR description or chat.
+
+Each update must:
+- Refresh the **Current project snapshot** below: current phase, what is complete/in progress/not started, and the next recommended task.
+- Add a dated entry to **Progress and change log**, identifying the commit (or the commit being created), phase, concise summary, changed files/areas, behavior or schema changes, verification actually run and its result, and remaining risks or follow-up work.
+- Update **Next agent handoff** with concrete, ordered tasks and relevant files/routes/migrations or dependencies.
+- Record meaningful architectural, security, database, product, or deployment decisions in `docs/DECISIONS.md` as well.
+- Preserve earlier log entries. Never erase or rewrite history to make incomplete work look complete.
+
+If the commit is documentation-only, update this handoff as appropriate; do not create noisy duplicate log entries for edits that merely correct typos. If work is split into multiple commits, every commit must carry its own accurate handoff update. A commit must not claim tests, deployment, uploads, or runtime behavior that were not actually verified.
+
+### Pull requests and phase completion
+- Keep the normal feature-branch and PR-to-`main` workflow. Include `AGENTS.md` in every implementation PR.
+- At phase boundaries, add a clear phase summary: delivered scope, acceptance criteria met/not met, test/deployment status, known gaps, and the next phase.
+- When a PR is merged, update the handoff with the merge commit and final CI/deployment outcome when known. A merge is not proof of a successful production deployment.
+- If an agent cannot update this file, it must stop before declaring the task complete and explain the blocker.
+
+## Current project snapshot — verified handoff (2026-12-16)
+
+This snapshot supersedes older progress statements elsewhere in this document where they conflict. Always re-check `main` before relying on it.
+
+### Repository state and completed work
+- Repository: `mati-tech/nova_store`; production branch: `main`.
+- Stack and product context are described above. Keep customer-facing content in French.
+- Catalog/admin foundations and product image uploader were merged in earlier work (PR #6). The uploader supports JPEG, PNG, WebP, and AVIF with a 5 MB limit, previews selected images, and updates product image URLs through the server action.
+- Public self-service setup/registration was removed (PR #8): `/setup` redirects to `/login`; public visitors cannot register administrator accounts through the setup wizard.
+- Admin account management and the storefront administrator-login link were added in PR #9. Re-verify the actual current routes, role checks, server-side account creation, and UI before extending them.
+- Official NOVA MARKET logo/branding changes were merged in PR #10. Use the exact repository logo asset; do not recreate or distort it.
+- The owner training-video brief was added to this file in PR #11. The actual training video has **not** been produced.
+- PR links: #6 https://github.com/mati-tech/nova_store/pull/6; #8 https://github.com/mati-tech/nova_store/pull/8; #9 https://github.com/mati-tech/nova_store/pull/9; #10 https://github.com/mati-tech/nova_store/pull/10; #11 https://github.com/mati-tech/nova_store/pull/11.
+
+### Current known gaps — do not assume complete
+- Product image archive contains 108 candidate images, but some are incorrect or unrelated matches. Do not bulk-attach unreviewed images.
+- The latest known database check found 49 active products and no product image URLs. Re-check the database before acting; no claim that archive images have been uploaded to Supabase Storage is authorized by this handoff.
+- Customer cart/checkout and full order management were previously identified as unfinished/placeholders. Inspect the current code before planning or claiming progress.
+- PWA scaffolding exists, but production behavior and offline/admin boundaries still require verification.
+- The PR #8, #9, #10 and #11 merges are known from the project handoff; CI and live Render deployment must be checked independently. Do not imply the latest `main` is deployed until verified.
+
+### Current phase and recommended sequence
+Use the actual code and acceptance criteria to confirm phase labels; do not treat phase numbers as proof of completion.
+
+1. **Catalogue completion:** review product data and candidate images, match only exact/credible products, upload approved images to Supabase Storage using a supported method, and verify resulting public URLs in the storefront. Add safe CSV import only if still needed after inspection.
+2. **Customer ordering (next major feature):** cart and checkout, with server-authoritative prices, stock, delivery rules/fees, minimum order, and totals. Use the existing transactional `create_order()` RPC and order-item price snapshots if confirmed in the current migrations.
+3. **Staff order operations:** implement/review order queue, valid status transitions, realtime updates/notifications, and role/RLS protections using the existing database state machine if present.
+4. **Store operations and launch configuration:** verify opening hours, closures, delivery zones/fees, collection options, minimum order, and payment-at-store behavior against actual requirements.
+5. **Hardening and launch:** automated unit/integration/e2e coverage, accessibility and responsive checks, security review, production build, and a verified Render deployment.
+6. **Optional online payments:** only after the owner confirms the required payment flow and provider.
+7. **Owner training video:** produce only after the workflows being taught are implemented and verified in a safe demo environment.
+
+### Next agent handoff
+- First inspect the current `main` tree and Supabase migrations; reconcile stale statements earlier in this file (notably first-run public setup and any claim that catalog image upload remains unimplemented).
+- Verify deployment and CI status independently; report merge, checks, and production deployment as separate facts.
+- For the next product-catalogue task, inspect the actual 108-image archive and product records, produce a reviewed product-to-image manifest, reject ambiguous/mismatched photos, then determine a supported Storage upload path. Do not modify production product image URLs until matches are approved and uploads are verified.
+- After each implementation commit, update this file and `docs/DECISIONS.md` where a meaningful decision was made, following the mandatory protocol above.
