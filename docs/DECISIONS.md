@@ -182,3 +182,11 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 - Exact opening hours per weekday.
 - Delivery: zones (postcodes), fee, and minimum order — or delivery off for now?
 - Default VAT rate for food items (5.5% in France for most groceries).
+
+
+## Phase 6 implementation — order RPC hardening (2026-12-16)
+
+- PR #13 was merged as `e751fb6f410a90a6fea668f1792c8f1b4d1e7d8e`; GitHub Actions pull-request CI run #98 passed. Render deployment remains unverified.
+- Added a migration draft to harden `create_order()` before checkout is exposed. It requires an active store, checks store-level and global fulfillment flags, restricts payment to pay-at-store, validates pickup/delivery slots against local opening hours and closure dates, enforces lead time and slot alignment, serializes capacity checks with a row lock, validates item quantities/products, and recalculates totals from current database prices.
+- The migration is in the feature branch for review and has not been applied to the production Supabase project. Customer cart/checkout UI and order confirmation are still not implemented.
+- Important current-state mismatch: the store row advertises delivery, but the global ordering setting disables it. The RPC must honor both, so delivery remains unavailable.
