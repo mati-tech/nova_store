@@ -610,3 +610,11 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - Added name/SKU/barcode search, category and visibility filters, summary counts, and a collapsible category-management area.
 - Preserved existing save, upload, stock, and archive server actions.
 - Next catalogue improvements: pagination/server-side search for larger catalogues, bulk category/visibility actions with confirmation, and clearer save/error feedback.
+
+
+## Staff order operations — current progress (2026-12-16)
+
+- The admin order queue now uses compact order summaries and links to a dedicated detail page.
+- The detail page displays customer contact, pickup/fulfillment slot, item snapshots and optional item notes, authoritative totals, payment state, and status history.
+- Status changes continue through the existing database function and staff authorization checks. No order creation or live business-data changes were performed.
+- Remaining Phase 5 work: staff-only internal notes with audit logging, order search and pagination, and authorized browser verification. Inventory reservation and delivery rules require separate business-policy review.

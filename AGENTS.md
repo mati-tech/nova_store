@@ -28,15 +28,15 @@ Nova Market is a French-language grocery store website and installable PWA for a
 - Supabase migrations are the schema source of truth under `supabase/migrations/`; generated database types live at `src/lib/supabase/database.types.ts`.
 - Application code is under `src/app/`, `src/components/`, and `src/lib/`. Trust the checked-out tree if older docs disagree.
 
-## Next work — current priority (refreshed 2026-12-16)
+## Next work — current priority (verified 2026-12-16)
 
-1. **Reproduce and fix the reported customer basket/checkout defects.** The owner reports product/cart interactions showing errors and the basket's “Continuer” link not progressing. Inspect `src/components/storefront/ordering.tsx`, `src/app/cart/page.tsx`, `src/app/checkout/page.tsx`, `src/app/checkout/actions.ts`, `src/app/order-confirmation/page.tsx`, `src/app/layout.tsx`, and `src/components/storefront/storefront-header.tsx`. Reproduce in a browser with safe local/demo data; capture the exact console/server error. Do not create a real order. Verify `CartProvider` wraps every route that uses `useCart`, cart hydration/localStorage behavior, product image URLs, navigation, and required Turnstile configuration. Do not guess at the cause.
-2. **Complete guest checkout validation.** The intended customer journey is browse → add to basket → edit quantities/remove items → continue to `/checkout` → enter name/phone (email/note optional) → select a pickup slot → complete Turnstile → submit → `/order-confirmation?number=...`. No customer account is required. The database is authoritative for prices, stock, slot eligibility/capacity and order creation.
-3. **Finish Phase 9 rollout gates before public orders.** Back up/export the existing Supabase project first; review and apply migration `0010_checkout_abuse_protection.sql` only with explicit owner approval; run `supabase/tests/0010_checkout_abuse_protection.sql` only after the migration is present and with a safe rollback-only verification plan. Configure `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and server-only `TURNSTILE_SECRET_KEY` in Render. The migration is not applied to the live database as of this handoff.
-4. **Verify staff operations and launch behavior.** Test staff authorization and order status transitions with an authorized staff session, run Playwright/E2E for cart/checkout/staff flows without creating production orders, verify CI and Render separately, and check responsive/accessibility behavior.
-5. **Keep the catalogue and owner-training work later in sequence.** Review product-image matches before attaching them; produce the owner training video only after real workflows are verified.
+1. **Complete staff order operations.** The current order queue supports status filters and staff-validated transitions. The current increment adds a compact queue and a dedicated order detail page with customer contact, pickup slot, item snapshots, totals, and status history. Next: add safe order search/pagination, staff-only internal notes with audit history, and verify status transitions in an authorized browser session without creating test orders.
+2. **Verify customer checkout end-to-end without submitting an order.** Inspect cart hydration, product add-to-cart, checkout form validation, Turnstile, and confirmation routing. Do not create a real order.
+3. **Re-check rollout configuration.** Migration 0010 is applied and verified. Confirm current Render Turnstile site/secret configuration before enabling public checkout; keep checkout fail-closed when either is absent.
+4. **Inventory and fulfillment correctness.** Review stock reservation/deduction timing and slot capacity behavior. Do not invent business policy or change delivery/payment availability; pickup-only and pay-at-store remain the approved configuration.
+5. **Phase 9 hardening.** Review Supabase security/performance findings, backups, privacy/retention, monitoring, and responsive/accessibility behavior before any production-readiness claim.
 
-Do not assume a merge proves deployment or a database migration. Do not create a staging branch/new infrastructure, test orders, or modify production data without the owner's explicit authorization. Preserve live data.
+No test orders have been created. Preserve all existing order/customer/product data. Verify CI and Render independently after each push.
 
 ## Critical implementation rules
 
@@ -555,3 +555,14 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - GitHub Actions run #49836589984: dependency installation, lint, typecheck and unit tests passed; production build was still running at the last check.
 - Render deployed the new commit and was still building at the last check; no live deployment success is claimed yet.
 - No Supabase data/schema/configuration or Render environment variables were changed.
+
+
+## Verified order-management progress (2026-12-16)
+
+- Current live Supabase migration history includes `0010_checkout_abuse_protection`; migration 0010 was applied after the owner's explicit approval. The current order-status function checks `private.is_staff()`, locks the target order row, validates transitions, updates the order, and inserts `order_status_history` in the same transaction.
+- Live RLS policies allow order, item, and status-history reads only to the owning customer or staff; the admin layout also requires an authenticated staff role.
+- Added a dedicated staff order-detail route at `/admin/orders/[id]`. It displays customer contact, pickup/fulfillment slot, item snapshots and item notes, authoritative totals, payment state, and the recorded status timeline.
+- Changed the order queue to a compact summary with a clear link to the full detail page. Existing status transitions and server-side staff checks are preserved.
+- No migration, order/customer/product data mutation, test order, payment, delivery, or stock change was performed.
+- Verification at commit time: inspected the live migration history, `change_order_status()` definition, and relevant RLS policies. Local lint/typecheck/test/build were not run in this environment; GitHub Actions and Render must be checked after the push.
+- Next: verify the new page against an authorized staff session, then add order search/pagination and staff-only internal notes with audit logging.

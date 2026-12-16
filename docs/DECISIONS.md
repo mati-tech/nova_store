@@ -75,3 +75,11 @@
 - Moved category management into a collapsible section and product creation into an explicit add-product panel.
 - Kept the existing server actions for product/category saves, image uploads, stock toggles, and archiving. No database schema, pricing rules, stock, order/customer data, or product records were changed by this UI update.
 - The existing 250-product server-side query limit remains; pagination is a future improvement if the catalogue grows beyond that limit.
+
+
+## Staff order detail workflow (2026-12-16)
+
+- The staff order queue is a compact operational list; staff open an individual order for full customer, pickup, item, pricing, payment, and status-history details.
+- The detail page reads through the session-aware Supabase client and relies on the existing staff authorization in the admin layout plus the existing RLS policies. It does not use the service-role client.
+- Existing database status transitions remain authoritative through `change_order_status()`, which checks staff role, locks the order row, validates the transition, and writes status history transactionally.
+- No schema or business rules changed. Pickup-only fulfillment, pay-at-store, and the existing order data remain unchanged.

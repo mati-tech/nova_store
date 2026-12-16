@@ -152,36 +152,25 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
                     <h2 className="text-sm font-semibold">Client</h2>
                     <p className="mt-1 font-medium">{order.customer_name}</p>
                     <p className="text-sm"><a className="text-primary underline" href={`tel:${order.customer_phone}`}>{order.customer_phone}</a></p>
-                    {order.customer_email ? <p className="text-sm text-muted-foreground">{order.customer_email}</p> : null}
                   </section>
-                  <section>
-                    <h2 className="text-sm font-semibold">Retrait / livraison</h2>
-                    <p className="mt-1 text-sm">
-                      {order.fulfillment === "pickup" ? "Click & Collect" : "Livraison"}
-                      {" · "}{formatDate(order.slot_start, store?.timezone ?? null)}
-                    </p>
+                  <section className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                    <div>
+                      <h2 className="font-semibold">Retrait</h2>
+                      <p className="mt-1">{order.fulfillment === "pickup" ? "Click & Collect" : "Livraison"}</p>
+                      <p className="text-muted-foreground">{formatDate(order.slot_start, store?.timezone ?? null)}</p>
+                    </div>
+                    <div>
+                      <h2 className="font-semibold">Commande</h2>
+                      <p className="mt-1">{order.order_items.length} article(s)</p>
+                      {order.customer_note ? <p className="text-xs text-muted-foreground">Message client inclus</p> : null}
+                    </div>
                   </section>
-                  <section>
-                    <h2 className="text-sm font-semibold">Articles ({order.order_items.length})</h2>
-                    <ul className="mt-2 divide-y rounded-md border">
-                      {order.order_items.map((item) => (
-                        <li key={item.id} className="flex justify-between gap-3 p-3 text-sm">
-                          <span>
-                            {item.name_snapshot} × {item.quantity.toLocaleString("fr-FR", { maximumFractionDigits: 3 })}
-                            <span className="block text-xs text-muted-foreground">
-                              {formatPrice(item.unit_price_cents_snapshot)} / {item.unit_label ?? (item.unit_type === "weight" ? "kg" : "pièce")}
-                            </span>
-                          </span>
-                          <strong className="whitespace-nowrap">{formatPrice(item.line_total_cents)}</strong>
-                        </li>
-                      ))}
-                    </ul>
-                    {order.customer_note ? (
-                      <p className="mt-3 rounded-md bg-secondary p-3 text-sm">
-                        <strong>Note client :</strong> {order.customer_note}
-                      </p>
-                    ) : null}
-                  </section>
+                  <Link
+                    href={`/admin/orders/${order.id}`}
+                    className="inline-flex text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    Voir le détail de la commande →
+                  </Link>
                 </div>
                 <aside className="h-fit space-y-4 rounded-lg bg-secondary/60 p-4">
                   <div>
