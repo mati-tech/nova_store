@@ -227,3 +227,20 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 5. Add confirmation page using order number and an appropriately protected public token; avoid exposing customer data through guessable identifiers.
 6. Add tests for cart math/state, checkout validation, RPC failure mapping, slot capacity/concurrency and RLS. Update this file and `docs/DECISIONS.md` in every implementation commit.
 7. Build staff order operations only after customer order creation is verified; the current admin orders page is a placeholder.
+
+
+## Phase 6 implementation progress — 2026-12-16
+
+- PR #13 (documentation handoff) was merged to `main` as `e751fb6f410a90a6fea668f1792c8f1b4d1e7d8e`; its pull-request CI run #98 passed. This does not verify Render deployment.
+- Phase 6 branch: `phase-6-click-collect`, based on that merge.
+- Live database review confirmed the existing `create_order()` function did not enforce store activity, fulfillment/payment settings, opening hours, closures, lead time, slot alignment, or concurrent slot capacity. The live store has pickup enabled in ordering settings, delivery disabled, 60-minute lead time, 30-minute slots, and capacity 8. Store hours are Mon–Sat 09:00–20:00, Sunday closed.
+- First implementation slice adds `supabase/migrations/0007_harden_create_order.sql`: server-side eligibility checks, pay-at-store-only, store-hour/closure/lead-time/slot checks, serialized capacity validation via a store-row lock, product-active/quantity checks, and server-side price calculation. This migration is committed for review only; it has **not** been applied to the live database. No customer checkout UI is implemented yet.
+- Verification: inspected live schema, RLS policies, current function definition, store settings/hours, and GitHub CI run #98. No SQL execution test, application test, or deployment has been run for this migration.
+
+### Next agent handoff — Phase 6
+1. Review and test migration `0007_harden_create_order.sql` against a disposable Supabase branch/database before applying it to production. In particular test DST/timezone slots, closures, slot capacity under concurrent calls, malformed JSON, quantity bounds, and order rollback.
+2. Build the guest cart with persisted state, store context, accessible quantity controls, and checkout form; add `/cart`, `/checkout`, and protected confirmation handling.
+3. Add a server action that validates contact fields and calls only `create_order()`; force `pickup` + `pay_at_store` in server code and never accept browser prices/totals.
+4. Implement server-derived pickup slot availability from the same hours, closures, lead-time and capacity rules; the RPC remains the final authority.
+5. Add unit/integration/e2e tests, update generated Supabase types only if signatures change, and keep the admin order queue as a separate follow-on.
+6. Include this handoff in every implementation commit, update `docs/DECISIONS.md`, and verify CI and Render separately.
