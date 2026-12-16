@@ -399,3 +399,9 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 - Corrected the README progress note to refer to the current 78% estimate (the older 75% wording was stale).
 - The latest checkout implementation changes have a fresh CI run in progress. Migration 0010 and the transaction-safe SQL verification script remain unexecuted because no staging database branch has been provisioned; production was intentionally left untouched.
 - The Phase 9 SQL test file is `supabase/tests/0010_checkout_abuse_protection.sql`. It checks the role grants and rate-limit behavior in a rollback transaction without creating orders.
+
+
+### Phase 9 CI result — 2026-12-16
+
+- Latest CI run on the current checkout code passed all workflow stages: dependency install, lint, type check, unit tests, and production build. The code changes in the rate-limit ordering refinement are included in this run.
+- CI passing does not validate migration 0010 against Postgres. The migration and rollback-only SQL verification script still require a safe staging database before rollout. The live project remains unchanged.
