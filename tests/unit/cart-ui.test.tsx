@@ -58,7 +58,7 @@ describe("storefront cart UI", () => {
     expect(addButton).toBeEnabled();
     fireEvent.click(addButton);
     await screen.findByText("Eau minérale");
-    expect(screen.getByRole("link", { name: "Continuer" })).toHaveAttribute("href", "/checkout");
+    expect(screen.getByRole("link", { name: "Continuer vers le retrait" })).toHaveAttribute("href", "/checkout");
   });
 
   it("shows the number of distinct products in the header cart after hydration", async () => {
@@ -84,7 +84,7 @@ describe("storefront cart UI", () => {
     window.localStorage.setItem("nova-cart", JSON.stringify([{ ...savedLine, imageUrl: null }]));
     render(<CartProvider><CartPage /></CartProvider>);
 
-    const continueLink = await screen.findByRole("link", { name: "Continuer" });
+    const continueLink = await screen.findByRole("link", { name: "Continuer vers le retrait" });
     expect(continueLink).toHaveAttribute("href", "/checkout");
     expect(screen.getByText("Eau minérale")).toBeInTheDocument();
   });
@@ -93,7 +93,7 @@ describe("storefront cart UI", () => {
     window.localStorage.setItem("nova-cart", JSON.stringify([savedLine]));
     render(<CartProvider><CartPage /></CartProvider>);
 
-    await screen.findByRole("link", { name: "Continuer" });
+    await screen.findByRole("link", { name: "Continuer vers le retrait" });
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.getByText("Eau minérale")).toBeInTheDocument();
   });
