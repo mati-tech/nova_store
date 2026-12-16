@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ImgHTMLAttributes } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { CartProvider, CartPage, ClearCartOnMount } from "@/components/storefront/ordering";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { AddToCartButton, CartProvider, CartPage, ClearCartOnMount } from "@/components/storefront/ordering";
 
 vi.mock("next/image", () => ({
   default: (props: ImgHTMLAttributes<HTMLImageElement>) => <img {...props} />,
@@ -35,6 +35,33 @@ afterEach(() => {
 });
 
 describe("storefront cart UI", () => {
+  it("waits for cart hydration before accepting an add-to-cart click", async () => {
+    window.localStorage.setItem("nova-cart", "[]");
+    render(
+      <CartProvider>
+        <AddToCartButton
+          product={{
+            id: "550e8400-e29b-41d4-a716-446655440000",
+            slug: "eau-minerale",
+            name: "Eau minérale",
+            price_cents: 125,
+            unit_type: "piece",
+            unit_label: "bouteille",
+            image_url: null,
+          }}
+        />
+        <CartPage />
+      </CartProvider>,
+    );
+
+    const addButton = screen.getByRole("button", { name: "Chargement…" });
+    expect(addButton).toBeDisabled();
+    await waitFor(() => expect(addButton).toBeEnabled());
+    fireEvent.click(addButton);
+    await screen.findByText("Eau minérale");
+    expect(screen.getByRole("link", { name: "Continuer" })).toHaveAttribute("href", "/checkout");
+  });
+
   it("renders a checkout navigation link after cart hydration", async () => {
     window.localStorage.setItem("nova-cart", JSON.stringify([{ ...savedLine, imageUrl: null }]));
     render(<CartProvider><CartPage /></CartProvider>);
