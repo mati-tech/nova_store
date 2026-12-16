@@ -1,2 +1,134 @@
 import Link from "next/link";
-import { localDateInTimeZone, localDateTimeToUtc } from "@/lib/storefront/pickup-time";import{createClient}from"@/lib/supabase/server";import{StorefrontHeader}from"@/components/storefront/storefront-header";import{CheckoutForm}from"@/components/storefront/ordering";export const dynamic="force-dynamic";export default async function CheckoutPage(){const s=await createClient();const[{data:categories},{data:stores},{data:setting}]=await Promise.all([s.from("categories").select("*").eq("is_active",true).order("sort_order"),s.from("stores").select("*").eq("is_active",true).order("sort_order"),s.from("settings").select("value").eq("key","ordering").maybeSingle()]);const store=stores?.[0]??null,c=setting?.value&&typeof setting.value==="object"&&!Array.isArray(setting.value)?setting.value as Record<string,unknown>:{},lead=Math.max(0,Number(c.lead_time_minutes??60)),length=Math.min(240,Math.max(1,Number(c.slot_length_minutes??30)));const slots:{value:string;label:string}[]=[];if(store&&c.pickup_enabled===true&&store.offers_pickup){const[{data:hours},{data:closures}]=await Promise.all([s.from("store_hours").select("weekday,opens_at,closes_at,is_closed").eq("store_id",store.id),s.from("store_closures").select("date").eq("store_id",store.id).gte("date",localDateInTimeZone(new Date(),store.timezone))]);const now=Date.now(),base=new Date(localDateInTimeZone(new Date(),store.timezone)+"T12:00:00Z");for(let i=0;i<14;i++){const day=new Date(base);day.setUTCDate(base.getUTCDate()+i);const key=day.toISOString().slice(0,10),h=hours?.find(x=>x.weekday===day.getUTCDay());if(closures?.some(x=>x.date===key)||!h||h.is_closed||!h.opens_at||!h.closes_at)continue;const[oH=0,oM=0]=h.opens_at.split(":").map(Number),[cH=0,cM=0]=h.closes_at.split(":").map(Number);for(let m=oH*60+oM;m+length<=cH*60+cM;m+=length){const t=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),d=localDateTimeToUtc(key,t,store.timezone);if(!d||d.getTime()<now+lead*60000)continue;slots.push({value:d.toISOString(),label:new Intl.DateTimeFormat("fr-FR",{timeZone:store.timezone,weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}).format(d)});}}}return <main><StorefrontHeader categories={categories??[]} stores={stores??[]} selectedStore={store}/><section className="container py-8"><Link href="/cart" className="text-sm text-primary">← Retour au panier</Link><h1 className="mt-3 text-3xl font-extrabold">Finaliser ma commande</h1><p className="mt-2 text-muted-foreground">Retrait Click & Collect · Paiement en magasin</p><div className="mt-7">{store&&slots.length?<CheckoutForm storeId={store.id} slots={slots} turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}/>:<p className="rounded-xl border p-8 text-center">Aucun créneau de retrait n&apos;est disponible pour le moment.</p>}</div></section></main>;}
+import {
+  getValidTimeZone,
+  localDateInTimeZone,
+  localDateTimeToUtc,
+} from "@/lib/storefront/pickup-time";
+import { createClient } from "@/lib/supabase/server";
+import { StorefrontHeader } from "@/components/storefront/storefront-header";
+import { CheckoutForm } from "@/components/storefront/ordering";
+
+export const dynamic = "force-dynamic";
+
+export default async function CheckoutPage() {
+  const supabase = await createClient();
+  const [{ data: categories }, { data: stores }, { data: setting }] = await Promise.all([
+    supabase.from("categories").select("*").eq("is_active", true).order("sort_order"),
+    supabase.from("stores").select("*").eq("is_active", true).order("sort_order"),
+    supabase.from("settings").select("value").eq("key", "ordering").maybeSingle(),
+  ]);
+
+  const store = stores?.[0] ?? null;
+  const config =
+    setting?.value && typeof setting.value === "object" && !Array.isArray(setting.value)
+      ? (setting.value as Record<string, unknown>)
+      : {};
+
+  const rawLeadTime = Number(config.lead_time_minutes ?? 60);
+  const leadTimeMinutes = Number.isFinite(rawLeadTime) ? Math.max(0, rawLeadTime) : 60;
+  const rawSlotLength = Number(config.slot_length_minutes ?? 30);
+  const slotLengthMinutes = Number.isFinite(rawSlotLength)
+    ? Math.min(240, Math.max(1, rawSlotLength))
+    : 30;
+
+  const slots: { value: string; label: string }[] = [];
+  if (store && config.pickup_enabled === true && store.offers_pickup) {
+    const timeZone = getValidTimeZone(store.timezone);
+    const [{ data: hours }, { data: closures }] = await Promise.all([
+      supabase
+        .from("store_hours")
+        .select("weekday,opens_at,closes_at,is_closed")
+        .eq("store_id", store.id),
+      supabase
+        .from("store_closures")
+        .select("date")
+        .eq("store_id", store.id)
+        .gte("date", localDateInTimeZone(new Date(), timeZone)),
+    ]);
+
+    const now = Date.now();
+    const today = localDateInTimeZone(new Date(), timeZone);
+    const base = new Date(`${today}T12:00:00Z`);
+
+    for (let dayOffset = 0; dayOffset < 14; dayOffset += 1) {
+      const day = new Date(base);
+      day.setUTCDate(base.getUTCDate() + dayOffset);
+      const dateKey = day.toISOString().slice(0, 10);
+      const opening = hours?.find((entry) => entry.weekday === day.getUTCDay());
+
+      if (
+        closures?.some((closure) => closure.date === dateKey) ||
+        !opening ||
+        opening.is_closed ||
+        !opening.opens_at ||
+        !opening.closes_at
+      ) {
+        continue;
+      }
+
+      const [openHour = 0, openMinute = 0] = opening.opens_at.split(":").map(Number);
+      const [closeHour = 0, closeMinute = 0] = opening.closes_at.split(":").map(Number);
+      const openAt = openHour * 60 + openMinute;
+      const closeAt = closeHour * 60 + closeMinute;
+
+      for (let minute = openAt; minute + slotLengthMinutes <= closeAt; minute += slotLengthMinutes) {
+        const wallTime =
+          String(Math.floor(minute / 60)).padStart(2, "0") +
+          ":" +
+          String(minute % 60).padStart(2, "0");
+        const slot = localDateTimeToUtc(dateKey, wallTime, timeZone);
+        if (!slot || slot.getTime() < now + leadTimeMinutes * 60_000) continue;
+
+        slots.push({
+          value: slot.toISOString(),
+          label: new Intl.DateTimeFormat("fr-FR", {
+            timeZone,
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(slot),
+        });
+      }
+    }
+  }
+
+  return (
+    <main>
+      <StorefrontHeader
+        categories={categories ?? []}
+        stores={stores ?? []}
+        selectedStore={store}
+      />
+      <section className="container py-8">
+        <Link href="/cart" className="text-sm text-primary">
+          ← Retour au panier
+        </Link>
+        <h1 className="mt-3 text-3xl font-extrabold">Finaliser ma commande</h1>
+        <p className="mt-2 text-muted-foreground">
+          Retrait Click & Collect · Paiement en magasin
+        </p>
+        <div className="mt-7">
+          {store && slots.length > 0 ? (
+            <CheckoutForm
+              storeId={store.id}
+              slots={slots}
+              turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+            />
+          ) : (
+            <div className="rounded-xl border p-8 text-center">
+              <p>Aucun créneau de retrait n’est disponible pour le moment.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Votre panier est conservé. Vous pouvez revenir à la boutique ou réessayer plus tard.
+              </p>
+              <Link href="/cart" className="mt-4 inline-block text-sm font-semibold text-primary">
+                Retour au panier
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
