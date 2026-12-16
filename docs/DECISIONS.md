@@ -254,3 +254,8 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 - The server action calls Cloudflare Siteverify for each submission, sends the trusted visitor IP, uses an eight-second timeout, and requires success. In production it also checks the returned hostname against `NEXT_PUBLIC_SITE_URL` and action against `guest_checkout`.
 - Missing site key, secret, token, failed verification, or Siteverify timeout blocks order creation. Users can refresh the single-use token before retrying.
 - Official reference: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ (server-side validation is mandatory; tokens expire after five minutes and are single-use).
+
+
+### SQL verification
+
+- Added `supabase/tests/0010_checkout_abuse_protection.sql` as a manual transaction-safe script to check role grants and exercise the rate-limit counter without inserting orders. It must be run only after migration 0010 has been applied to a staging database; it ends with `ROLLBACK`.
