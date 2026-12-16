@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ImageOff, Package } from "lucide-react";
 import { formatPrice } from "@/lib/pricing";
 import { AddToCartButton } from "./ordering";
 import { safeProductImageUrl } from "@/lib/storefront/cart";
@@ -15,7 +15,7 @@ const categoryColors: Record<string, string> = {
   conserves: "from-emerald-100 to-teal-200 text-teal-950",
   "produits-secs": "from-orange-100 to-yellow-200 text-orange-950",
   "chips-et-apero": "from-purple-100 to-fuchsia-200 text-purple-950",
-  biscuits: "from-pink-100 to-amber-200 text-pink-950",
+  biscuits: "from-pink-100 to-amber-200 text-amber-950",
 };
 
 export function ProductCard({
@@ -33,7 +33,7 @@ export function ProductCard({
   const href = `/products/${product.slug}${storeId ? `?store=${storeId}` : ""}`;
 
   return (
-    <article className="group overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-lg">
+    <article className="group overflow-hidden rounded-2xl border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
       <Link href={href} className="block">
         <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${color}`}>
           {imageUrl ? (
@@ -46,12 +46,21 @@ export function ProductCard({
               unoptimized
             />
           ) : (
-            <div className="flex h-full flex-col items-center justify-center p-5 text-center">
-              <span className="mb-3 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-wide">
+            <div className="relative flex h-full flex-col items-center justify-center overflow-hidden p-4 text-center">
+              <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full border-[18px] border-white/25" />
+              <div className="absolute -bottom-12 -left-8 h-36 w-36 rounded-full border-[22px] border-white/20" />
+              <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-white/70 bg-white/75 text-primary shadow-sm backdrop-blur">
+                <Package className="h-7 w-7" />
+              </span>
+              <span className="relative mt-3 rounded-full bg-white/65 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em]">
                 {imageLabel}
               </span>
-              <span className="max-w-[16rem] text-xl font-extrabold leading-tight sm:text-2xl">
+              <span className="relative mt-2 line-clamp-2 max-w-[16rem] text-base font-extrabold leading-tight sm:text-lg">
                 {product.name}
+              </span>
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/60 px-2 py-1 text-[10px] font-semibold text-foreground/65">
+                <ImageOff className="h-3 w-3" />
+                Photo à venir
               </span>
             </div>
           )}
@@ -72,16 +81,16 @@ export function ProductCard({
           ) : null}
           <h2 className="line-clamp-2 min-h-10 font-semibold leading-snug">{product.name}</h2>
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-lg font-extrabold text-primary">
-              {formatPrice(product.price_cents)}
-            </span>
+            <span className="text-lg font-extrabold text-primary">{formatPrice(product.price_cents)}</span>
             <span className="text-xs text-muted-foreground">
               {product.unit_label ?? (product.unit_type === "weight" ? "kg" : "pièce")}
             </span>
           </div>
         </div>
       </Link>
-      <div className="px-4 pb-4"><AddToCartButton product={product}/></div>
+      <div className="px-4 pb-4">
+        <AddToCartButton product={product} />
+      </div>
     </article>
   );
 }
