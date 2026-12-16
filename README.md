@@ -10,7 +10,7 @@ Customers browse products, search, fill a cart and order for **Click & Collect**
 ## Project progress
 
 > **Estimated overall build progress: 78%**  
-> This is a phase-delivery estimate, not a production-readiness score. It reflects implemented product scope; pending review, end-to-end testing, security work, and deployment still count as remaining work. Optional online payments are shown separately and are not included in the 75%.
+> This is a phase-delivery estimate, not a production-readiness score. It reflects implemented product scope; pending review, end-to-end testing, security work, and deployment still count as remaining work. Optional online payments are shown separately and are not included in the 78%.
 
 ```text
 Core application build
@@ -30,7 +30,7 @@ Core application build
 | 6 | Guest cart and Click & Collect checkout | 80% | Implemented; PR #15 open; browser/E2E and launch checks remain |
 | 7 | Staff order queue and status management | 70% | Implemented; PR #16 open; staff-session/E2E verification remains |
 | 8 | Progressive Web App and install experience | 100% | Implemented; production behavior still needs final verification |
-| 9 | Security hardening, full test coverage and launch readiness | 45% | In progress — guest-order RPC lockdown, database-backed rate limiting, and server-verified Turnstile challenge implemented on the feature branch; migration and CI verification pending |
+| 9 | Security hardening, full test coverage and launch readiness | 45% | In progress — guest-order RPC lockdown, database-backed rate limiting, and server-verified Turnstile challenge implemented on the feature branch; migration and staging SQL verification pending; the latest code changes are running through CI |
 | 10 | Stripe / online payments | Optional | Not started; requires owner approval and payment-provider setup |
 
 **What remains before launch**
