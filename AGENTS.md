@@ -479,7 +479,7 @@ Reproduction checklist:
 ### Guest basket / checkout defect — implementation branch opened (2026-12-16)
 
 - Owner asked to fix product/basket errors and the basket “Continuer” navigation problem.
-- Branch: `fix/guest-cart-checkout-navigation` (PR pending).
+- Branch: `fix/guest-cart-checkout-navigation`; review PR [#20](https://github.com/mati-tech/nova_store/pull/20).
 - Code changes on this branch:
   - Added `src/lib/storefront/cart.ts` to validate persisted `nova-cart` entries, constrain quantities and price metadata, and reject unsafe/malformed image sources instead of allowing an invalid Next Image `src` to crash a product/basket view.
   - Refactored `src/components/storefront/ordering.tsx` to safely hydrate/persist the cart when browser storage is unavailable, constrain quantity updates, disable speculative prefetch for the checkout link, and clear the cart only after localStorage hydration (avoids a race that could restore the basket on the confirmation page).
