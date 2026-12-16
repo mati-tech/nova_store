@@ -48,6 +48,7 @@ Core application build
 **Current development PRs**
 - [PR #15 — Guest cart and Click & Collect checkout](https://github.com/mati-tech/nova_store/pull/15)
 - [PR #16 — Staff order queue and status management](https://github.com/mati-tech/nova_store/pull/16)
+- [PR #17 — Phase 9 guest checkout security hardening](https://github.com/mati-tech/nova_store/pull/17)
 
 See [`AGENTS.md`](AGENTS.md) for the detailed agent handoff, phase history and mandatory update protocol, and [`docs/DECISIONS.md`](docs/DECISIONS.md) for architecture and product decisions.
 
