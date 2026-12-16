@@ -6,7 +6,6 @@ import {
   Leaf,
   MapPin,
   PackageCheck,
-  Search,
   ShoppingBasket,
   Sparkles,
   Store,
