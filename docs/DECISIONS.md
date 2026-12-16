@@ -246,3 +246,11 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 - **Privacy:** HMAC keys are derived using the server-only Supabase service-role secret, so raw IP/phone identifiers are not written to the database. Service-key rotation resets active buckets.
 - **Bot defense:** Database-backed rate limits reduce repeated submissions but do not replace a challenge. Cloudflare Turnstile verification remains required before public launch.
 - **Rollout:** Migration 0010 is committed to the feature branch only and has not been applied to the live Supabase database. The live guest RPC remains anonymous-callable until the migration is reviewed and applied. No orders were created or modified and no deployment was triggered.
+
+
+## Phase 9 — Cloudflare Turnstile challenge verification (2026-12-16)
+
+- Checkout renders a Turnstile widget using the public `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; the secret `TURNSTILE_SECRET_KEY` is read only in the server action.
+- The server action calls Cloudflare Siteverify for each submission, sends the trusted visitor IP, uses an eight-second timeout, and requires success. In production it also checks the returned hostname against `NEXT_PUBLIC_SITE_URL` and action against `guest_checkout`.
+- Missing site key, secret, token, failed verification, or Siteverify timeout blocks order creation. Users can refresh the single-use token before retrying.
+- Official reference: https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ (server-side validation is mandatory; tokens expire after five minutes and are single-use).
