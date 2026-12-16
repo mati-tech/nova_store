@@ -19,7 +19,9 @@ export async function completeSetupAction(
 ): Promise<SetupState> {
   // Server-side lock: never run setup twice.
   if (await isSetupComplete()) {
-    return { error: "La configuration a déjà été effectuée." };
+    // Setup is a one-time flow. If another request completed it after the
+    // page rendered, send the visitor to the real sign-in screen.
+    redirect("/login");
   }
 
   const parsed = setupOwnerSchema.safeParse({
