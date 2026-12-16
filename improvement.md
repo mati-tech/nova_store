@@ -637,3 +637,12 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - The existing numeric stock quantity has no agreed unit/reservation/decrement semantics; keep it out of the UI until the owner defines the policy.
 - Pickup slot settings are already present and the database RPC serializes order creation per store and enforces capacity. Further work should prevent full slots from being offered in the checkout UI and verify DST/opening-hour/closure behavior.
 - Owner review needed: the live store row has delivery enabled while the ordering setting disables delivery. Checkout remains pickup-only; reconcile before delivery is offered.
+
+
+## Pickup slot capacity filtering (2026-12-16)
+
+- Checkout now hides pickup slots that are already full according to the configured per-slot order limit.
+- Cancelled and rejected orders do not count toward capacity. The database function continues to re-check and serialize the final order write to prevent races.
+- If reservation counts cannot be verified, checkout does not offer unverified slots.
+- Added tests for capacity reached, cancelled/rejected orders, and invalid capacity.
+- Next: authorized browser verification of inventory actions and checkout slot availability, without submitting a test order.

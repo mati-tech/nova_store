@@ -103,3 +103,11 @@
 - Staff availability updates are server-authorized and audited through the server-only admin client. No bulk stock initialization, quantity change, schema migration, or order mutation was performed.
 - Pickup capacity remains governed by the existing database order function: it serializes order creation per store and checks the configured per-slot maximum. Current settings are 30-minute slots, 60-minute lead time, and 8 orders per slot.
 - The store record currently says delivery is offered, but the ordering settings disable delivery. Checkout remains pickup-only; this inconsistent store flag was not modified.
+
+
+## Pickup slot capacity in checkout (2026-12-16)
+
+- Checkout now filters full pickup slots using future order slot timestamps and statuses read server-side through the service-role client; no customer details are fetched or sent to the browser.
+- Cancelled and rejected orders are excluded from capacity counts, matching the existing database function.
+- The database create_order function remains the final authority and serializes order creation per store, so concurrent customers cannot overbook a slot even if the UI data becomes stale.
+- Capacity verification fails closed if the query fails or the configured maximum is invalid. No schema migration or order mutation was required.

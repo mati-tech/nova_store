@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock3, Package, Settings, ShoppingBag, Users, Warehouse } from "lucide-react";
+import { ArrowRight, Clock3, Package, Settings, ShoppingBag, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
 import { formatPrice } from "@/lib/pricing";
@@ -130,7 +130,6 @@ export default async function AdminDashboardPage() {
             <CardContent className="grid gap-2">
               <QuickLink href="/admin/orders" icon={<ShoppingBag className="h-4 w-4" />} title="Commandes" desc="Consulter et traiter" />
               <QuickLink href="/admin/catalog" icon={<Package className="h-4 w-4" />} title="Catalogue" desc={`${productCount ?? 0} produits`} />
-              <QuickLink href="/admin/inventory" icon={<Warehouse className="h-4 w-4" />} title="Stock" desc="Disponibilité par produit" />
               <QuickLink href="/admin/team" icon={<Users className="h-4 w-4" />} title="Équipe" desc="Gérer les accès" />
               {user?.role === "owner" ? <QuickLink href="/admin/settings" icon={<Settings className="h-4 w-4" />} title="Paramètres" desc="Configuration boutique" /> : null}
             </CardContent>

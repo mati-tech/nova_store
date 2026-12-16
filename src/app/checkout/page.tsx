@@ -5,6 +5,8 @@ import {
   localDateTimeToUtc,
 } from "@/lib/storefront/pickup-time";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { filterAvailablePickupSlots } from "@/lib/storefront/pickup-time";
 import { StorefrontHeader } from "@/components/storefront/storefront-header";
 import { CheckoutForm } from "@/components/storefront/ordering";
 
@@ -32,6 +34,7 @@ export default async function CheckoutPage() {
     : 30;
 
   const slots: { value: string; label: string }[] = [];
+  let capacityCheckFailed = false;
   if (store && config.pickup_enabled === true && store.offers_pickup) {
     const timeZone = getValidTimeZone(store.timezone);
     const [{ data: hours }, { data: closures }] = await Promise.all([

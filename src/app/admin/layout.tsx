@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { LayoutDashboard, ShoppingBag, Package, Settings, Users, Warehouse } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Package, Settings, Users } from "lucide-react";
 import { getCurrentUser, isStaffRole, isSetupComplete } from "@/lib/auth";
 import { logoutAction } from "@/app/(auth)/login/actions";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <Nav href="/admin" icon={<LayoutDashboard className="h-4 w-4" />}>Tableau de bord</Nav>
       <Nav href="/admin/orders" icon={<ShoppingBag className="h-4 w-4" />}>Commandes</Nav>
       <Nav href="/admin/catalog" icon={<Package className="h-4 w-4" />}>Catalogue</Nav>
-      <Nav href="/admin/inventory" icon={<Warehouse className="h-4 w-4" />}>Stock</Nav>
       <Nav href="/admin/team" icon={<Users className="h-4 w-4" />}>Administrateurs</Nav>
       {user.role === "owner" ? <Nav href="/admin/settings" icon={<Settings className="h-4 w-4" />}>Paramètres</Nav> : null}
     </nav></aside><main className="flex-1 p-4 sm:p-6">{children}</main></div>
