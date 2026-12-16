@@ -98,7 +98,7 @@ export default async function CheckoutPage() {
     }
   }
 
-  if (slots.length > 0) {
+  if (store && slots.length > 0) {
     const rawCapacity = Number(config.max_orders_per_slot ?? 8);
     const maxOrdersPerSlot = Number.isSafeInteger(rawCapacity) && rawCapacity > 0
       ? rawCapacity
