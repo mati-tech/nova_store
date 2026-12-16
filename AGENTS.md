@@ -284,3 +284,63 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 - No Playwright/browser checkout run, real Supabase order, rate-limiting implementation, or Render deployment has been completed. Do not treat checkout as launch-ready.
 - Reconfirmed Supabase migration `0007_harden_create_order` exists in project `nova` migration history; no order was created.
 - Supabase security advisor still reports SECURITY DEFINER RPC exposure warnings (including the intended public `create_order`, staff-guarded status/role helpers) and disabled leaked-password protection. Review function grants/guards and enable password protection before public launch; add order abuse/rate limiting before opening checkout.
+
+
+## Phase 7 implementation update — staff order management (2026-12-16)
+
+- **Branch:** `phase-7-staff-orders`, stacked on Phase 6 checkout branch `phase-6-customer-checkout` at `79dc87c297cb4c3e0c7d77d5a70c721d2facc9c5`.
+- Replaced the admin orders placeholder with a staff-only queue showing customer/contact details, pickup/delivery slot, line items, payment summary and status filters.
+- Status updates are submitted through a server action that independently verifies staff role and calls the existing `change_order_status()` RPC. The database remains authoritative for allowed transitions.
+- The UI only offers transitions defined by the database state machine; terminal statuses have no further actions. No order data was created or modified during implementation.
+- Next: verify typecheck/CI, add server-action/UI tests if practical, and review order queue pagination and error states. This PR must target Phase 6 until PR #15 is merged; do not merge/deploy without review.
+
+
+## Phase 7 security hardening update — 2026-12-16
+
+This entry supersedes the earlier Phase 7 handoff above where the security status differs. It records work completed on the `phase-7-staff-orders` branch and the live Supabase project `nova`.
+
+### Completed in this security slice
+
+- Added `supabase/migrations/0008_restrict_change_order_status.sql`:
+  - Revoked execution of `public.change_order_status(uuid, order_status)` from `PUBLIC` and `anon`.
+  - Granted execution to `authenticated`; the function retains its internal staff authorization guard.
+- Added `supabase/migrations/0009_move_rls_helpers_to_private.sql`:
+  - Created a non-public `private` schema and moved the RLS helper implementations to `private.current_user_role()`, `private.is_owner()`, and `private.is_staff()`.
+  - Updated all 23 RLS policies to use the private helpers.
+  - Updated `public.change_order_status()` to use `private.is_staff()`.
+  - Revoked execution of the old `public.*` helper RPCs from `PUBLIC`, `anon`, and `authenticated`.
+- Both migrations 0008 and 0009 were applied to the live Supabase project `nova`; migration history was checked.
+- Live privilege checks confirmed anonymous callers cannot execute the public helper functions or `change_order_status()`; authenticated callers can execute the status RPC. Anonymous callers retain schema usage and execution rights for the private helper functions required by RLS policy evaluation.
+- Anonymous RLS smoke test returned `private.is_staff() = false` and preserved public catalog access (49 active products visible).
+- Updated PR #16 description with the migrations and verification notes. PR #16 remains draft/open and targets `phase-6-customer-checkout`; merge Phase 6 first.
+- CI run #49788247759 passed on the recorded PR #16 head `56c6e9952c5fdd4db22b920639a9a710d10765c9`.
+
+### Not completed / remaining risks
+
+- No authenticated staff browser/session test or Playwright E2E test has been performed. The staff authorization path still needs verification in a safe staging session.
+- Guest `create_order()` remains callable by `anon` for guest checkout. This is intentional for the current design but has no robust abuse/rate limiting yet. A Turnstile check in the Next.js action alone would not prevent direct anonymous RPC calls; close that bypass before relying on CAPTCHA (for example, revoke direct anon RPC execution and route order creation through a trusted server/Edge Function that verifies the challenge and enforces durable limits).
+- Supabase leaked-password protection remains disabled and must be enabled in the Auth dashboard if supported by the project's plan.
+- The security advisor may still flag intentional SECURITY DEFINER order/status RPCs. Review each warning against actual grants and internal authorization rather than broadly removing required execution.
+- No orders or other business records were modified. No Render deployment was triggered or verified.
+
+### Progress and change log
+
+- **2026-12-16 — Phase 7 security hardening:** migrations 0008 and 0009 added to `supabase/migrations/` and applied to live Supabase project `nova`; RLS helper exposure reduced and staff status RPC grants narrowed. Verification: migration history, role privilege checks, anonymous RLS/catalog smoke test, and GitHub Actions run #49788247759 passed. No staff-session E2E, abuse protection, leaked-password setting change, or deployment was performed. Remaining work: close the guest RPC abuse path, enable leaked-password protection, and run staff authorization/browser tests.
+
+### Next agent handoff — ordered security tasks
+
+1. Inspect the current checkout server action and `create_order()` grants/function before changing the guest-order trust boundary.
+2. Design and implement anti-abuse enforcement that cannot be bypassed by calling the anonymous RPC directly. Do not rely on a CAPTCHA enforced only in the Next.js UI/server action while `anon` can still call the RPC.
+3. Add durable rate-limit storage/enforcement using the actual visitor IP at a trusted ingress (avoid limiting on Render's shared outbound IP), plus server-side challenge verification if using Cloudflare Turnstile. Keep all secrets server-side.
+4. Enable Supabase Auth leaked-password protection in project settings if available; record whether the plan supports it and verify the resulting setting.
+5. Run authenticated staff authorization tests and checkout/order security tests in a safe staging environment. Do not create real orders or deploy without explicit authorization.
+6. Keep `AGENTS.md` updated in every implementation commit and update `docs/DECISIONS.md` for meaningful security/design decisions.
+
+
+## README project progress tracker update — 2026-12-16
+
+- Updated `README.md` with a visible all-phase progress bar, a Phase 0–10 table, current PR links, and a prioritized remaining-before-launch checklist.
+- The displayed 75% is explicitly labeled an estimate of core application build progress, not production readiness; optional Stripe/online payments are excluded. Individual phase estimates and outstanding verification work are shown so the owner can see what remains.
+- README update commit: `ad1f973f4ca9bc6a18b0020870c7e75460abc8b0`.
+- Verified the updated README content on `phase-7-staff-orders`. This was documentation-only; no application code, database, orders, or deployment were changed.
+- Keep the README tracker synchronized whenever phase scope/status changes. Revisit the estimates after Phase 6/7 review and E2E verification, security hardening, and deployment checks.
