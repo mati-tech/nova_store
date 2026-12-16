@@ -1,12 +1,16 @@
 const UUID_PATTERN = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-const UTC_ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+const UTC_ISO_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 export function isUuid(value: string): boolean {
   return UUID_PATTERN.test(value);
 }
 
 export function isUtcIsoTimestamp(value: string): boolean {
-  return UTC_ISO_PATTERN.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+  return (
+    UTC_ISO_PATTERN.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString() === value
+  );
 }
 
 export function parseCheckoutItems(
@@ -39,6 +43,5 @@ export function parseCheckoutItems(
     quantities.set(normalizedId, combined);
   }
 
-  if (quantities.size > 100) return null;
   return [...quantities].map(([product_id, quantity]) => ({ product_id, quantity }));
 }

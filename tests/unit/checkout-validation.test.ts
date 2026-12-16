@@ -47,6 +47,15 @@ describe("checkout input validation", () => {
     ]);
   });
 
+  it("rounds aggregated fractional quantities to the database precision", () => {
+    expect(
+      parseCheckoutItems([
+        { product_id: productA, quantity: 0.1 },
+        { product_id: productA, quantity: 0.2 },
+      ]),
+    ).toEqual([{ product_id: productA, quantity: 0.3 }]);
+  });
+
   it("rejects duplicate quantities that exceed the maximum", () => {
     expect(
       parseCheckoutItems([
