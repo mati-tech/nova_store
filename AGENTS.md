@@ -261,3 +261,6 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 3. Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`; add cart/checkout unit and E2E coverage. Do not create a real order in the connected database without explicit test authorization.
 4. Check GitHub Actions for the feature branch, fix failures, then open a PR to `main`. Do not merge or deploy without review.
 5. Keep delivery disabled and online payments out of scope until delivery zones/rules and payment provider are confirmed.
+
+
+- **CI follow-up (2026-12-16):** First push run #105 failed during ESLint only (prefer-const in checkout slot array and unescaped apostrophes in two French text nodes). These lint findings are being corrected in the next commit; typecheck, unit tests and build were skipped by the workflow and remain unverified.

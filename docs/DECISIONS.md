@@ -1,3 +1,7 @@
+## Phase 6 checkout — initial CI feedback (2026-12-16)
+
+- GitHub Actions run #105 for the first checkout commit installed dependencies successfully but failed at ESLint: one `prefer-const` finding and two unescaped French apostrophes. Typecheck, unit tests and build were skipped. A follow-up commit fixes the reported lint issues; the workflow must be rerun before the feature is review-ready.
+
 ## Phase 6 — Customer cart and guest Click & Collect checkout (2026-12-16)
 
 - Implementation started on feature branch `phase-6-customer-checkout`, based on merged PR #14 / commit `0998dbe7a01543a03125c3323cbb26720bf8be74`.

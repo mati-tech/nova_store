@@ -17,7 +17,7 @@ export function StorefrontHeader({
   return (
     <>
       <div className="bg-primary px-4 py-2 text-center text-xs font-medium text-primary-foreground sm:text-sm">
-        Click & Collect bientôt disponible · Retrouvez-nous à Schiltigheim
+        Commandez en ligne · Retrait Click & Collect à Schiltigheim
       </div>
       <header className="border-b bg-background">
         <div className="container flex min-h-16 flex-wrap items-center justify-between gap-3 py-3">
