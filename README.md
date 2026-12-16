@@ -85,8 +85,8 @@ pnpm dev                     # http://localhost:3000
 
 See `.env.example`. At minimum you need the three Supabase values
 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`). Email and Stripe keys are only needed from the
-phases that use them.
+`SUPABASE_SERVICE_ROLE_KEY`). Guest checkout also requires `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and the server-only
+`TURNSTILE_SECRET_KEY`. Email and Stripe keys are only needed from the phases that use them.
 
 ## Scripts
 
@@ -129,6 +129,7 @@ src/
     utils/
 supabase/
   migrations/     # SQL migrations (source of truth)
+  tests/          # transaction-safe SQL verification scripts
   seed.sql
 tests/
   unit/           # Vitest
