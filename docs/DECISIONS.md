@@ -125,3 +125,11 @@
 
 - Apply rounded corners to the existing logo image in the storefront and admin headers.
 - Keep the original logo artwork and colors unchanged; no redesign or source-image replacement.
+
+
+## Storefront product image fallback and card controls (2026-12-17)
+
+- Product cards now fall back to the branded category/product tile when an image URL is missing or the browser cannot load it.
+- The placeholder caption and product name remain unobstructed; the open-product arrow is positioned at the top-right of the media area.
+- The visibly incorrect garlic-powder logo image and the unsuitable bakery demo image were detached from their product records by setting only those two `image_url` values to NULL. Storage objects were not deleted; staff can upload correct photos later.
+- Product names, prices, categories, availability, orders, customer records, and checkout behavior were not changed.

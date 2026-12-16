@@ -609,3 +609,10 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 
 - Rounded the displayed Nova Market logo corners in both the storefront header and admin header.
 - The original logo artwork, colors, proportions, and source image remain unchanged; this is a presentation-only clipping treatment.
+
+
+### Storefront product image fallback — 2026-12-17
+
+- Product cards use a shared responsive image area. If a product has no image or its image request fails, show the branded category/product placeholder rather than a broken image.
+- Keep the product-detail image and admin-upload workflows unchanged unless separately reviewed. Move the card's open-product arrow to the top-right so it cannot cover the placeholder caption.
+- When a product photo is visibly mismatched or unsuitable, remove only that product's image URL association; do not delete the Storage object. Staff can upload the correct replacement later.

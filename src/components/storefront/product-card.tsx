@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, ImageOff, Package } from "lucide-react";
+import { ArrowUpRight, BadgeCheck } from "lucide-react";
 import { formatPrice } from "@/lib/pricing";
 import { AddToCartButton } from "./ordering";
+import { ProductCardMedia } from "./product-card-media";
 import { safeProductImageUrl } from "@/lib/storefront/cart";
 import type { Category, Product } from "@/lib/storefront/queries";
 
@@ -35,41 +35,19 @@ export function ProductCard({
   return (
     <article className="group overflow-hidden rounded-2xl border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
       <Link href={href} className="block">
-        <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${color}`}>
-          {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt={product.name}
-              fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-              unoptimized
-            />
-          ) : (
-            <div className="relative flex h-full flex-col items-center justify-center overflow-hidden p-4 text-center">
-              <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full border-[18px] border-white/25" />
-              <div className="absolute -bottom-12 -left-8 h-36 w-36 rounded-full border-[22px] border-white/20" />
-              <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-white/70 bg-white/75 text-primary shadow-sm backdrop-blur">
-                <Package className="h-7 w-7" />
-              </span>
-              <span className="relative mt-3 rounded-full bg-white/65 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em]">
-                {imageLabel}
-              </span>
-              <span className="relative mt-2 line-clamp-2 max-w-[16rem] text-base font-extrabold leading-tight sm:text-lg">
-                {product.name}
-              </span>
-              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/60 px-2 py-1 text-[10px] font-semibold text-foreground/65">
-                <ImageOff className="h-3 w-3" />
-                Photo à venir
-              </span>
-            </div>
-          )}
+        <div className="relative">
+          <ProductCardMedia
+            imageUrl={imageUrl}
+            productName={product.name}
+            categoryName={imageLabel}
+            color={color}
+          />
           {product.is_halal_certified ? (
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-sm">
+            <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-sm">
               <BadgeCheck className="h-3.5 w-3.5" /> Halal
             </span>
           ) : null}
-          <span className="absolute bottom-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-foreground shadow-sm transition-transform group-hover:translate-x-0.5">
+          <span className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-foreground shadow-sm transition-transform group-hover:translate-x-0.5">
             <ArrowUpRight className="h-4 w-4" />
           </span>
         </div>
