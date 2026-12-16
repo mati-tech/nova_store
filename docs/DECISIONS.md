@@ -30,3 +30,12 @@
 - Product cards without a verified image now show a branded neutral placeholder and a clear “Photo à venir” label. Existing valid product image URLs continue to render normally.
 - No product images, product data, pricing, availability, fulfillment settings, or customer/order records were changed.
 - All customer-facing copy remains French. Delivery and online payment remain disabled.
+
+
+## Product detail and cart experience (2026-12-16)
+
+- Refined product detail pages with a branded photo placeholder for products without an image, a clearer price/unit panel, and a stronger add-to-cart call to action. Existing verified product images continue to display.
+- Preserved the selected store when navigating from a product page back to its category.
+- Refined the cart empty state, item-image placeholders, page hierarchy, summary panel, and checkout call to action for mobile and desktop.
+- Browser-displayed cart totals remain estimates only. Server/database pricing, stock, and checkout validation remain authoritative.
+- No database schema, product data, pricing, stock, fulfillment, payment, or customer/order records changed.
