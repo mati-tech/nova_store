@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { parseCheckoutItems, isUuid, isUtcIsoTimestamp } from "@/lib/checkout-validation";
+import { parseCheckoutItems, isUuid, isUtcIsoTimestamp, isValidOptionalEmail } from "@/lib/checkout-validation";
 
 export interface CheckoutState {
   error?: string;
@@ -21,7 +21,7 @@ export async function createGuestOrder(
   if (name.length < 2 || name.length > 120 || phone.length < 6 || phone.length > 40) {
     return { error: "Veuillez saisir un nom et un téléphone valides." };
   }
-  if (email.length > 254 || note.length > 1000) {
+  if (!isValidOptionalEmail(email) || note.length > 1000) {
     return { error: "Certaines informations sont trop longues." };
   }
   if (!isUuid(store) || !isUtcIsoTimestamp(slot)) {

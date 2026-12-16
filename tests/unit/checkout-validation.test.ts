@@ -10,6 +10,12 @@ describe("checkout input validation", () => {
     expect(isUuid("123e4567----12d3-a456-426614174000")).toBe(false);
   });
 
+  it("validates optional email addresses", () => {
+    expect(isValidOptionalEmail("")).toBe(true);
+    expect(isValidOptionalEmail("client@example.fr")).toBe(true);
+    expect(isValidOptionalEmail("not-an-email")).toBe(false);
+  });
+
   it("accepts only UTC ISO timestamps", () => {
     expect(isUtcIsoTimestamp("2026-12-16T12:30:00.000Z")).toBe(true);
     expect(isUtcIsoTimestamp("tomorrow")).toBe(false);

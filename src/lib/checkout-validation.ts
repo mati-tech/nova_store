@@ -5,6 +5,10 @@ export function isUuid(value: string): boolean {
   return UUID_PATTERN.test(value);
 }
 
+export function isValidOptionalEmail(value: string): boolean {
+  return value === "" || (value.length <= 254 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value));
+}
+
 export function isUtcIsoTimestamp(value: string): boolean {
   return (
     UTC_ISO_PATTERN.test(value) &&
