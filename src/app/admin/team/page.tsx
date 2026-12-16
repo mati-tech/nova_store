@@ -19,7 +19,10 @@ export default async function AdminTeamPage({ searchParams }: PageProps) {
     admin.from("profiles").select("id, full_name, role, created_at").in("role", ["owner", "staff"]).order("created_at"),
     admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
   ]);
-  const emailById = new Map((authUsers?.users ?? []).map((user) => [user.id, user.email ?? "E-mail indisponible"]));
+  const emailById = new Map<string, string>();
+  for (const authUser of authUsers?.users ?? []) {
+    emailById.set(authUser.id, authUser.email ?? "E-mail indisponible");
+  }
 
   const errorMessage = params.error === "invalid"
     ? "Vérifiez le nom, l’adresse e-mail et le mot de passe (12 caractères minimum)."
@@ -65,7 +68,7 @@ export default async function AdminTeamPage({ searchParams }: PageProps) {
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="password">Mot de passe temporaire</Label>
               <Input id="password" name="password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} />
-              <p className="text-xs text-muted-foreground">12 caractères minimum. Transmettez-le séparément et demandez à la personne de le changer après sa première connexion.</p>
+              <p className="text-xs text-muted-foreground">12 caractères minimum. Utilisez un mot de passe unique et transmettez-le séparément.</p>
             </div>
             <div className="sm:col-span-2">
               <Button type="submit">Créer le compte administrateur</Button>
