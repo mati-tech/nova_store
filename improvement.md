@@ -567,3 +567,12 @@ This section supersedes the older scaffold snapshot in section 15. The live `mai
 
 ### Development workflow
 The owner explicitly requests small, meaningful, verified commits directly to `main` while the product is under development. Do not use feature branches or PRs for routine changes unless the owner changes this instruction. Update `AGENTS.md`, `docs/DECISIONS.md`, and this plan whenever project priorities or implementation status materially change. Do not perform destructive DB operations, create test orders, or apply migration 0010 without explicit owner approval.
+
+
+## Product detail and cart experience (2026-12-16)
+
+- Refined product detail pages with a branded photo placeholder for products without an image, a clearer price/unit panel, and a stronger add-to-cart call to action. Existing verified product images continue to display.
+- Preserved the selected store when navigating from a product page back to its category.
+- Refined the cart empty state, item-image placeholders, page hierarchy, summary panel, and checkout call to action for mobile and desktop.
+- Browser-displayed cart totals remain estimates only. Server/database pricing, stock, and checkout validation remain authoritative.
+- No database schema, product data, pricing, stock, fulfillment, payment, or customer/order records changed.
