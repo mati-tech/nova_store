@@ -344,3 +344,64 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 - README update commit: `ad1f973f4ca9bc6a18b0020870c7e75460abc8b0`.
 - Verified the updated README content on `phase-7-staff-orders`. This was documentation-only; no application code, database, orders, or deployment were changed.
 - Keep the README tracker synchronized whenever phase scope/status changes. Revisit the estimates after Phase 6/7 review and E2E verification, security hardening, and deployment checks.
+
+
+## Phase 9 — Guest checkout abuse protection (2026-12-16)
+
+### Implemented on `phase-9-security-hardening`
+
+- Inspected the actual guest checkout server action and live Supabase security findings. The action previously called `public.create_order()` through the anonymous server client, and the live advisor confirmed anonymous and authenticated execution of that SECURITY DEFINER RPC.
+- Added migration `supabase/migrations/0010_checkout_abuse_protection.sql`:
+  - Creates private `private.checkout_rate_limits` storage with HMAC-only keys and a seven-day cleanup window.
+  - Adds an atomic, concurrency-safe `public.consume_checkout_rate_limit()` function. Only `service_role` can execute it; the backing table is not accessible to API roles.
+  - Revokes direct `create_order()` execution from `PUBLIC`, `anon`, and `authenticated`; grants it only to `service_role`.
+- Updated `src/app/checkout/actions.ts` to validate phone digits, read the first `x-forwarded-for` IP (Render documents this as the originating client IP), HMAC the IP and normalized phone using the server-only service-role secret, consume both database counters, then call `create_order()` through `createAdminClient()`.
+- Limits implemented: 10 checkout attempts per IP per 15 minutes and 3 per normalized phone per 24 hours. Limits are atomic and shared across Render instances; missing production IP metadata or rate-limit DB errors fail closed.
+- Added `src/lib/orders/checkout-rate-limit.ts`, generated-type declaration for the new RPC, and unit tests covering trusted ingress parsing, fail-closed behavior, HMAC domain separation, and phone normalization.
+- No raw IP or phone number is persisted in the rate-limit table. The HMAC secret is the server-only Supabase service-role key; rotating that key resets active rate-limit buckets.
+- Supabase migrations 0010 has **not** been applied to the live database. Until migration 0010 is reviewed and applied, direct anonymous RPC access remains possible in the live project. No orders were created/changed and no deployment was performed.
+
+### Remaining Phase 9 security work
+
+- Add server-side Cloudflare Turnstile verification and client widget before public launch; rate limiting is a baseline control, not a complete bot defense. Configure the site key in the browser and the secret only in server-side environment variables.
+- Apply migration 0010 only after review, then verify grants as `anon`, `authenticated`, and `service_role`; verify both rate-limit windows with controlled database tests that do not create orders.
+- Enable Supabase leaked-password protection if supported by the project plan.
+- Run staff-session authorization and checkout E2E tests in a safe staging environment. Do not create real orders or deploy without explicit authorization.
+- Update the README progress tracker as the implementation and verification gates are completed.
+
+
+### Phase 9 Turnstile implementation follow-up — 2026-12-16
+
+- Added `src/components/storefront/turnstile-field.tsx` with explicit Cloudflare Turnstile rendering and a hidden `cf-turnstile-response` form field. The widget action is `guest_checkout`; users can refresh a one-time token before retrying.
+- The checkout page passes only `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the client component. The server action reads `TURNSTILE_SECRET_KEY` only on the server and calls Cloudflare Siteverify with the token and trusted client IP, with an eight-second timeout and no-store behavior.
+- Production accepts the token only when Siteverify reports success and both the hostname matches `NEXT_PUBLIC_SITE_URL` and the action matches `guest_checkout`. Development still requires Siteverify success but skips the production hostname/action comparison to support Cloudflare's documented test credentials.
+- Checkout is not rendered when the public site key is absent; the server action also fails closed if the secret or token is absent. Add both values in Render environment settings before preview checkout testing. Never expose `TURNSTILE_SECRET_KEY` as a `NEXT_PUBLIC_*` variable.
+- Added the two variables to `.env.example` and a unit test for the submitted token field. Cloudflare's official docs require Siteverify; the client widget alone is not protection.
+- Updated README progress estimate to 78% overall and Phase 9 to 45%. These remain estimates; the migration and full CI/staging verification are still pending.
+
+
+### Phase 9 SQL verification script — 2026-12-16
+
+- Added `supabase/tests/0010_checkout_abuse_protection.sql`, a transaction-safe manual verification script. It asserts that `anon` and `authenticated` cannot execute `create_order()` or the rate-limit RPC, `service_role` can execute both, API roles cannot read the private rate-limit table, and the database rate limiter allows the first two attempts and blocks the third. The script ends with `ROLLBACK` and creates no orders.
+- The script has not been run because migration 0010 has not been applied to a staging database. Do not run it against the live project until the migration is reviewed and a safe staging target is available.
+- Migration 0010 SQL was manually re-read and corrected after an initial malformed edit; the current branch file is complete. Require the latest CI run and a staging SQL run before marking this slice verified.
+
+
+### Phase 9 rate-limit ordering review — 2026-12-16
+
+- Adjusted the checkout sequence so the IP counter is consumed before Siteverify (10 per IP / 15 minutes), but the phone counter is consumed only after a successful Turnstile response (3 per normalized phone / 24 hours).
+- Reason: an attacker should not be able to lock a customer's phone number out of checkout simply by submitting repeated invalid CAPTCHA tokens while naming that phone number.
+- The rate-limit counters remain atomic, shared across app instances, and fail closed on database errors. This change is covered by the latest branch CI run; no live migration was applied.
+
+
+### Phase 9 progress tracker correction — 2026-12-16
+
+- Corrected the README progress note to refer to the current 78% estimate (the older 75% wording was stale).
+- The latest checkout implementation changes have a fresh CI run in progress. Migration 0010 and the transaction-safe SQL verification script remain unexecuted because no staging database branch has been provisioned; production was intentionally left untouched.
+- The Phase 9 SQL test file is `supabase/tests/0010_checkout_abuse_protection.sql`. It checks the role grants and rate-limit behavior in a rollback transaction without creating orders.
+
+
+### Phase 9 CI result — 2026-12-16
+
+- Latest CI run on the current checkout code passed all workflow stages: dependency install, lint, type check, unit tests, and production build. The code changes in the rate-limit ordering refinement are included in this run.
+- CI passing does not validate migration 0010 against Postgres. The migration and rollback-only SQL verification script still require a safe staging database before rollout. The live project remains unchanged.

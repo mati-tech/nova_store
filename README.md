@@ -9,12 +9,12 @@ Customers browse products, search, fill a cart and order for **Click & Collect**
 
 ## Project progress
 
-> **Estimated overall build progress: 75%**  
-> This is a phase-delivery estimate, not a production-readiness score. It reflects implemented product scope; pending review, end-to-end testing, security work, and deployment still count as remaining work. Optional online payments are shown separately and are not included in the 75%.
+> **Estimated overall build progress: 78%**  
+> This is a phase-delivery estimate, not a production-readiness score. It reflects implemented product scope; pending review, end-to-end testing, security work, and deployment still count as remaining work. Optional online payments are shown separately and are not included in the 78%.
 
 ```text
 Core application build
-[███████████████░░░░░] 75%
+[███████████████▌░░░░] 78%
 ```
 
 **Phase tracker**
@@ -30,15 +30,15 @@ Core application build
 | 6 | Guest cart and Click & Collect checkout | 80% | Implemented; PR #15 open; browser/E2E and launch checks remain |
 | 7 | Staff order queue and status management | 70% | Implemented; PR #16 open; staff-session/E2E verification remains |
 | 8 | Progressive Web App and install experience | 100% | Implemented; production behavior still needs final verification |
-| 9 | Security hardening, full test coverage and launch readiness | 20% | In progress |
+| 9 | Security hardening, full test coverage and launch readiness | 45% | In progress — guest-order RPC lockdown, database-backed rate limiting, and server-verified Turnstile challenge implemented on the feature branch; migration and staging SQL verification pending; latest code CI passed lint, type-check, unit tests and production build |
 | 10 | Stripe / online payments | Optional | Not started; requires owner approval and payment-provider setup |
 
 **What remains before launch**
 
-1. Complete guest-checkout abuse protection. The public `create_order()` RPC must not be directly bypassable; CAPTCHA alone in the web form is insufficient while anonymous direct RPC execution remains available.
+1. Complete guest-checkout abuse protection. The feature branch now routes order creation through a server-only service-role client, revokes direct anon/authenticated RPC execution, and adds atomic database-backed limits (10 per IP / 15 minutes; 3 per normalized phone / 24 hours). Migration 0010 must be reviewed and applied before this protection is active; configure the Cloudflare Turnstile site key and secret in the hosting environment, then test the challenge on the deployed preview.
 2. Finish staff authorization and checkout browser/E2E tests in a safe staging environment.
 3. Review and merge PR #15 (Phase 6), then PR #16 (Phase 7); both are currently draft/open and must be reviewed in dependency order.
-4. Enable Supabase leaked-password protection if available on the project's plan.
+4. Enable Supabase leaked-password protection if available on the project's plan. Add and verify Turnstile site/secret keys before enabling public checkout.
 5. Finish security, accessibility, responsive and regression checks; verify the production Render deployment separately.
 6. Confirm store operations and real-world fulfillment settings before accepting customer orders. Delivery remains disabled in the current live ordering configuration.
 7. Produce the owner training video after the workflows are verified in a safe demo environment.
@@ -48,6 +48,7 @@ Core application build
 **Current development PRs**
 - [PR #15 — Guest cart and Click & Collect checkout](https://github.com/mati-tech/nova_store/pull/15)
 - [PR #16 — Staff order queue and status management](https://github.com/mati-tech/nova_store/pull/16)
+- [PR #17 — Phase 9 guest checkout security hardening](https://github.com/mati-tech/nova_store/pull/17)
 
 See [`AGENTS.md`](AGENTS.md) for the detailed agent handoff, phase history and mandatory update protocol, and [`docs/DECISIONS.md`](docs/DECISIONS.md) for architecture and product decisions.
 
@@ -85,8 +86,8 @@ pnpm dev                     # http://localhost:3000
 
 See `.env.example`. At minimum you need the three Supabase values
 (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY`). Email and Stripe keys are only needed from the
-phases that use them.
+`SUPABASE_SERVICE_ROLE_KEY`). Guest checkout also requires `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and the server-only
+`TURNSTILE_SECRET_KEY`. Email and Stripe keys are only needed from the phases that use them.
 
 ## Scripts
 
@@ -129,6 +130,7 @@ src/
     utils/
 supabase/
   migrations/     # SQL migrations (source of truth)
+  tests/          # transaction-safe SQL verification scripts
   seed.sql
 tests/
   unit/           # Vitest
