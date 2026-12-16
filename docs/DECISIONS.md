@@ -259,3 +259,8 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 ### SQL verification
 
 - Added `supabase/tests/0010_checkout_abuse_protection.sql` as a manual transaction-safe script to check role grants and exercise the rate-limit counter without inserting orders. It must be run only after migration 0010 has been applied to a staging database; it ends with `ROLLBACK`.
+
+
+### Rate-limit ordering refinement — 2026-12-16
+
+Consume the visitor-IP limit before Turnstile verification to bound challenge traffic, but consume the phone-number limit only after Siteverify succeeds. This prevents unauthenticated invalid-token requests from exhausting another person's phone-number bucket. The order-write RPC remains after both checks.
