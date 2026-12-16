@@ -23,7 +23,7 @@ const benefits = [
     icon: PackageCheck,
     title: "Un retrait pratique",
     description:
-      "Préparez vos achats en ligne et récupérez-les directement en magasin.",
+      "Une équipe de proximité pour vous renseigner sur les produits et les services du magasin.",
   },
   {
     icon: Sparkles,
