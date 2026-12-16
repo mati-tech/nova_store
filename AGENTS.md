@@ -284,3 +284,12 @@ This section records a fresh inspection after PR #12. It supersedes conflicting 
 - No Playwright/browser checkout run, real Supabase order, rate-limiting implementation, or Render deployment has been completed. Do not treat checkout as launch-ready.
 - Reconfirmed Supabase migration `0007_harden_create_order` exists in project `nova` migration history; no order was created.
 - Supabase security advisor still reports SECURITY DEFINER RPC exposure warnings (including the intended public `create_order`, staff-guarded status/role helpers) and disabled leaked-password protection. Review function grants/guards and enable password protection before public launch; add order abuse/rate limiting before opening checkout.
+
+
+## Phase 7 implementation update — staff order management (2026-12-16)
+
+- **Branch:** `phase-7-staff-orders`, stacked on Phase 6 checkout branch `phase-6-customer-checkout` at `79dc87c297cb4c3e0c7d77d5a70c721d2facc9c5`.
+- Replaced the admin orders placeholder with a staff-only queue showing customer/contact details, pickup/delivery slot, line items, payment summary and status filters.
+- Status updates are submitted through a server action that independently verifies staff role and calls the existing `change_order_status()` RPC. The database remains authoritative for allowed transitions.
+- The UI only offers transitions defined by the database state machine; terminal statuses have no further actions. No order data was created or modified during implementation.
+- Next: verify typecheck/CI, add server-action/UI tests if practical, and review order queue pagination and error states. This PR must target Phase 6 until PR #15 is merged; do not merge/deploy without review.

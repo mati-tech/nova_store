@@ -228,3 +228,11 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 - CI runs #49784979355 (push) and #49784988357 (pull request) passed install, ESLint, TypeScript, unit tests and production build on commit `a01c8210cfc58b649c3a9c463d2794306067890a`.
 - Supabase migration `0007_harden_create_order` is present in project `nova` history. No test order was created. No browser checkout, live order, or Render deployment was performed.
 - Security advisor warnings remain: exposed SECURITY DEFINER functions (the guest `create_order` RPC is intentionally callable by anon; staff status and role helpers contain authorization checks but should be reviewed) and disabled leaked-password protection. Public-order rate limiting/abuse protection remains outstanding.
+
+
+## Phase 7 — Staff order management (2026-12-16)
+
+- Started the staff order queue on stacked branch `phase-7-staff-orders`, based on the Phase 6 checkout branch rather than `main` so the dependency is explicit.
+- Admin queue reads orders and item snapshots through the authenticated Supabase server client under existing RLS. Status updates require a staff/owner session in the server action and call `change_order_status()`; the SQL function enforces its own staff check and transition state machine.
+- UI transitions mirror the SQL rules (`new` → accepted/rejected/cancelled; accepted → preparing/cancelled; preparing → ready/cancelled; ready → completed/cancelled). Terminal states are not editable.
+- No real order was changed or inserted. CI and review are pending.
