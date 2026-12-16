@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,7 +79,8 @@ export function ProductImageUpload({
   productId: string;
   imageUrl: string | null;
 }) {
-  const [state, formAction, pending] = useActionState(uploadProductImageAction, initialState);
+  const [state, setState] = useState<UploadState>(initialState);
+  const [pending, setPending] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [converting, setConverting] = useState(false);
   const [conversionError, setConversionError] = useState("");
@@ -98,6 +99,26 @@ export function ProductImageUpload({
       if (inputRef.current) inputRef.current.value = "";
     }
   }, [state.status, state.imageUrl]);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || converting) return;
+
+    const formData = new FormData(event.currentTarget);
+    setPending(true);
+    setState({ status: "idle", message: "Envoi de la photo…" });
+    try {
+      const result = await uploadProductImageAction(initialState, formData);
+      setState(result);
+    } catch (error) {
+      setState({
+        status: "error",
+        message: error instanceof Error ? error.message : "Impossible d'enregistrer cette photo.",
+      });
+    } finally {
+      setPending(false);
+    }
+  }
 
   async function handleFileChange(file: File | undefined) {
     setConversionError("");
@@ -123,7 +144,8 @@ export function ProductImageUpload({
 
   return (
     <form
-      action={formAction}
+      onSubmit={handleSubmit}
+      aria-busy={pending || converting}
       className="flex flex-col gap-3 border-t pt-3 sm:flex-row sm:items-end"
     >
       <input type="hidden" name="product_id" value={productId} />
