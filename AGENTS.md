@@ -378,3 +378,10 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 - Checkout is not rendered when the public site key is absent; the server action also fails closed if the secret or token is absent. Add both values in Render environment settings before preview checkout testing. Never expose `TURNSTILE_SECRET_KEY` as a `NEXT_PUBLIC_*` variable.
 - Added the two variables to `.env.example` and a unit test for the submitted token field. Cloudflare's official docs require Siteverify; the client widget alone is not protection.
 - Updated README progress estimate to 78% overall and Phase 9 to 45%. These remain estimates; the migration and full CI/staging verification are still pending.
+
+
+### Phase 9 SQL verification script — 2026-12-16
+
+- Added `supabase/tests/0010_checkout_abuse_protection.sql`, a transaction-safe manual verification script. It asserts that `anon` and `authenticated` cannot execute `create_order()` or the rate-limit RPC, `service_role` can execute both, API roles cannot read the private rate-limit table, and the database rate limiter allows the first two attempts and blocks the third. The script ends with `ROLLBACK` and creates no orders.
+- The script has not been run because migration 0010 has not been applied to a staging database. Do not run it against the live project until the migration is reviewed and a safe staging target is available.
+- Migration 0010 SQL was manually re-read and corrected after an initial malformed edit; the current branch file is complete. Require the latest CI run and a staging SQL run before marking this slice verified.
