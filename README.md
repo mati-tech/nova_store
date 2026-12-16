@@ -2,7 +2,7 @@
 
 A grocery store web app (website **and** installable PWA, one codebase) for **Nova Market** — an oriental / halal supermarket in Schiltigheim, France.
 
-Customers browse products, search, fill a cart and order for **Click & Collect** or **delivery**. Staff manage orders in real time, plus products, stock and settings, from an **admin dashboard**. Everything the owner may want to change (name, logo, hours, ordering rules, colors, banners) is editable from the admin and stored in the database — nothing brand-specific is hard-coded.
+Customers browse products, search, add items to a basket and place **guest Click & Collect orders** — no customer account is required. Delivery is currently disabled in the live ordering configuration. Staff manage orders, products, stock and settings from an **admin dashboard**.
 
 - **Language:** French (single language).
 - **Reference / inspiration:** taza-supermarche.fr
@@ -27,28 +27,28 @@ Core application build
 | 3 | Store settings, opening hours and closures | 100% | Complete |
 | 4 | Admin catalogue, products, categories and image upload | 100% | Complete |
 | 5 | Public storefront, category/product pages and search | 100% | Complete |
-| 6 | Guest cart and Click & Collect checkout | 80% | Implemented; PR #15 open; browser/E2E and launch checks remain |
-| 7 | Staff order queue and status management | 70% | Implemented; PR #16 open; staff-session/E2E verification remains |
+| 6 | Guest cart and Click & Collect checkout | 80% | Merged in PR #15; owner-reported basket/navigation issue and browser/E2E checks remain |
+| 7 | Staff order queue and status management | 70% | Merged in PR #16; staff-session/E2E verification remains |
 | 8 | Progressive Web App and install experience | 100% | Implemented; production behavior still needs final verification |
-| 9 | Security hardening, full test coverage and launch readiness | 45% | In progress — guest-order RPC lockdown, database-backed rate limiting, and server-verified Turnstile challenge implemented on the feature branch; migration and staging SQL verification pending; latest code CI passed lint, type-check, unit tests and production build |
+| 9 | Security hardening, full test coverage and launch readiness | 45% | Code merged in PR #17; migration 0010 is NOT applied to live Supabase; Turnstile hosting configuration and rollout verification remain |
 | 10 | Stripe / online payments | Optional | Not started; requires owner approval and payment-provider setup |
 
 **What remains before launch**
 
-1. Complete guest-checkout abuse protection. The feature branch now routes order creation through a server-only service-role client, revokes direct anon/authenticated RPC execution, and adds atomic database-backed limits (10 per IP / 15 minutes; 3 per normalized phone / 24 hours). Migration 0010 must be reviewed and applied before this protection is active; configure the Cloudflare Turnstile site key and secret in the hosting environment, then test the challenge on the deployed preview.
-2. Finish staff authorization and checkout browser/E2E tests in a safe staging environment.
-3. Review and merge PR #15 (Phase 6), then PR #16 (Phase 7); both are currently draft/open and must be reviewed in dependency order.
-4. Enable Supabase leaked-password protection if available on the project's plan. Add and verify Turnstile site/secret keys before enabling public checkout.
-5. Finish security, accessibility, responsive and regression checks; verify the production Render deployment separately.
-6. Confirm store operations and real-world fulfillment settings before accepting customer orders. Delivery remains disabled in the current live ordering configuration.
-7. Produce the owner training video after the workflows are verified in a safe demo environment.
+1. Reproduce and fix the owner-reported basket/product interaction errors and the basket “Continuer” navigation problem. The code is merged, but the reported issue has not yet been reproduced or fixed. Add browser regression coverage.
+2. Complete cart/checkout and staff-order browser/E2E tests without creating production test orders. Verify the customer flow from browsing through confirmation.
+3. Before applying migration 0010, export/backup the existing Supabase project and verify the backup is usable. Obtain explicit owner approval before the production migration; no new staging infrastructure is authorized.
+4. Configure and verify Cloudflare Turnstile values in Render: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and server-only `TURNSTILE_SECRET_KEY`. Missing configuration intentionally blocks checkout.
+5. Apply migration 0010 only after backup, review and explicit approval; verify grants and rate-limit behavior. Until then, the new database-backed RPC lockdown is not active in production.
+6. Verify staff authorization, enable Supabase leaked-password protection if supported, and complete security/accessibility/responsive/regression checks.
+7. Verify Render deployment independently. Confirm store operations before launch; delivery remains disabled and payment is at the store. Produce the owner training video after workflows are verified.
 
 **Progress rules:** A phase is only marked complete when its implementation and acceptance checks are verified. A merged PR does not by itself prove a successful production deployment. Percentages are estimates and should be updated whenever phase scope changes or new work is verified.
 
-**Current development PRs**
-- [PR #15 — Guest cart and Click & Collect checkout](https://github.com/mati-tech/nova_store/pull/15)
-- [PR #16 — Staff order queue and status management](https://github.com/mati-tech/nova_store/pull/16)
-- [PR #17 — Phase 9 guest checkout security hardening](https://github.com/mati-tech/nova_store/pull/17)
+**Merged implementation PRs**
+- [PR #15 — Guest cart and Click & Collect checkout](https://github.com/mati-tech/nova_store/pull/15) — merged with commit `e71c2b7d`.
+- [PR #16 — Staff order queue and status management](https://github.com/mati-tech/nova_store/pull/16) — merged with commit `5e741fae`.
+- [PR #17 — Phase 9 guest checkout security hardening](https://github.com/mati-tech/nova_store/pull/17) — merged with commit `c5621464`.
 
 See [`AGENTS.md`](AGENTS.md) for the detailed agent handoff, phase history and mandatory update protocol, and [`docs/DECISIONS.md`](docs/DECISIONS.md) for architecture and product decisions.
 
@@ -138,3 +138,21 @@ tests/
 docs/
   DECISIONS.md    # notable decisions + assumptions
 ```
+
+
+## Customer ordering — current guest flow
+
+Customers do not need an account. The implemented Click & Collect journey is:
+
+1. Browse products and add them to the basket.
+2. Open `/cart` to change quantities or remove items; the browser persists the basket in local storage.
+3. Select **Continuer** to open `/checkout`.
+4. Enter name and phone number; email and order note are optional.
+5. Choose an available pickup date/time and complete the Cloudflare Turnstile check.
+6. Confirm the order. The database calculates authoritative prices/stock/slot capacity.
+7. See the order number at `/order-confirmation?number=...`; the browser basket is cleared on the confirmation page.
+8. Staff review the order in the admin order queue. Payment is collected in store.
+
+This describes the intended implemented flow, not a claim that the full customer journey has passed browser testing. The owner has reported errors when interacting with basket products and that “Continuer” does not navigate. This is an open defect awaiting reproduction and a code fix. Do not submit production test orders while investigating.
+
+**Current rollout gates:** migration `supabase/migrations/0010_checkout_abuse_protection.sql` is merged but not applied to the live Supabase database; Turnstile environment configuration in Render and post-merge Render deployment are unverified. Until migration 0010 is applied with explicit owner approval after a verified backup, do not claim the new database RPC lockdown/rate limiting is active in production.
