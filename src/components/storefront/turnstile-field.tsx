@@ -16,6 +16,7 @@ declare global {
     turnstile?: {
       render: (container: HTMLElement, options: TurnstileOptions) => string;
       remove: (widgetId: string) => void;
+      reset: (widgetId: string) => void;
     };
   }
 }
@@ -54,9 +55,7 @@ export function TurnstileField({ siteKey }: { siteKey: string }) {
       />
       <div ref={container} />
       <input type="hidden" name="cf-turnstile-response" value={token} />
-      <p className="text-xs text-muted-foreground">
-        Vérification anti-robot sécurisée par Cloudflare.
-      </p>
+      <div className="flex items-center justify-between gap-3"><p className="text-xs text-muted-foreground">Vérification anti-robot sécurisée par Cloudflare.</p><button type="button" className="text-xs underline" onClick={() => { setToken(""); if (widgetId.current) window.turnstile?.reset(widgetId.current); }}>Actualiser</button></div>
     </div>
   );
 }
