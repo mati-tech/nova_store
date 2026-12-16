@@ -1,3 +1,12 @@
+## PR #20 merge — guest basket and checkout hardening (2026-12-16)
+
+- Owner approved merging PR #20. GitHub merged it into `main` using a merge commit: `4d9c55163d93685f5efe05a4d4b917c0a4b18029`; the PR's individual commits were preserved.
+- Final PR CI run #242 completed successfully on head `08fb5fda6db60a82418a041b46f0040327955821`.
+- The merged implementation validates persisted cart lines and product image URLs, protects cart hydration/storage behavior, adjusts checkout-link prefetching, waits for hydration before clearing the cart, and hardens pickup-slot/timezone handling. Regression tests were added.
+- The original browser runtime issue was not reproduced. The merge is not proof of a production fix until Render deployment and browser behavior are verified.
+- No Supabase migrations/data/orders, secrets, Render environment variables or deployment were changed by this merge. Migration 0010 remains unapplied to the live database; Turnstile configuration remains a rollout gate.
+- Next: verify Render deployment, then browser-test the customer flow without submitting an order. Keep production database changes gated by a verified backup and explicit approval.
+
 ## Guest basket fix PR tracking — 2026-12-16
 
 - The in-progress implementation is tracked in [PR #20](https://github.com/mati-tech/nova_store/pull/20), branch `fix/guest-cart-checkout-navigation`.
