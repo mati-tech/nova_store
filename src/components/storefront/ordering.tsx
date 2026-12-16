@@ -12,7 +12,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState } from "react";
-import { Check, Minus, Plus, ShoppingBasket, Trash2 } from "lucide-react";
+import { ArrowRight, Check, ImageOff, Minus, Plus, ShoppingBasket, Trash2 } from "lucide-react";
 import { formatPrice } from "@/lib/pricing";
 import { createGuestOrder, type CheckoutState } from "@/app/checkout/actions";
 import { TurnstileField } from "@/components/storefront/turnstile-field";
@@ -208,36 +208,45 @@ export function CartPage() {
 
   if (!items.length) {
     return (
-      <div className="container py-20 text-center">
-        <ShoppingBasket className="mx-auto h-12 w-12" />
-        <h1 className="mt-4 text-2xl font-bold">Votre panier est vide</h1>
-        <Link href="/" className="mt-6 inline-block rounded-lg bg-primary px-5 py-3 text-white">
-          Voir les produits
-        </Link>
-      </div>
+      <section className="container py-16 sm:py-24">
+        <div className="mx-auto max-w-lg rounded-3xl border bg-card px-6 py-12 text-center shadow-sm">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary text-primary">
+            <ShoppingBasket className="h-8 w-8" />
+          </span>
+          <h1 className="mt-5 text-2xl font-extrabold">Votre panier est vide</h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Découvrez les rayons de Nova Market et ajoutez vos produits préférés.
+          </p>
+          <Link href="/" className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground transition hover:bg-primary/90">
+            Découvrir les produits <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
     );
   }
 
   return (
-    <section className="container grid gap-8 py-8 lg:grid-cols-[1fr_340px]">
+    <section className="container grid gap-6 py-8 sm:py-10 lg:grid-cols-[1fr_360px] lg:gap-8">
       <div>
-        <h1 className="text-3xl font-extrabold">Mon panier</h1>
-        <div className="mt-5 divide-y rounded-xl border">
+        <Link href="/" className="text-sm font-semibold text-primary hover:underline">← Continuer mes achats</Link>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Votre sélection</p>
+            <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Mon panier</h1>
+          </div>
+          <span className="text-sm text-muted-foreground">Articles dans votre panier : {items.length}</span>
+        </div>
+        <div className="mt-5 divide-y overflow-hidden rounded-2xl border bg-card">
           {items.map((item) => {
             const step = item.unitType === "weight" ? 0.1 : 1;
             return (
               <div key={item.productId} className="flex items-center gap-3 p-4">
-                <div className="relative h-16 w-16 shrink-0 rounded-lg bg-secondary">
+                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#eef4e8] to-[#f8e6d1] sm:h-20 sm:w-20">
                   {item.imageUrl ? (
-                    <Image
-                      src={item.imageUrl}
-                      alt=""
-                      fill
-                      sizes="64px"
-                      className="rounded-lg object-cover"
-                      unoptimized
-                    />
-                  ) : null}
+                    <Image src={item.imageUrl} alt="" fill sizes="80px" className="object-cover" unoptimized />
+                  ) : (
+                    <ImageOff className="h-6 w-6 text-primary/65" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{item.name}</p>
@@ -276,11 +285,11 @@ export function CartPage() {
           })}
         </div>
       </div>
-      <aside className="h-fit rounded-xl border p-5">
-        <h2 className="font-bold">Résumé</h2>
-        <p className="mt-4 flex justify-between">
-          <span>Total estimé</span>
-          <strong>{formatPrice(total)}</strong>
+      <aside className="h-fit rounded-2xl border bg-card p-5 shadow-sm lg:sticky lg:top-6">
+        <h2 className="text-lg font-extrabold">Résumé de la commande</h2>
+        <p className="mt-5 flex items-center justify-between border-t pt-4">
+          <span className="text-sm text-muted-foreground">Total estimé</span>
+          <strong className="text-xl font-extrabold text-primary">{formatPrice(total)}</strong>
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
           Prix et stocks revérifiés lors de la validation.
@@ -288,9 +297,9 @@ export function CartPage() {
         <Link
           href="/checkout"
           prefetch={false}
-          className="mt-5 block rounded-lg bg-primary p-3 text-center font-semibold text-white"
+          className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-center font-bold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          Continuer
+          Continuer vers le retrait <ArrowRight className="h-4 w-4" />
         </Link>
       </aside>
     </section>
