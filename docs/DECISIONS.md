@@ -57,3 +57,11 @@
 - The server action accepts only WebP uploads up to 500 KiB and checks the RIFF/WEBP file signature before storing under a .webp key with image/webp content type.
 - Existing product image URLs are not migrated or rewritten. New uploads follow the normalized format. A future server-side image decoder/re-encoder would provide stronger enforcement against clients that bypass the admin UI; current normalization is performed by the admin browser before the server-side signature/size checks.
 - The uploaded ZIP was reviewed visually (108 WebP files across 66 product folders). It contains a mix of plausible product images, unrelated/mismatched results and images with visible watermarks. No bulk product-image assignment was made because the archive metadata does not establish usage rights and several matches are not reliable. Product-specific image selection and storage import remain a separate reviewed step.
+
+
+## Staff dashboard operations overview (2026-12-16)
+
+- Reworked the admin landing page into an operational overview with counts for new, in-preparation, ready-for-pickup, and total orders.
+- Added a recent-orders list showing order number, customer name, Paris-local receipt time, current status, and server-stored total. Links lead staff to the existing order-management list.
+- Added quick links to orders, catalog, team, and owner-only settings. Counts and order details are read from existing Supabase tables through the session-aware server client.
+- No order records, customer data, product data, schema, pricing, stock, payment, or fulfillment settings were changed. No test orders were created.
