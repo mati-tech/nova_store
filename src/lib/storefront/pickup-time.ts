@@ -65,7 +65,8 @@ function partsInTimeZone(date: Date, timeZone: string) {
 }
 
 export function localDateInTimeZone(date: Date, timeZone: string): string {
-  const parts = dateFormatter(timeZone).formatToParts(date);
+  const resolvedTimeZone = getValidTimeZone(timeZone);
+  const parts = dateFormatter(resolvedTimeZone).formatToParts(date);
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
 
@@ -103,10 +104,11 @@ export function localDateTimeToUtc(
     return null;
   }
 
+  const resolvedTimeZone = getValidTimeZone(timeZone);
   const candidates = new Set<number>();
   for (const offsetHours of [-36, -24, -12, 0, 12, 24, 36]) {
     const sample = new Date(naiveUtc + offsetHours * 60 * 60 * 1000);
-    const local = partsInTimeZone(sample, timeZone);
+    const local = partsInTimeZone(sample, resolvedTimeZone);
     const representedAsUtc = Date.UTC(
       local.year,
       local.month - 1,
@@ -117,7 +119,7 @@ export function localDateTimeToUtc(
     );
     const offset = representedAsUtc - sample.getTime();
     const candidate = naiveUtc - offset;
-    const actual = partsInTimeZone(new Date(candidate), timeZone);
+    const actual = partsInTimeZone(new Date(candidate), resolvedTimeZone);
 
     if (
       actual.year === year &&
