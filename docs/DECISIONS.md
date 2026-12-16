@@ -65,3 +65,13 @@
 - Added a recent-orders list showing order number, customer name, Paris-local receipt time, current status, and server-stored total. Links lead staff to the existing order-management list.
 - Added quick links to orders, catalog, team, and owner-only settings. Counts and order details are read from existing Supabase tables through the session-aware server client.
 - No order records, customer data, product data, schema, pricing, stock, payment, or fulfillment settings were changed. No test orders were created.
+
+
+## Catalogue administration redesign (2026-12-16)
+
+- Replaced the always-expanded product forms with a searchable, filterable catalogue manager.
+- Product rows/cards now show a compact image placeholder or current image, product name, category, price/unit, and visibility/featured badges. The detailed editor opens only for the selected product.
+- Added client-side search by product name, SKU, or barcode; category and visibility filters; clear-filters action; and summary counts.
+- Moved category management into a collapsible section and product creation into an explicit add-product panel.
+- Kept the existing server actions for product/category saves, image uploads, stock toggles, and archiving. No database schema, pricing rules, stock, order/customer data, or product records were changed by this UI update.
+- The existing 250-product server-side query limit remains; pagination is a future improvement if the catalogue grows beyond that limit.
