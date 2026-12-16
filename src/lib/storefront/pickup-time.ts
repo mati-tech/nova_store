@@ -1,5 +1,6 @@
 const dateTimeFormatterCache = new Map<string, Intl.DateTimeFormat>();
 const dateFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const validTimeZoneCache = new Map<string, string>();
 
 function dateTimeFormatter(timeZone: string) {
   let formatter = dateTimeFormatterCache.get(timeZone);
@@ -37,15 +38,21 @@ export function getValidTimeZone(
   value: string | null | undefined,
   fallback = "Europe/Paris",
 ): string {
+  const cacheKey = `${value ?? ""}|${fallback}`;
+  const cached = validTimeZoneCache.get(cacheKey);
+  if (cached) return cached;
+
   for (const candidate of [value, fallback, "UTC"]) {
     if (!candidate) continue;
     try {
       new Intl.DateTimeFormat("en-US", { timeZone: candidate }).format(new Date(0));
+      validTimeZoneCache.set(cacheKey, candidate);
       return candidate;
     } catch {
       // Try the configured fallback; invalid store metadata must not crash checkout.
     }
   }
+  validTimeZoneCache.set(cacheKey, "UTC");
   return "UTC";
 }
 
