@@ -1,5 +1,8 @@
 # Agent Handoff — Nova Market
 
+
+> **Owner-approved workflow (2026-12-16):** This repository is still in development. The owner has explicitly requested that focused, verified development commits be pushed directly to `main` so they can review each Render update. This overrides older feature-branch/PR workflow notes in this handoff until the owner changes the instruction. Keep changes incremental, preserve existing functionality, and do not perform destructive Supabase migrations, create test orders, or alter live data without explicit approval. GitHub's repository default branch is a separate setting; it must be changed from `phase-0-scaffold` to `main` in repository Settings > General > Default branch.
+
 This file is the working handoff for the next coding agent. Read it together with `README.md` and `docs/DECISIONS.md` before making changes.
 
 ## Repository and deployment
@@ -505,3 +508,21 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 2. Browser-test product listing/detail → add to basket → reload → edit/remove → **Continuer** → checkout, using safe non-production settings and without submitting an order. Capture console/server errors if the issue persists.
 3. Keep Phase 9 rollout gated: obtain a verified export/backup and explicit owner approval before applying migration 0010; verify both Turnstile environment variables in Render before enabling public checkout.
 4. Verify staff workflows with an authorized staff session and complete the remaining E2E/accessibility checks. Do not create production test orders or mutate live data.
+
+
+## Progress update — 2026-12-16 (main-branch audit)
+
+- Re-inspected the actual `main` branch at `2f68e06ee964a7be4985775a88b4e41e9639e63d`; it contains the full app implementation (storefront, catalog/admin, guest pickup checkout, order operations, PWA scaffolding, ten migrations, and unit tests).
+- Latest observed GitHub Actions push run for that HEAD (#49813132155) completed successfully. This confirms CI only; it does not prove a Render deployment or browser-level checkout verification.
+- Found that `tests/e2e/home.spec.ts` still asserted that `/admin`, `/setup`, and `/login` redirect to the public homepage. That assertion is stale: `/setup` redirects to `/login`, and login/admin routes are implemented.
+- Corrected the stale E2E assertion to test the actual public `/setup` redirect without requiring an authenticated Supabase session. Browser E2E was not run in this environment; the next CI push should validate lint/typecheck/unit/build only unless the workflow is extended.
+- Confirmed migration `0010_checkout_abuse_protection.sql` is present in Git but documented as not yet applied to the connected Supabase project. Do not apply it without a verified backup and explicit owner approval. Turnstile Render configuration and deployed browser flow remain unverified.
+- GitHub repository metadata still reports `phase-0-scaffold` as the default branch. The available GitHub connection can read repository metadata and push file commits, but does not expose the repository-settings write operation required to change the default branch. Owner action required in Settings > General > Default branch.
+- No Supabase data, migrations, secrets, Render configuration, or deployment were changed.
+
+### Next agent handoff
+1. Change the GitHub repository default branch to `main` in Settings > General > Default branch (or grant a GitHub integration with repository administration write access).
+2. Verify Render service `nova` is configured to deploy `main`, then confirm the latest deployment status.
+3. Browser-test product → basket → reload → edit/remove → Continue → checkout without submitting an order; capture console/server errors if any.
+4. Verify Turnstile site/secret configuration and review migration 0010. Back up Supabase, verify the backup, and obtain explicit owner approval before applying it.
+5. Continue with staff authorization, accessibility, responsive and full E2E coverage.

@@ -7,12 +7,11 @@ test("home page loads and shows the brand", async ({ page }) => {
   await expect(page.getByText("Schiltigheim")).toBeVisible();
 });
 
-test("admin and setup routes return visitors to the public preview", async ({ page }) => {
-  for (const route of ["/admin", "/setup", "/login"]) {
-    await page.goto(route);
-    await expect(page).toHaveURL("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  }
+test("public setup route redirects to staff login", async ({ page }) => {
+  const response = await page.request.get("/setup", { maxRedirects: 0 });
+
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toBe("/login");
 });
 
 test("catalog search preserves the search term in the URL", async ({ page }) => {

@@ -1,3 +1,10 @@
+## Owner-approved development workflow (2026-12-16)
+
+- The owner confirmed the repository is still under development and requested incremental commits directly to `main` for review through Render. This overrides older feature-branch/PR instructions in the agent handoff until the owner changes the workflow.
+- Keep commits small and verified. Do not treat GitHub CI as proof of a successful Render deployment.
+- The repository's default branch remains `phase-0-scaffold` as of this audit. Changing it requires the GitHub repository Settings > General > Default branch control; the available GitHub connector does not expose a repository-settings write action.
+- No production launch is declared. Preserve Supabase data and keep migration 0010 gated behind backup verification and explicit approval.
+
 ## PR #20 merge — guest basket and checkout hardening (2026-12-16)
 
 - Owner approved merging PR #20. GitHub merged it into `main` using a merge commit: `4d9c55163d93685f5efe05a4d4b917c0a4b18029`; the PR's individual commits were preserved.
