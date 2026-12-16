@@ -2,11 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Leaf } from "lucide-react";
 import { LoginForm } from "./login-form";
-import { getCurrentUser, isStaffRole, isSetupComplete } from "@/lib/auth";
+import { getCurrentUser, isStaffRole } from "@/lib/auth";
 
 export const metadata = { title: "Connexion" };
 export default async function LoginPage() {
-  if (!(await isSetupComplete())) redirect("/setup");
   const user = await getCurrentUser();
   if (user && isStaffRole(user.role)) redirect("/admin");
   return <main className="flex min-h-screen items-center justify-center bg-secondary px-4 py-12"><div className="w-full max-w-sm">
