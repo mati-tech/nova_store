@@ -385,3 +385,10 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 - Added `supabase/tests/0010_checkout_abuse_protection.sql`, a transaction-safe manual verification script. It asserts that `anon` and `authenticated` cannot execute `create_order()` or the rate-limit RPC, `service_role` can execute both, API roles cannot read the private rate-limit table, and the database rate limiter allows the first two attempts and blocks the third. The script ends with `ROLLBACK` and creates no orders.
 - The script has not been run because migration 0010 has not been applied to a staging database. Do not run it against the live project until the migration is reviewed and a safe staging target is available.
 - Migration 0010 SQL was manually re-read and corrected after an initial malformed edit; the current branch file is complete. Require the latest CI run and a staging SQL run before marking this slice verified.
+
+
+### Phase 9 rate-limit ordering review — 2026-12-16
+
+- Adjusted the checkout sequence so the IP counter is consumed before Siteverify (10 per IP / 15 minutes), but the phone counter is consumed only after a successful Turnstile response (3 per normalized phone / 24 hours).
+- Reason: an attacker should not be able to lock a customer's phone number out of checkout simply by submitting repeated invalid CAPTCHA tokens while naming that phone number.
+- The rate-limit counters remain atomic, shared across app instances, and fail closed on database errors. This change is covered by the latest branch CI run; no live migration was applied.
