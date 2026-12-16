@@ -236,3 +236,13 @@ kept auto-cancelling on mobile; harmless, will clear from the admin screen in Ph
 - Admin queue reads orders and item snapshots through the authenticated Supabase server client under existing RLS. Status updates require a staff/owner session in the server action and call `change_order_status()`; the SQL function enforces its own staff check and transition state machine.
 - UI transitions mirror the SQL rules (`new` → accepted/rejected/cancelled; accepted → preparing/cancelled; preparing → ready/cancelled; ready → completed/cancelled). Terminal states are not editable.
 - No real order was changed or inserted. CI and review are pending.
+
+
+## Phase 9 — Guest checkout abuse protection (2026-12-16)
+
+- **Trust boundary:** Guest order creation is moved from the anonymous Supabase client to a Next.js server action using the server-only service-role client. Migration 0010 revokes direct `anon` and `authenticated` execution of `public.create_order()` and grants it only to `service_role`. The database RPC remains responsible for product, price, stock flag, store, opening-hours and slot-capacity validation.
+- **Distributed rate limiting:** A private Postgres table stores HMAC digests, not raw client IPs or phone numbers. A SECURITY DEFINER RPC with a fixed search path performs atomic fixed-window upserts and is executable only by `service_role`. Initial thresholds: 10 attempts per IP per 15 minutes and 3 attempts per normalized phone per 24 hours.
+- **Client IP source:** On Render, use the first `x-forwarded-for` entry as the originating client IP per Render's DDoS/rate-limiting guidance. Production fails closed if this metadata is missing or malformed. Local development uses loopback.
+- **Privacy:** HMAC keys are derived using the server-only Supabase service-role secret, so raw IP/phone identifiers are not written to the database. Service-key rotation resets active buckets.
+- **Bot defense:** Database-backed rate limits reduce repeated submissions but do not replace a challenge. Cloudflare Turnstile verification remains required before public launch.
+- **Rollout:** Migration 0010 is committed to the feature branch only and has not been applied to the live Supabase database. The live guest RPC remains anonymous-callable until the migration is reviewed and applied. No orders were created or modified and no deployment was triggered.
