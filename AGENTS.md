@@ -521,9 +521,17 @@ This entry supersedes earlier deployment/launch statements above where they conf
 
 ### Next agent handoff — ordered launch gates
 
-1. Inspect Render linked environment groups in the Dashboard and confirm both Turnstile keys are present. Configure them there if missing; keep the secret key server-only.
-2. Run the PR CI for this metadata-only change. Do not merge until the checks pass.
-3. Obtain and verify a full Supabase export/backup, then request explicit owner approval before applying migration 0010. Re-run security advisors afterward.
-4. Perform click-driven Playwright testing with safe non-production data; do not create production orders. Verify basket persistence, add/remove/update, Continue to checkout, and missing-Turnstile fail-closed behavior.
-5. Verify staff workflows with an authorized staff session, without asking for passwords in chat.
-6. Re-check Render after any approved environment or code change. Do not claim launch readiness until the gates above are met.
+1. Perform click-driven Playwright testing with safe non-production data; do not create production orders. Verify product add-to-basket, basket persistence, quantity changes/removal, Continue to checkout, and checkout validation.
+2. Verify staff workflows with an authorized staff session, without asking for passwords in chat.
+3. Obtain and verify a full Supabase export/backup. Only after the owner explicitly approves, apply migration 0010 and re-run the security advisors. Do not create a new staging project or branch, and do not mutate live data before approval.
+4. Re-check the Render deployment after the approved code changes and confirm the production routes and logs.
+5. **Last launch task — after the custom domain is purchased:** create/configure the Cloudflare Turnstile widget for the final production domain, add `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` to Render (secret server-side only), and verify hostname/action checks plus checkout behavior. The owner has explicitly chosen to defer this until the domain is bought; do not treat it as the next task.
+6. Complete a final launch-readiness review. Do not claim launch readiness until all required gates above are met.
+
+
+### Owner priority decision — Turnstile deferred until custom domain (2026-12-16)
+
+- The owner has chosen to defer Cloudflare Turnstile widget creation and Render key configuration until after purchasing the custom domain.
+- Turnstile is explicitly the **last launch task**, not the next engineering task. At that time, configure the widget for the final custom domain (and any required production hostname), add the public site key and private server secret to Render, and verify checkout.
+- Until then, continue with browser/E2E coverage, staff workflow verification, Supabase backup/export verification, and the separately approved security migration. Do not create test orders or change production data.
+- This is a prioritization/documentation change only; no application code, Supabase data/schema, Render environment, or deployment was changed.
