@@ -35,7 +35,7 @@ Core application build
 
 **What remains before launch**
 
-1. Review the open fix PR for basket/product errors and “Continuer” navigation. The branch hardens cart storage, product image URLs, hydration/clear timing and pickup-slot generation, with new regression tests. The original issue is not yet browser-reproduced or verified fixed.
+1. Browser-verify the merged basket/product/“Continuer” hardening in PR #20 (merge commit `4d9c5516`). The original reported runtime failure was not reproduced during implementation; confirm the Render deployment and test the full flow without creating production orders.
 2. Complete cart/checkout and staff-order browser/E2E tests without creating production test orders. Verify the customer flow from browsing through confirmation.
 3. Before applying migration 0010, export/backup the existing Supabase project and verify the backup is usable. Obtain explicit owner approval before the production migration; no new staging infrastructure is authorized.
 4. Configure and verify Cloudflare Turnstile values in Render: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and server-only `TURNSTILE_SECRET_KEY`. Missing configuration intentionally blocks checkout.
@@ -155,9 +155,12 @@ Customers do not need an account. The implemented Click & Collect journey is:
 7. See the order number at `/order-confirmation?number=...`; the browser basket is cleared on the confirmation page.
 8. Staff review the order in the admin order queue. Payment is collected in store.
 
-This describes the intended guest flow, not a claim that the full journey has passed browser testing. The owner reported basket/product errors and that “Continuer” did not navigate. A focused fix branch now hardens cart persistence, product image handling, checkout navigation and pickup-slot generation; the issue remains open until CI and browser verification pass. Do not submit production test orders while investigating.
+This describes the intended guest flow, not a claim that the full journey has passed browser testing. The owner reported basket/product errors and that “Continuer” did not navigate. The fix is merged in [PR #20](https://github.com/mati-tech/nova_store/pull/20) (merge commit `4d9c5516`); final PR CI passed. The original runtime failure was not reproduced, so browser verification after the Render deployment is still required before calling the issue resolved. Do not submit production test orders while investigating.
 
 **Current rollout gates:** migration `supabase/migrations/0010_checkout_abuse_protection.sql` is merged but not applied to the live Supabase database; Turnstile environment configuration in Render and post-merge Render deployment are unverified. Until migration 0010 is applied with explicit owner approval after a verified backup, do not claim the new database RPC lockdown/rate limiting is active in production.
 
 
-**Basket/checkout fix in progress:** [PR #20](https://github.com/mati-tech/nova_store/pull/20) · [Branch `fix/guest-cart-checkout-navigation`](https://github.com/mati-tech/nova_store/tree/fix/guest-cart-checkout-navigation) adds cart-data/image validation, hydration-safe clearing, resilient pickup-slot generation and regression tests. The reported failure has not yet been reproduced against a browser session; do not treat this branch as a verified production fix until CI and browser checks pass.
+**Basket/checkout hardening merged:** [PR #20](https://github.com/mati-tech/nova_store/pull/20) · [merge commit `4d9c5516`](https://github.com/mati-tech/nova_store/commit/4d9c55163d93685f5efe05a4d4b917c0a4b18029). Final PR CI passed. The reported failure was not reproduced during implementation; verify the Render deployment and browser flow before considering it resolved.
+
+
+**Latest merge status (2026-12-16):** PR #20 is merged to `main` with merge commit `4d9c55163d93685f5efe05a4d4b917c0a4b18029`; final PR CI run #242 passed. No live Supabase data or migration, Render environment setting, or deployment was changed/verified by the merge. Browser verification remains outstanding.
