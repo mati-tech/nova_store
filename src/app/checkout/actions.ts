@@ -77,32 +77,20 @@ export async function createGuestOrder(
 
   const admin = createAdminClient();
   const ipKey = hashCheckoutRateLimitKey("ip", clientIp, serviceSecret);
-  const phoneKey = hashCheckoutRateLimitKey(
-    "phone",
-    normalizeCheckoutPhone(phone),
-    serviceSecret,
-  );
+  // Count every request against the visitor IP before contacting Turnstile.
+  // Phone limits are applied only after a valid challenge so invalid-token spam
+  // cannot lock a real customer's phone number out of checkout.
+  const ipLimit = await admin.rpc("consume_checkout_rate_limit", {
+    p_key_hash: ipKey,
+    p_limit: 10,
+    p_window_seconds: 900,
+  });
 
-  // Atomic counters in Postgres are shared across Render instances. Apply both
-  // limits before any order write: 10 per IP / 15 minutes and 3 per phone / day.
-  const [ipLimit, phoneLimit] = await Promise.all([
-    admin.rpc("consume_checkout_rate_limit", {
-      p_key_hash: ipKey,
-      p_limit: 10,
-      p_window_seconds: 900,
-    }),
-    admin.rpc("consume_checkout_rate_limit", {
-      p_key_hash: phoneKey,
-      p_limit: 3,
-      p_window_seconds: 86400,
-    }),
-  ]);
-
-  if (ipLimit.error || phoneLimit.error) {
-    console.error("Checkout rate-limit check failed", ipLimit.error ?? phoneLimit.error);
+  if (ipLimit.error) {
+    console.error("Checkout IP rate-limit check failed", ipLimit.error);
     return { error: "La validation des commandes est momentanément indisponible." };
   }
-  if (ipLimit.data !== true || phoneLimit.data !== true) {
+  if (ipLimit.data !== true) {
     return {
       error: "Trop de tentatives de commande. Veuillez patienter avant de réessayer.",
     };
@@ -152,6 +140,27 @@ export async function createGuestOrder(
   } catch (verificationError) {
     console.error("Turnstile verification unavailable", verificationError);
     return { error: "La vérification anti-robot est momentanément indisponible." };
+  }
+
+  const phoneKey = hashCheckoutRateLimitKey(
+    "phone",
+    normalizeCheckoutPhone(phone),
+    serviceSecret,
+  );
+  const phoneLimit = await admin.rpc("consume_checkout_rate_limit", {
+    p_key_hash: phoneKey,
+    p_limit: 3,
+    p_window_seconds: 86400,
+  });
+
+  if (phoneLimit.error) {
+    console.error("Checkout phone rate-limit check failed", phoneLimit.error);
+    return { error: "La validation des commandes est momentanément indisponible." };
+  }
+  if (phoneLimit.data !== true) {
+    return {
+      error: "Trop de tentatives pour ce numéro. Veuillez patienter avant de réessayer.",
+    };
   }
 
   const { data, error } = await admin.rpc("create_order", {
