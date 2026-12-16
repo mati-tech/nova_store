@@ -1,57 +1,72 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  lineTotalCents,
-  subtotalCents,
   computeOrderTotals,
-  meetsMinimumOrder,
   formatPrice,
+  lineTotalCents,
+  meetsMinimumOrder,
+  subtotalCents,
+  type CartLineInput,
 } from "@/lib/pricing";
 
+const piece: CartLineInput = {
+  unitPriceCents: 199,
+  quantity: 3,
+  unitType: "piece",
+};
+
 describe("pricing", () => {
-  it("computes a piece line total", () => {
-    expect(lineTotalCents({ unitPriceCents: 69, quantity: 3, unitType: "piece" })).toBe(207);
+  it("calculates piece and weighted line totals", () => {
+    expect(lineTotalCents(piece)).toBe(597);
+    expect(
+      lineTotalCents({ unitPriceCents: 1299, quantity: 0.5, unitType: "weight" })
+    ).toBe(650);
   });
 
-  it("computes a weight line total and rounds to the nearest cent", () => {
-    // 2.49 €/kg * 0.5 kg = 1.245 € -> 125 cents
-    expect(lineTotalCents({ unitPriceCents: 249, quantity: 0.5, unitType: "weight" })).toBe(125);
+  it("rejects negative, non-finite, and fractional piece quantities", () => {
+    expect(() => lineTotalCents({ ...piece, quantity: -1 })).toThrow();
+    expect(() => lineTotalCents({ ...piece, quantity: Number.NaN })).toThrow();
+    expect(() => lineTotalCents({ ...piece, quantity: Number.POSITIVE_INFINITY })).toThrow();
+    expect(() => lineTotalCents({ ...piece, quantity: 1.5 })).toThrow();
+    expect(() => lineTotalCents({ ...piece, unitPriceCents: 1.5 })).toThrow();
+    expect(() => lineTotalCents({ ...piece, unitPriceCents: -1 })).toThrow();
   });
 
-  it("rejects negative values", () => {
-    expect(() => lineTotalCents({ unitPriceCents: -1, quantity: 1, unitType: "piece" })).toThrow();
+  it("sums a cart and rejects arithmetic overflow", () => {
+    expect(subtotalCents([piece, piece])).toBe(1194);
+    expect(() =>
+      subtotalCents([{ unitPriceCents: Number.MAX_SAFE_INTEGER, quantity: 2, unitType: "piece" }])
+    ).toThrow();
   });
 
-  it("sums a subtotal across lines", () => {
-    const lines = [
-      { unitPriceCents: 69, quantity: 2, unitType: "piece" as const },
-      { unitPriceCents: 199, quantity: 1, unitType: "piece" as const },
-    ];
-    expect(subtotalCents(lines)).toBe(337);
+  it("keeps pickup free and applies only a valid delivery fee", () => {
+    expect(
+      computeOrderTotals({ lines: [piece], fulfillment: "pickup", deliveryFeeCents: 499 })
+    ).toEqual({ subtotalCents: 597, deliveryFeeCents: 0, totalCents: 597 });
+    expect(
+      computeOrderTotals({ lines: [piece], fulfillment: "delivery", deliveryFeeCents: 499 })
+    ).toEqual({ subtotalCents: 597, deliveryFeeCents: 499, totalCents: 1096 });
+    expect(() =>
+      computeOrderTotals({ lines: [piece], fulfillment: "delivery", deliveryFeeCents: -1 })
+    ).toThrow();
   });
 
-  it("adds delivery fee only for delivery orders", () => {
-    const lines = [{ unitPriceCents: 1000, quantity: 1, unitType: "piece" as const }];
-    expect(computeOrderTotals({ lines, fulfillment: "pickup", deliveryFeeCents: 500 })).toEqual({
-      subtotalCents: 1000,
-      deliveryFeeCents: 0,
-      totalCents: 1000,
-    });
-    expect(computeOrderTotals({ lines, fulfillment: "delivery", deliveryFeeCents: 500 })).toEqual({
-      subtotalCents: 1000,
-      deliveryFeeCents: 500,
-      totalCents: 1500,
-    });
+  it("rejects an unsupported fulfillment method at runtime", () => {
+    expect(() =>
+      computeOrderTotals({
+        lines: [piece],
+        fulfillment: "courier" as "pickup",
+      })
+    ).toThrow();
   });
 
-  it("checks minimum order", () => {
-    expect(meetsMinimumOrder(1500, 2000)).toBe(false);
-    expect(meetsMinimumOrder(2000, 2000)).toBe(true);
+  it("validates minimum order values", () => {
+    expect(meetsMinimumOrder(1000, 1000)).toBe(true);
+    expect(meetsMinimumOrder(999, 1000)).toBe(false);
+    expect(() => meetsMinimumOrder(-1, 1000)).toThrow();
   });
 
-  it("formats euro prices in French style", () => {
-    // Non-breaking space + comma decimal; assert the numeric parts are present.
-    const s = formatPrice(169);
-    expect(s).toContain("1,69");
-    expect(s).toContain("€");
+  it("formats cents as French euros", () => {
+    expect(formatPrice(169)).toMatch(/1,69\s*€/);
+    expect(() => formatPrice(Number.NaN)).toThrow();
   });
 });

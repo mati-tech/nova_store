@@ -1,12 +1,13 @@
+import "server-only";
+
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 /**
  * Service-role Supabase client — bypasses Row Level Security.
  *
  * SECURITY: use ONLY in trusted server code (server actions, route handlers)
- * for operations that must bypass RLS, e.g. writing order_items prices or the
- * first-run setup. Never import this into a Client Component. The service-role
- * key must never reach the browser.
+ * for operations that must bypass RLS. The server-only marker prevents this
+ * module from being imported into a Client Component bundle.
  */
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

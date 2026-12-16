@@ -4,540 +4,102 @@
 >
 > **Product direction:** Premium European grocery experience; mobile-first, accessible, fast, trustworthy, and easy for store staff to operate.
 >
-> **Primary stack:** Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui, Supabase (PostgreSQL, Auth, Storage, Realtime), pnpm, and Render.
->
-> **Important:** This document is an implementation guide, not proof that a feature already exists. Always inspect the current branch and code before changing anything. The repository may have advanced since this plan was written.
-
----
-
-## 1. Instructions for the AI agent
-
-Act as a senior full-stack engineer, product designer, security reviewer, and QA engineer.
-
-1. **Inspect before editing.** Read `README.md`, `docs/DECISIONS.md`, `package.json`, migrations, source code, tests, and deployment configuration. Check the current branch, recent commits, and working tree.
-2. **Establish the real state.** Compare implemented functionality with this plan. Do not assume a feature is missing just because an older document says it is planned.
-3. **Preserve existing decisions** unless there is a concrete technical or business reason to change them. Document significant changes in `docs/DECISIONS.md`.
-4. **Work in small, reviewable phases.** Do not attempt a massive rewrite. Complete one coherent feature at a time.
-5. **Do not break working functionality.** Inspect callers and dependencies before changing interfaces, database schemas, or shared components.
-6. **Never invent business rules.** If delivery areas, fees, minimum order, opening hours, pickup capacity, VAT treatment, cancellation rules, or product data are unknown, make them configurable where appropriate and record the question for the owner.
-7. **Protect production data.** Never run destructive SQL, reset a database, delete records, or change production configuration without explicit authorization. Use migrations and safe defaults.
-8. **Do not expose secrets.** Never commit API keys, service-role keys, passwords, private customer data, or production environment files.
-9. **Test every meaningful change.** Run relevant tests, lint, typecheck, and production build. Add tests for new business logic and critical user journeys.
-10. **Report honestly.** Distinguish implemented, tested, partially implemented, and not implemented. Never claim a deployment or external integration succeeded unless verified.
-
-Before starting a phase, provide a short plan and list affected files/schema. After completing it, report changes, tests and results, migration/deployment steps, known limitations, and owner decisions still needed.
-
-## 2. Product principles
-
-- **Premium, not cluttered:** Strong food photography, calm layouts, clear hierarchy, consistent spacing, restrained motion, and a recognizable Nova Market identity.
-- **Mobile-first:** Most shopping journeys must work comfortably on small screens.
-- **Fast:** Keep pages responsive, minimize unnecessary client JavaScript, optimize images, and avoid expensive repeated queries.
-- **Trustworthy:** Clear prices, availability, product information, delivery/pickup terms, and order confirmation.
-- **Operationally practical:** Staff must be able to process orders and update products without developer help.
-- **Accessible:** Keyboard support, visible focus, semantic HTML, readable contrast, labels, and useful error messages.
-- **Maintainable:** Typed domain logic, reusable components, clear boundaries, migrations, tests, and documented decisions.
-
-## 3. Priority order
-
-Prioritize in this order:
-
-1. Correctness, security, and data integrity.
-2. Complete customer ordering journey.
-3. Staff order processing and product/inventory management.
-4. Premium responsive storefront and usability.
-5. Notifications, SEO, analytics, and operational monitoring.
-6. PWA enhancements, loyalty, saved lists, and other advanced features.
-
-Do not spend time on decorative animations or advanced marketing features while ordering, stock, authorization, or payment correctness is incomplete.
-
-## 4. Architecture and engineering standards
-
-### Application structure
-
-- Use Next.js App Router conventions consistently.
-- Prefer Server Components for read-heavy pages; use Client Components only where interaction requires them.
-- Keep database access and privileged operations on the server.
-- Use Server Actions or Route Handlers with clear validation and authorization boundaries.
-- Keep domain logic (pricing, order transitions, availability, delivery rules) separate from UI components.
-- Avoid giant page components. Extract components and focused modules when they have a clear responsibility.
-- Avoid unnecessary dependencies and premature abstraction.
-
-### TypeScript and validation
-
-- Keep TypeScript strict; avoid `any` unless justified and isolated.
-- Validate all untrusted input on the server with Zod or an existing project-standard validator.
-- Treat browser-supplied prices, totals, roles, stock values, discounts, and order statuses as untrusted.
-- Use shared schemas where useful, but do not rely on client validation for security.
-
-### Database and migrations
-
-- PostgreSQL is the source of truth for products, prices, stock, orders, and settings.
-- SQL migrations in `supabase/migrations/` are the schema source of truth.
-- Use foreign keys, check constraints, unique constraints, indexes, and appropriate deletion behavior.
-- Add indexes based on actual query patterns, especially product/category lookup, order history, status queues, and foreign keys.
-- Use transactions or database functions for operations that must succeed or fail together.
-- Store monetary amounts as integer cents (or another explicitly documented exact representation); never use floating-point arithmetic for money.
-- Store timestamps consistently (UTC in the database) and convert to the store timezone, `Europe/Paris`, for display and business scheduling.
-- Keep a clear audit trail for important order, payment, stock, and administrative changes.
-- Make migrations safe to apply and review rollback implications. Never edit an already-applied migration as a substitute for a new migration.
-
-### Supabase security
-
-- Enable Row Level Security on every table exposed to client/API access.
-- Write least-privilege policies and test both allowed and denied access.
-- Customers may only access their own profile and orders, subject to the intended guest-checkout design.
-- Staff/admin permissions must be checked server-side; hiding UI controls is not authorization.
-- Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. Never import the admin client into a Client Component or expose the key in browser bundles.
-- Use the regular session-aware server client for normal user operations so RLS remains active.
-- Validate uploaded file type, size, ownership, and storage path. Do not trust a filename or MIME type supplied by the browser alone.
-- Review auth redirects, cookie handling, session refresh, account recovery, and access revocation.
-
-## 5. Customer storefront — premium experience
-
-### Global layout
-
-Build a consistent responsive shell containing:
-
-- Announcement strip for important store notices or promotions.
-- Header with Nova Market logo, search, account, and cart.
-- Desktop category navigation and a compact mobile navigation.
-- Clear delivery/pickup information.
-- Footer with store contact details, opening hours, legal pages, and customer support.
-- Accessible mobile menu, dialogs, drawers, and focus management.
-
-Use the existing brand colors as starting tokens: green `#259B07` and orange `#F5870C`. Check the actual logo and contrast before finalizing shades. Prefer a neutral warm background, readable text, and restrained accent colors. Do not use color alone to communicate status.
-
-### Homepage
-
-Build sections that can be managed through store settings where appropriate:
-
-1. Hero banner with a clear shopping call to action.
-2. Shop-by-category navigation.
-3. Bestsellers / popular products.
-4. Promotions and special offers.
-5. New or seasonal products.
-6. Store benefits: Click & Collect, delivery, product quality.
-7. Store address, opening hours, and contact information.
-
-Avoid making the homepage a wall of carousels. Prioritize clear product discovery and fast access to the catalog.
-
-### Catalog and product cards
-
-- Product listing with category navigation, search, sorting, and useful filters.
-- Product cards with optimized image, name, price, unit/weight, availability, and quick-add controls.
-- Show discounts transparently with valid original and current prices.
-- Support quantity and unit distinctions such as piece, kg, g, litre, and ml.
-- Handle products sold by variable weight explicitly; do not imply an exact final price if the final weight determines it.
-- Provide useful empty, loading, and error states.
-- Paginate or progressively load large result sets; do not fetch the entire catalog unnecessarily.
-- Product detail pages should include descriptions, ingredients/allergens where applicable, origin where known, storage information where supplied, and verified halal claims only where substantiated.
-
-### Search
-
-- Search by product name and relevant synonyms.
-- Debounce requests and avoid querying on every keystroke.
-- Provide accessible suggestions and a clear no-results state.
-- Preserve search/filter state in the URL where practical.
-- Never expose private or unpublished products in public search.
-
-### Cart and checkout
-
-- Cart must persist appropriately across refreshes and, if supported, across sign-in.
-- Show quantity, unit price, line total, subtotal, delivery/pickup fees, discounts, and final total clearly.
-- Recalculate all totals on the server using current product prices and valid promotions.
-- Re-check availability and price at checkout.
-- Explain unavailable or changed products and let customers correct the cart.
-- Collect only necessary customer information and validate it on the server.
-- Make guest checkout vs account requirement an explicit business decision.
-- Prevent duplicate order creation on retries (idempotency).
-- Provide a clear confirmation page and order reference after successful order creation.
-
-### Click & Collect and delivery
-
-- Let customers choose an available fulfillment method.
-- Show only valid pickup/delivery slots.
-- Enforce opening hours, lead time, slot capacity, delivery zones, minimum order, and fees on the server.
-- Use `Europe/Paris` for store scheduling and handle daylight-saving changes correctly.
-- Prevent two customers from taking the last capacity in the same slot through race conditions.
-- Make the delivery postcode/zone decision explicit and configurable.
-- Do not promise delivery or pickup times until capacity has been confirmed.
-
-### Customer account
-
-When account functionality is implemented, include:
-
-- Secure sign-up/sign-in and password recovery.
-- Profile and contact details.
-- Order history and order detail.
-- Saved addresses, with appropriate privacy controls.
-- Favorites and saved shopping lists as later enhancements.
-- Reorder that rechecks current price and stock before adding products to cart.
-
-## 6. Admin dashboard and store operations
-
-The admin must be safe, efficient, and usable on tablet/desktop.
-
-### Roles and access
-
-Define a minimal role model, for example owner/admin and staff, based on actual business needs. Specify permissions for each role. Enforce them server-side and in database policies where applicable. Do not allow public sign-up to grant privileged roles.
-
-### Dashboard
-
-Show operationally useful information:
-
-- New orders requiring attention.
-- Orders being prepared and ready for pickup.
-- Today's order count and sales, with clear definitions.
-- Low-stock and unavailable-product alerts.
-- Recent activity.
-
-Avoid misleading metrics. Define whether sales means placed, paid, accepted, or completed orders.
-
-### Product and category management
-
-- Create, edit, archive, and manage products.
-- Manage categories and display order.
-- Upload, replace, and remove product images safely.
-- Manage price, unit, stock, availability, descriptions, and product attributes.
-- Validate required fields and prevent invalid negative prices or stock.
-- Use archive/soft-delete behavior where historical orders need to retain product references.
-- Record who changed important product or stock information when practical.
-
-### Order management
-
-Provide an order queue with filters and clear status labels. Support the actual operational lifecycle, for example:
-
-`pending → confirmed → preparing → ready_for_pickup / out_for_delivery → completed`
-
-Also define valid cancellation and failure transitions. The exact states must match the business process.
-
-- Enforce valid transitions on the server; do not accept arbitrary status strings from clients.
-- Record status history, actor, and timestamps.
-- Show customer contact and fulfillment details only to authorized staff.
-- Make new orders noticeable without requiring constant manual refresh.
-- Realtime is a notification/update mechanism, not the only source of truth. Re-fetch authoritative order state when needed.
-- Prevent accidental duplicate processing and make staff actions auditable.
-
-### Settings and promotions
-
-Allow authorized owners to manage store identity, logo, banners, colors, contact details, opening hours, fulfillment availability, delivery rules, pickup rules, and promotions. Validate settings and provide safe defaults. Preview changes before publishing where appropriate.
-
-## 7. Critical business logic
-
-These rules deserve isolated modules and focused tests.
-
-### Pricing
-
-- Use integer cents and explicit rounding rules.
-- Calculate line totals, discounts, fees, tax display, and final totals on the server.
-- Never trust totals sent by the browser.
-- Snapshot product name, SKU/reference, unit, and unit price into order items so historical orders remain understandable after catalog edits.
-- Define how promotions combine and whether discounts apply before or after tax with the business/accounting requirements confirmed.
-
-### Inventory
-
-Choose and document when stock is deducted or reserved. A robust approach may reserve stock for a limited checkout/order period and release it on expiry or cancellation, but do not implement this without a clearly defined business workflow.
-
-- Make stock changes atomic.
-- Prevent overselling under concurrent orders.
-- Record stock movements with reason and reference to the relevant order/admin action.
-- Handle cancellation, failed payment, refund, and order completion consistently.
-- Define treatment for weighted products and substitutions with the owner.
-
-### Payments
-
-Stripe is optional and should only be introduced if the business chooses online payment.
-
-If enabled:
-
-- Create payment sessions/intents on the server.
-- Verify webhook signatures.
-- Treat verified webhook events, not the browser redirect, as authoritative payment confirmation.
-- Store provider identifiers and payment state safely.
-- Make webhook processing idempotent.
-- Handle retries, delayed events, failures, refunds, and reconciliation.
-- Never store card numbers or sensitive card data in the application database.
-
-If payment is collected in-store/on delivery, model that method and its status explicitly instead of pretending an online payment occurred.
-
-### Emails and notifications
-
-Use Resend or the configured provider for transactional messages such as order confirmation and status updates. Send from server-side workflows, handle failures/retries, avoid duplicate messages, and do not expose provider keys. Notifications must not be the only record of an order.
-
-## 8. Performance, SEO, and PWA
-
-### Performance
-
-- Use Next.js image optimization and appropriately sized modern image formats.
-- Provide explicit image dimensions/aspect ratios to reduce layout shift.
-- Avoid loading large original images into product grids.
-- Cache public catalog data carefully and invalidate it after admin edits.
-- Never accidentally cache personalized account, cart, checkout, or admin responses as public data.
-- Use database query limits, pagination, and appropriate indexes.
-- Minimize unnecessary client-side state and JavaScript.
-- Test on a real mobile-sized viewport and a slower network profile.
-
-### SEO and local discovery
-
-- Unique titles and descriptions for home, category, and product pages.
-- Canonical URLs and correct metadata.
-- Sitemap and robots configuration.
-- Open Graph/social sharing images.
-- Structured data only when it accurately represents visible, current information.
-- LocalBusiness information with correct store name, address, phone, and opening hours.
-- Product structured data only when price and availability are accurate.
-- Avoid indexing private admin, account, cart, and checkout pages.
-- Create useful French content for local searches without keyword stuffing.
-
-### PWA
-
-Implement the service worker only after the core ordering journey is stable.
-
-- Installability and correct app icons/manifest.
-- Safe update behavior and a clear refresh prompt.
-- Offline fallback for informational pages where useful.
-- Do not claim checkout or stock availability works offline.
-- Do not cache private customer or payment data in a way that exposes it on shared devices.
-- Test install, update, and cache invalidation on supported browsers.
-
-## 9. Security and privacy release gate
-
-Before real customer data or payments are accepted, review:
-
-- RLS enabled and tested on all exposed tables.
-- Role checks on every privileged server operation.
-- Service-role key and all secrets remain server-only.
-- No secrets or personal customer data in Git history, logs, screenshots, or test fixtures.
-- Server-side validation of every mutation.
-- CSRF/origin protections appropriate to the chosen Next.js action/API design.
-- Rate limits or abuse controls for sign-in, checkout, and public endpoints.
-- Safe file upload validation and storage policies.
-- Secure auth/session and password recovery behavior.
-- No IDOR: users cannot access another customer's order by changing an ID.
-- No unsafe HTML rendering or untrusted URL handling.
-- Payment webhook signature and idempotency checks if payments are enabled.
-- Privacy policy, cookie/analytics consent where required, data retention and deletion processes.
-- French/EU consumer, privacy, food-information, and e-commerce obligations reviewed by the business with qualified advice. Do not invent legal compliance claims.
-
-## 10. Testing and quality gates
-
-For every phase:
-
-- Run `pnpm lint` (or fix the script if incompatible with the installed Next.js version).
-- Run `pnpm typecheck`.
-- Run `pnpm test`.
-- Run relevant Playwright tests.
-- Run `pnpm build`.
-- Check responsive behavior, keyboard navigation, loading/error/empty states.
-- Add regression tests for every fixed bug.
-
-Critical end-to-end scenarios should include:
-
-1. Visitor browses categories and searches for a product.
-2. Customer adds products and changes quantities.
-3. Server recalculates totals correctly despite manipulated client values.
-4. Customer completes the selected checkout/fulfillment flow.
-5. Duplicate submit/retry does not create duplicate orders.
-6. Concurrent checkouts cannot oversell the last item or slot.
-7. Customer A cannot read or modify Customer B's order.
-8. Staff can process an order only within their permissions.
-9. Invalid order status transitions are rejected.
-10. Product price/stock changes are reflected safely in an existing cart.
-11. Payment webhook retries do not duplicate payment/order effects, if online payments are enabled.
-12. Store settings and product changes update the public storefront correctly.
-
-Use isolated test data and a non-production Supabase environment for automated tests. Never run destructive test cleanup against production.
-
-## 11. Suggested implementation phases and exit criteria
-
-### Phase 0 — Repository and risk audit
-
-- Inspect the complete current repository and deployment configuration.
-- Identify implemented, incomplete, missing, and risky areas.
-- Check dependency compatibility, scripts, CI, environment variables, and current tests.
-- Produce a prioritized issue list and update documentation.
-
-**Exit:** A verified implementation inventory, risk list, and agreed next phase. No speculative rewrites.
-
-### Phase 1 — Database, authentication, and authorization
-
-- Review/complete schema and migrations.
-- Implement RLS and role model.
-- Secure server-side Supabase clients and session handling.
-- Add test coverage for allowed and denied access.
-
-**Exit:** Migrations apply cleanly in a test project; critical RLS and role tests pass.
-
-### Phase 2 — Store settings and admin foundation
-
-- Store profile, opening hours, fulfillment settings, brand settings.
-- Admin layout and protected navigation.
-- Product/category CRUD and secure image storage.
-
-**Exit:** Authorized staff can safely manage store settings, categories, and products.
-
-### Phase 3 — Premium storefront and catalog
-
-- Responsive global shell and homepage.
-- Category/product listing and product detail.
-- Search, filters, sorting, images, and availability states.
-- Metadata and basic SEO.
-
-**Exit:** Customers can discover products on mobile and desktop with acceptable performance and accessibility.
-
-### Phase 4 — Cart, pricing, and checkout
-
-- Persistent cart.
-- Server-authoritative pricing.
-- Checkout validation and order creation.
-- Idempotency and order item snapshots.
-
-**Exit:** Complete tested order journey with correct totals and no duplicate orders.
-
-### Phase 5 — Pickup, delivery, inventory, and order operations
-
-- Slot/zone/fee rules.
-- Atomic stock handling and movement history.
-- Admin order queue and valid status transitions.
-- Realtime updates and transactional notifications.
-
-**Exit:** Staff can reliably fulfill real orders without overselling or losing order state.
-
-### Phase 6 — Payment and production hardening
-
-- Add online payments only if approved by the owner.
-- Webhooks, retries, refunds, and reconciliation.
-- Security, privacy, monitoring, backups, and incident procedures.
-
-**Exit:** Production-readiness review completed; all critical risks resolved or explicitly accepted.
-
-### Phase 7 — Growth features
-
-Only after the core business works reliably:
-
-- Favorites and saved shopping lists.
-- Reorder.
-- Loyalty/rewards.
-- More advanced promotions.
-- PWA installation and safe offline behavior.
-- Analytics and conversion improvements.
-
-**Exit:** Each enhancement has a measurable customer or operational benefit and does not compromise core reliability.
-
-## 12. Business decisions requiring owner confirmation
-
-Do not guess these values. Record answers in `docs/DECISIONS.md` and make them configurable when appropriate.
-
-- Confirm store address, phone, email, and opening hours.
-- Confirm delivery postcodes/zones, fees, minimum order, and delivery capacity.
-- Confirm pickup lead time, slot length, and capacity.
-- Confirm whether checkout requires an account or supports guests.
-- Confirm accepted payment methods: online, in-store, cash on delivery, or combinations.
-- Confirm cancellation, refund, substitution, and out-of-stock policies.
-- Confirm stock deduction/reservation timing.
-- Confirm product unit/weight handling, especially variable-weight goods.
-- Confirm VAT/product tax classification with the business/accounting professional.
-- Confirm which product claims and food information the store can substantiate.
-- Confirm staff roles and who may change prices, stock, orders, and settings.
-- Confirm privacy, retention, and customer support procedures.
-
-The currently documented store timezone is `Europe/Paris`, and the documented initial address is 103 Route de Bischwiller, 67300 Schiltigheim. Verify these details with the owner before production use.
-
-## 13. Definition of done
-
-A task is not complete merely because the page renders.
-
-A task is complete when:
-
-- The intended user journey works.
-- UI is responsive and accessible.
-- Data is validated and authorized on the server.
-- Database changes are migrated and safe.
-- Loading, empty, error, and success states are handled.
-- Relevant automated tests pass.
-- Lint, typecheck, and production build pass (or any existing unrelated failure is clearly documented).
-- No secrets or sensitive data are exposed.
-- Documentation is updated.
-- The agent reports exactly what was tested and what remains.
-
-## 14. Required agent completion report
-
-At the end of each task or phase, provide:
-
-1. **Summary:** What changed and why.
-2. **Files changed:** Important paths and purpose.
-3. **Database:** Migration names and deployment instructions, if applicable.
-4. **Security:** Authorization/RLS implications and checks performed.
-5. **Tests:** Commands executed and actual pass/fail results.
-6. **Build:** Production build result.
-7. **Manual verification:** What still needs a human or owner to verify.
-8. **Open decisions/risks:** Anything that blocks safe release.
-9. **Next step:** The smallest logical next task.
-
----
-
-**Final instruction:** Build a dependable supermarket operation first, then polish and extend it. Prefer secure, tested, understandable solutions over clever complexity. Never trade order correctness, customer privacy, or inventory integrity for visual effects or speed of implementation.
-
-
-## 15. Repository-specific guidance (reviewed 2026-12-16)
-
-This section reconciles the general roadmap above with the project's own documentation. If the code or newer decisions have changed, inspect the current branch and update this section rather than blindly following a stale snapshot.
-
-### Product and language constraints
-
-- The customer-facing product is **French-only**. Do not add English, Persian, Arabic, locale routing, RTL support, translation libraries, or translation tables unless the owner explicitly changes this decision.
-- The intended business is an oriental / halal supermarket in Schiltigheim, France. Do not invent halal certification, ingredient/allergen data, product origins, or other claims. Display only information supplied and verified by the store.
-- The reference website `taza-supermarche.fr` is design inspiration, not a source to copy wholesale. Create an original Nova Market identity and do not reuse third-party text, images, branding, or code without permission.
-- Keep the existing logo-derived colors as initial design tokens: green `#259B07` and orange `#F5870C`. Check contrast and refine shades accessibly; keep the primary color configurable as documented.
-- Respect the existing stack/version decisions in `docs/DECISIONS.md` and `package.json`. Do not upgrade Next.js, React, Tailwind, or major dependencies merely to use the newest version. Propose and test upgrades separately.
-
-### Resolve the documented business-rule ambiguity
-
-`docs/DECISIONS.md` currently says both pickup and delivery are offered, but its open questions still ask whether delivery should be enabled and what zones, fees, and minimum order apply. Treat delivery availability and its rules as **unconfirmed** until the owner confirms them. Do not expose a delivery option that cannot be fulfilled. Pickup is documented as free, but confirm operating hours and slot capacity before accepting live orders.
-
-The documented defaults/assumptions are not verified production facts:
-- Timezone: `Europe/Paris`.
-- Initial address: 103 Route de Bischwiller, 67300 Schiltigheim.
-- VAT-inclusive display and per-product VAT storage.
-- Pickup slot length 30 minutes and lead time 60 minutes.
-- Maximum orders per slot still requires confirmation.
-
-Do not silently convert assumptions into hard-coded business rules. Keep appropriate values configurable and record owner confirmations in `docs/DECISIONS.md`.
-
-### Follow the project's documented build sequence
-
-Use the sequence in `README.md` as the project's canonical high-level order, refining it with the technical exit criteria in this file:
-
-1. Phase 0 — Scaffold.
-2. Phase 1 — Database and migrations.
-3. Phase 2 — Authentication and setup wizard.
-4. Phase 3 — Admin settings.
-5. Phase 4 — Catalog administration.
-6. Phase 5 — Customer storefront.
-7. Phase 6 — Cart and checkout.
-8. Phase 7 — Realtime admin orders.
-9. Phase 8 — PWA.
-10. Phase 9 — Hardening and production readiness.
-11. Phase 10 — Optional Stripe online payments, only after the owner approves that payment model.
-
-The README currently describes Stripe as Phase 10 (optional), and Serwist as Phase 8. Preserve those intended milestones or update README and this document together if the owner approves a different sequence. Do not make Stripe a prerequisite for accepting orders if the store chooses in-person/on-delivery payment.
-
-### Known scaffold snapshot — do not mistake planned files for implemented features
-
-At the time of this review, the `phase-0-scaffold` tree contained only these Markdown documents: `README.md`, `docs/DECISIONS.md`, and `improvement.md`.
-
-The inspected tree included the initial App Router page, Supabase client/server/admin helpers, pricing utilities and tests, UI button, PWA manifest/icons, CI and Playwright/Vitest configuration. It did **not** show `supabase/migrations/`, `supabase/seed.sql`, completed settings/orders/validation modules, or an admin/storefront implementation. These may have been added after this snapshot or on another branch: always re-check before deciding work is missing.
-
-The README's project-layout and database sections describe the intended structure; they do not prove those directories or migrations already exist. In particular:
-- Verify the actual schema and migration history before designing Phase 1.
-- Verify auth session refresh/middleware behavior. The server Supabase helper's comment refers to middleware handling cookie refresh; confirm the corresponding middleware/proxy implementation exists and is correct for the installed Next.js version.
-- Check whether planned Serwist, Resend, and Stripe packages are actually installed before writing integration code.
-- The landing page in the scaffold was explicitly temporary. Replace it only after confirming what has been implemented since the scaffold snapshot.
-
-### Documentation maintenance
-
-When implementation changes project reality:
-- Update `README.md` so setup steps, scripts, environment variables, project structure, deployment, and phase status match the code.
-- Update `docs/DECISIONS.md` for approved architectural and business decisions, including date and rationale.
-- Update this `improvement.md` only when priorities, constraints, architecture, or acceptance criteria materially change. Do not turn it into a duplicate README or a daily progress log.
-- Keep secrets out of all documentation and examples. Use placeholder values for environment variables.
+> **Primary stack:** Next.js App Router, strict TypeScript, Tailwind/shadcn, Supabase, Render.
+
+## Working rules
+
+1. Read `README.md`, `docs/DECISIONS.md`, and this file before substantial work.
+2. Inspect the current branch and source code; documentation is intent, code is reality.
+3. Work in small, reviewable phases. Never rewrite the whole app without a clear need.
+4. Never invent business policies, products, prices, stock, delivery coverage, opening hours, or legal claims.
+5. Never expose secrets. Keep service-role Supabase access server-only and enforce authorization with server checks and RLS.
+6. Money is integer cents. The server recalculates order totals from current database prices.
+7. Update tests and docs with implementation changes. Report what was tested and what remains unverified.
+
+## Product and design standards
+
+- French-only interface unless the owner explicitly changes that decision.
+- Premium, warm, modern grocery identity; preserve the approved Nova Market logo and green/orange brand roots.
+- Mobile-first layouts, accessible contrast, keyboard focus, semantic landmarks, clear empty/loading/error states.
+- Avoid fake product cards, reviews, discounts, stock levels, delivery promises, and unconfirmed business hours.
+- Keep pages fast: optimize images, avoid unnecessary client components, and minimize dependencies.
+
+## Business and data integrity
+
+- Product prices and order totals are authoritative on the server.
+- Store all money as safe integer cents; never use floating-point currency arithmetic.
+- Validate quantity according to unit type: whole quantities for pieces and finite non-negative fractional quantities for weight.
+- Pickup is free only where the current documented policy says so. Delivery must use configured fees/zones/minimums, not browser-submitted values.
+- Validate product availability and price again at checkout.
+- Preserve order item name, SKU, unit, and unit price snapshots so historical orders remain accurate after catalog edits.
+- Store timestamps in UTC and display them in Europe/Paris.
+- Use database constraints and transactions for stock and order transitions.
+
+## Security standards
+
+- Enable RLS on every customer-facing table.
+- Public users may read only active/published catalog data.
+- Customers may read their own profile and orders; staff/admin access must be checked server-side and mirrored in RLS.
+- Never trust client-supplied role, price, order total, stock, or fulfillment eligibility.
+- Service-role key is server-only; never import its client into browser code.
+- Refresh Supabase sessions in Next middleware, but do not mistake session refresh for route authorization.
+- Validate inputs with Zod at every server boundary; rate-limit sensitive public endpoints.
+- Protect uploads by MIME type, size, ownership, and storage policies.
+
+## Customer experience
+
+- Homepage should clearly communicate the store and direct visitors to useful next steps.
+- Catalog: categories, search, filters, product details, unit/weight labels, availability, and clear empty states.
+- Cart: persistent state, quantity controls, remove/undo, price summary, and clear fulfillment choice.
+- Checkout: contact details, fulfillment validation, slot capacity, authoritative price recheck, and explicit confirmation.
+- Order confirmation and status should be understandable in French.
+- Do not expose ordering UI until a real catalog and checkout backend exist.
+
+## Staff experience
+
+- Role-aware admin dashboard for orders, catalog, stock, and store settings.
+- Order workflow must use explicit allowed transitions and an audit trail.
+- Product edits should validate price, unit, VAT category, SKU uniqueness, and publication state.
+- Settings changes must be validated and audited; owner-editable branding must not permit unsafe CSS/HTML injection.
+
+## Engineering quality gates
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass.
+- Unit tests cover pricing, validation, and state transitions.
+- E2E tests cover mobile navigation, catalog discovery, cart, checkout validation, and admin access.
+- CI uses the exact pnpm version pinned in `package.json`.
+- Never claim production-ready until security, data integrity, monitoring, backups, and operational workflows are checked.
+
+## Phased roadmap
+
+1. **Scaffold and foundations:** repository setup, CI, pricing primitives, brand tokens.
+2. **Premium storefront:** homepage, responsive shell, trustworthy store information.
+3. **Supabase security foundation:** session refresh, server-only admin client, schema and RLS.
+4. **Catalog management:** categories, products, images, publication and stock controls.
+5. **Customer catalog:** search, category browsing, product details and availability.
+6. **Cart and checkout:** validated cart, fulfillment rules, authoritative totals, order creation.
+7. **Staff operations:** secure order dashboard, status transitions, catalog/stock management.
+8. **Notifications and operations:** email, audit logs, monitoring, backups.
+9. **PWA and SEO:** installability, offline-safe shell, metadata and structured data.
+10. **Optional payments:** integrate Stripe only after owner confirms payment requirements.
+
+## Current implementation status — 2026-12-16
+
+### Phase 1: premium storefront and pricing foundation
+
+- Replaced the temporary landing page with a responsive French homepage and premium visual direction.
+- Hardened integer-cent pricing validation, unit quantity rules, fulfillment validation, and overflow handling.
+- Added pricing unit tests.
+- Fixed duplicate pnpm version configuration in GitHub Actions.
+
+### Phase 1.5: Supabase security foundation
+
+- Added `src/middleware.ts` to refresh Supabase auth cookies with `auth.getUser()`.
+- Marked `src/lib/supabase/admin.ts` with `server-only` to prevent accidental client-side imports.
+- Middleware refresh is not authorization. Protected routes still need server-side role checks and database RLS.
+
+### Remaining work and owner input
+
+- No product catalog, cart, checkout, order persistence, schema migrations, admin dashboard, or live fulfillment workflow is implemented yet.
+- Confirm opening hours, catalog source, pickup workflow/capacity, delivery enablement/zones/fees/minimum, payment methods, and customer checkout requirements.
+- Run and verify CI, typecheck, unit tests, and production build before merging.
