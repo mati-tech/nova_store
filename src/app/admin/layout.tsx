@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
         <div className="flex h-14 min-w-0 items-center justify-between gap-2 px-3 sm:px-4">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <AdminNavigation isOwner={user.role === "owner"} />
+            <AdminNavigation isOwner={user.role === "owner"} variant="mobile" />
             <Link
               href="/admin"
               className="flex min-w-0 items-center gap-2 font-bold"
@@ -46,7 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
       </header>
       <div className="flex min-w-0 flex-1">
-        <AdminNavigation isOwner={user.role === "owner"} />
+        <AdminNavigation isOwner={user.role === "owner"} variant="desktop" />
         <main className="admin-content min-w-0 flex-1 p-3 sm:p-5 lg:p-6">
           {children}
         </main>

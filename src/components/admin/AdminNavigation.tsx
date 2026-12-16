@@ -16,6 +16,7 @@ import { usePathname } from "next/navigation";
 
 type AdminNavigationProps = {
   isOwner: boolean;
+  variant: "mobile" | "desktop";
 };
 
 const navigation = [
@@ -36,11 +37,11 @@ function isActivePath(pathname: string, href: string) {
 function NavigationLinks({
   pathname,
   isOwner,
-  onNavigate,
+  closeOnNavigate = false,
 }: {
   pathname: string;
   isOwner: boolean;
-  onNavigate?: () => void;
+  closeOnNavigate?: boolean;
 }) {
   return (
     <nav aria-label="Navigation administration" className="flex flex-col gap-1">
@@ -49,12 +50,9 @@ function NavigationLinks({
         .map((item) => {
           const Icon = item.icon;
           const active = isActivePath(pathname, item.href);
-
-          return (
+          const link = (
             <Link
-              key={item.href}
               href={item.href}
-              onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={`flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 active
@@ -66,61 +64,65 @@ function NavigationLinks({
               <span>{item.label}</span>
             </Link>
           );
+
+          return (
+            <div key={item.href}>
+              {closeOnNavigate ? <Dialog.Close asChild>{link}</Dialog.Close> : link}
+            </div>
+          );
         })}
     </nav>
   );
 }
 
-export function AdminNavigation({ isOwner }: AdminNavigationProps) {
+export function AdminNavigation({ isOwner, variant }: AdminNavigationProps) {
   const pathname = usePathname();
 
-  return (
-    <>
+  if (variant === "desktop") {
+    return (
       <aside className="hidden w-56 shrink-0 border-r bg-background p-4 lg:block">
         <NavigationLinks pathname={pathname} isOwner={isOwner} />
       </aside>
+    );
+  }
 
-      <Dialog.Root>
-        <Dialog.Trigger asChild>
-          <button
-            type="button"
-            aria-label="Ouvrir le menu d’administration"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-background text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-          >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out" />
-          <Dialog.Content className="fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[min(88vw,320px)] flex-col border-r bg-background p-5 shadow-xl focus:outline-none">
-            <div className="mb-6 flex items-center justify-between gap-3">
-              <div>
-                <Dialog.Title className="font-semibold">Menu administration</Dialog.Title>
-                <Dialog.Description className="mt-1 text-xs text-muted-foreground">
-                  Navigation de Nova Market
-                </Dialog.Description>
-              </div>
-              <Dialog.Close asChild>
-                <button
-                  type="button"
-                  aria-label="Fermer le menu"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg border hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </Dialog.Close>
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger asChild>
+        <button
+          type="button"
+          aria-label="Ouvrir le menu d’administration"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-background text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out" />
+        <Dialog.Content className="fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[min(88vw,320px)] flex-col border-r bg-background p-5 shadow-xl focus:outline-none">
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <div>
+              <Dialog.Title className="font-semibold">Menu administration</Dialog.Title>
+              <Dialog.Description className="mt-1 text-xs text-muted-foreground">
+                Navigation de Nova Market
+              </Dialog.Description>
             </div>
-            <NavigationLinks
-              pathname={pathname}
-              isOwner={isOwner}
-              onNavigate={() => undefined}
-            />
-            <p className="mt-auto border-t pt-4 text-xs text-muted-foreground">
-              Nova Market · Administration
-            </p>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-    </>
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                aria-label="Fermer le menu"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </Dialog.Close>
+          </div>
+          <NavigationLinks pathname={pathname} isOwner={isOwner} closeOnNavigate />
+          <p className="mt-auto border-t pt-4 text-xs text-muted-foreground">
+            Nova Market · Administration
+          </p>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
