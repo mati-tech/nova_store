@@ -42,14 +42,14 @@ export default async function CatalogAdminPage() {
           </form>
         </CardContent></Card>
         <Card><CardHeader><CardTitle>Catégories ({categories.length})</CardTitle></CardHeader><CardContent>
-          <div className="divide-y">{categories.map((category) => <form action={saveCategoryAction} key={category.id} className="grid gap-2 py-3 sm:grid-cols-[1fr_1fr_80px_auto] sm:items-end">
+          <div className="divide-y">{categories.map((category) => <div key={category.id} className="py-3"><form action={saveCategoryAction} className="grid gap-2 sm:grid-cols-[1fr_1fr_80px_auto] sm:items-end">
             <input type="hidden" name="id" value={category.id} />
             <div className="space-y-1"><Label htmlFor={`cn-${category.id}`}>Nom</Label><Input id={`cn-${category.id}`} name="name" defaultValue={category.name} required /></div>
             <div className="space-y-1"><Label htmlFor={`cs-${category.id}`}>URL</Label><Input id={`cs-${category.id}`} name="slug" defaultValue={category.slug} required /></div>
             <div className="space-y-1"><Label htmlFor={`co-${category.id}`}>Ordre</Label><Input id={`co-${category.id}`} name="sort_order" type="number" min="0" defaultValue={category.sort_order} /></div>
             <div className="flex items-center gap-2"><input id={`ca-${category.id}`} type="checkbox" name="is_active" defaultChecked={category.is_active} /><Label htmlFor={`ca-${category.id}`}>Active</Label><Button size="sm" variant="outline">Enregistrer</Button></div>
             
-          </form><form action={archiveCatalogItemAction} className="pb-3"><input type="hidden" name="id" value={category.id} /><input type="hidden" name="kind" value="category" /><Button size="sm" variant="ghost">Archiver</Button></form>)}</div>
+          </form><form action={archiveCatalogItemAction} className="pt-2"><input type="hidden" name="id" value={category.id} /><input type="hidden" name="kind" value="category" /><Button size="sm" variant="ghost">Archiver</Button></form></div>)}</div>
         </CardContent></Card>
       </div>
 
