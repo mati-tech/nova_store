@@ -52,8 +52,11 @@ export function localDateTimeToUtc(
     return null;
   }
 
-  const [year, month, day] = date.split("-").map(Number);
-  const [hour, minute] = time.split(":").map(Number);
+  const year = Number(date.slice(0, 4));
+  const month = Number(date.slice(5, 7));
+  const day = Number(date.slice(8, 10));
+  const hour = Number(time.slice(0, 2));
+  const minute = Number(time.slice(3, 5));
   const naiveUtc = Date.UTC(year, month - 1, day, hour, minute);
   const checkDate = new Date(naiveUtc);
   if (
