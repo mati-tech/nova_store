@@ -50,6 +50,15 @@ describe("pricing", () => {
     ).toThrow();
   });
 
+  it("rejects an unsupported fulfillment method at runtime", () => {
+    expect(() =>
+      computeOrderTotals({
+        lines: [piece],
+        fulfillment: "courier" as "pickup",
+      })
+    ).toThrow();
+  });
+
   it("validates minimum order values", () => {
     expect(meetsMinimumOrder(1000, 1000)).toBe(true);
     expect(meetsMinimumOrder(999, 1000)).toBe(false);
