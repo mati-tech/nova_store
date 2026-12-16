@@ -111,3 +111,11 @@
 - Approved fix: update only those three Storage policies to call private.is_staff(), the existing SECURITY DEFINER helper already granted to anon and authenticated for RLS policy evaluation. The helper resolves the signed-in profile role and returns true only for owner or staff.
 - Do not expose public.is_staff() again as an authenticated RPC. Public product-image reads remain unchanged; writes remain staff/owner-only.
 - Verification required: migration recorded, all three policy expressions reference private.is_staff(), helper execution grants are intact, and a real staff upload succeeds.
+
+
+## Admin mobile navigation and responsive layout (2026-12-17)
+
+- Fixed the missing mobile navigation: the desktop sidebar is shown at large breakpoints, while smaller screens receive a sticky-header menu button and an accessible modal drawer with the same route links.
+- Navigation remains role-aware; the settings link is only rendered for owners. The current route is visibly highlighted.
+- The shared admin shell now uses min-width-safe flex containers and smaller mobile padding. Existing admin page forms, cards, filters and product/order lists were reviewed; their responsive breakpoints were retained.
+- This is a presentation/navigation-only change. No database schema, roles, permissions, orders, products, inventory, pricing, or store settings were changed.

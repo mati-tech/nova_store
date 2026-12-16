@@ -594,3 +594,12 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - Migration 0011_storage_staff_policy_helpers.sql updates the three product-images Storage write policies to call private.is_staff(), matching helper migration 0009. The private helper is executable by API roles for RLS evaluation and returns true only for staff/owner sessions.
 - Do not re-grant the old public.is_staff() RPC to authenticated users: migration 0009 intentionally revoked public helper execution. Keep Storage upload, update and delete restricted to staff/owners.
 - Verify migration history, policy expressions, and function privileges after applying. Then test one real admin photo upload with an authorized staff session; no business rows should be changed other than the selected product image URL and its Storage object.
+
+
+## Admin mobile navigation and responsive layout (2026-12-17)
+
+- The admin navigation is shared by every `/admin` route. Desktop uses a persistent left sidebar; smaller screens use an accessible menu button in the sticky header that opens a modal navigation drawer.
+- The mobile drawer uses the current route for active-link styling, exposes the same role-aware menu (owner-only settings remain owner-only), closes through route navigation or the close control, and supports dialog focus management.
+- The admin content area now has a zero-minimum-width flex layout and responsive spacing so wide page content is less likely to force the viewport horizontally.
+- Admin pages were reviewed for responsive grid and flex breakpoints. No database or business data changes were made.
+- Manual verification on physical mobile devices remains required; CI/build checks are the automated verification gate.
