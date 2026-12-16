@@ -22,15 +22,14 @@ Nova Market is a French-language grocery store website and installable PWA for a
 - Catalog admin exists: staff can create/edit categories and products; slugs are generated from French names when omitted; visibility/order, euro-entered prices (stored as integer cents), descriptions, category, unit, VAT, SKU, barcode, origin, featured/halal flags and active status are supported.
 - Per-store stock availability is managed through the existing `store_stock` table, with audit-log entries.
 - PWA scaffolding exists (manifest, service worker, offline route, install prompt). Private/admin routes are intended to remain network-only.
-- Supabase migrations are the schema source of truth; generated database types live under `lib/supabase/database.types.ts` in the current repository layout.
-- Important: repository paths currently use root-level `app/`, `components/`, and `lib/` (not the older `src/app` layout described in some early docs). Trust the checked-out tree.
+- Supabase migrations are the schema source of truth under `supabase/migrations/`; generated database types live at `src/lib/supabase/database.types.ts`.
+- Application code is under `src/app/`, `src/components/`, and `src/lib/`. Trust the checked-out tree if older docs disagree.
 
 ## Next work — recommended order
 
 1. **Finish catalog administration**
-   - Add safe product/category deletion (consider foreign keys, order-item history, stock rows, audit history; prefer archive/deactivate where hard deletion would break history).
-   - Add product image upload using the existing Supabase Storage `product-images` bucket. Enforce image MIME/type and size constraints server-side; never expose the service-role key to client code.
-   - Add CSV catalog import with validation, preview/error reporting, and safe partial-failure handling. Reuse existing validation and server-side authorization patterns.
+   - Product/category archive actions and product image upload have been added on `phase-4-catalog-completion` (PR #6); merge only after CI passes and review confirms the UI.
+   - Still add CSV catalog import with validation, preview/error reporting, and safe handling of invalid rows. Reuse existing validation and server-side authorization patterns.
 2. **Implement customer cart and checkout (planned Phase 6)**
    - Support guest checkout unless existing product decisions say otherwise.
    - Recalculate all prices, stock, delivery eligibility/fees, minimum order, and totals on the server. Never trust client-submitted prices or totals.
