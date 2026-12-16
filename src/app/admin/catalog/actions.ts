@@ -142,3 +142,103 @@ export async function toggleProductStockAction(formData: FormData) {
   });
   revalidatePath("/admin/catalog");
 }
+
+
+export async function archiveCatalogItemAction(formData: FormData) {
+  const user = await requireStaff();
+  const supabase = await createClient();
+  const kind = z.enum(["product", "category"]).parse(formData.get("kind"));
+  const id = z.string().uuid().parse(formData.get("id"));
+  const table = kind === "product" ? "products" : "categories";
+  const { error } = await supabase.from(table).update({ is_active: false }).eq("id", id);
+  if (error) throw error;
+
+  await supabase.from("audit_log").insert({
+    action: "archived",
+    actor_id: user.id,
+    entity: kind,
+    entity_id: id,
+    diff: { is_active: false },
+  });
+  revalidatePath("/admin/catalog");
+  revalidatePath("/");
+  revalidatePath("/category");
+  revalidatePath("/products");
+}
+
+type ProductImageUploadState = {
+  status: "idle" | "success" | "error";
+  message: string;
+  imageUrl?: string;
+};
+
+export async function uploadProductImageAction(
+  _previousState: ProductImageUploadState,
+  formData: FormData
+): Promise<ProductImageUploadState> {
+  let supabase: Awaited<ReturnType<typeof createClient>> | null = null;
+  let uploadedPath: string | null = null;
+
+  try {
+    const user = await requireStaff();
+    supabase = await createClient();
+    const productId = z.string().uuid().parse(formData.get("product_id"));
+    const file = formData.get("image");
+
+    if (!(file instanceof File) || file.size === 0) {
+      return { status: "error", message: "Choisissez une image avant de continuer." };
+    }
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (!allowedTypes.includes(file.type)) {
+      return { status: "error", message: "Format accepté : JPG, PNG, WebP ou AVIF." };
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      return { status: "error", message: "L'image ne doit pas dépasser 5 Mo." };
+    }
+
+    const extension = ({
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "image/avif": "avif",
+    } as const)[file.type as "image/jpeg" | "image/png" | "image/webp" | "image/avif"];
+
+    uploadedPath = `${productId}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("product-images").upload(uploadedPath, file, {
+      contentType: file.type,
+      cacheControl: "31536000",
+      upsert: false,
+    });
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage.from("product-images").getPublicUrl(uploadedPath);
+    const imageUrl = data.publicUrl;
+    const { error: updateError } = await supabase
+      .from("products")
+      .update({ image_url: imageUrl })
+      .eq("id", productId);
+    if (updateError) throw updateError;
+
+    await supabase.from("audit_log").insert({
+      action: "image_uploaded",
+      actor_id: user.id,
+      entity: "product",
+      entity_id: productId,
+      diff: { image_url: imageUrl },
+    });
+
+    revalidatePath("/admin/catalog");
+    revalidatePath("/");
+    revalidatePath("/products");
+    return { status: "success", message: "Photo enregistrée avec succès.", imageUrl };
+  } catch (error) {
+    if (supabase && uploadedPath) {
+      await supabase.storage.from("product-images").remove([uploadedPath]);
+    }
+    return {
+      status: "error",
+      message: error instanceof Error ? error.message : "Impossible d'enregistrer cette photo.",
+    };
+  }
+}
