@@ -392,3 +392,10 @@ This entry supersedes the earlier Phase 7 handoff above where the security statu
 - Adjusted the checkout sequence so the IP counter is consumed before Siteverify (10 per IP / 15 minutes), but the phone counter is consumed only after a successful Turnstile response (3 per normalized phone / 24 hours).
 - Reason: an attacker should not be able to lock a customer's phone number out of checkout simply by submitting repeated invalid CAPTCHA tokens while naming that phone number.
 - The rate-limit counters remain atomic, shared across app instances, and fail closed on database errors. This change is covered by the latest branch CI run; no live migration was applied.
+
+
+### Phase 9 progress tracker correction — 2026-12-16
+
+- Corrected the README progress note to refer to the current 78% estimate (the older 75% wording was stale).
+- The latest checkout implementation changes have a fresh CI run in progress. Migration 0010 and the transaction-safe SQL verification script remain unexecuted because no staging database branch has been provisioned; production was intentionally left untouched.
+- The Phase 9 SQL test file is `supabase/tests/0010_checkout_abuse_protection.sql`. It checks the role grants and rate-limit behavior in a rollback transaction without creating orders.
