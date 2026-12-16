@@ -23,14 +23,16 @@ Short log of notable choices. Newest first.
 - Cart, checkout, stock-by-store availability and online ordering remain out of
   scope until their planned phases.
 
-## Public preview mode (2026-12-15)
+## Public preview mode (2026-12-15; superseded in part by Phase 4)
 
-- The homepage is available without completing Supabase setup, so the storefront
-  preview can be viewed while deployment credentials are being configured.
-- Admin, login and setup routes temporarily redirect to the public homepage.
-- The root layout uses default brand CSS tokens instead of querying Supabase.
-  Restore dynamic settings and the admin/setup routes once server credentials
-  are confirmed and the owner is ready to resume those features.
+- The homepage was made available without completing Supabase setup so the storefront
+  preview could be viewed while deployment credentials were being configured.
+- Admin, login and setup routes temporarily redirected to the public homepage.
+  Phase 4 restores the authenticated admin shell and the login/setup pages.
+- The root layout still uses default brand CSS tokens instead of querying Supabase;
+  runtime appearance settings have not yet been reconnected to the public layout.
+- The first-run setup flow still requires `SUPABASE_SERVICE_ROLE_KEY` in the hosting
+  environment. Confirm that secret before relying on setup.
 
 ## Phase 3 — Admin settings (2026-12-15)
 
