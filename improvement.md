@@ -602,3 +602,11 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - Shows the six most recent orders with order number, customer, Paris-local timestamp, status, and total. Links into the existing order queue.
 - Quick links expose the existing catalog, team, and owner settings pages according to the current role.
 - This is a read-only dashboard improvement; it does not create or modify customer, order, stock, or payment data.
+
+
+## Completed: catalogue administration usability (2026-12-16)
+
+- Replaced the long always-open product form list with compact product cards and an on-demand editor.
+- Added name/SKU/barcode search, category and visibility filters, summary counts, and a collapsible category-management area.
+- Preserved existing save, upload, stock, and archive server actions.
+- Next catalogue improvements: pagination/server-side search for larger catalogues, bulk category/visibility actions with confirmation, and clearer save/error feedback.
