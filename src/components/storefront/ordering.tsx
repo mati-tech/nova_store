@@ -138,7 +138,7 @@ export function AddToCartButton({
     image_url: string | null;
   };
 }) {
-  const { add } = useCart();
+  const { add, ready } = useCart();
   const [added, setAdded] = useState(false);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -149,6 +149,7 @@ export function AddToCartButton({
   return (
     <button
       type="button"
+      disabled={!ready}
       onClick={() => {
         add({
           productId: product.id,
@@ -163,10 +164,10 @@ export function AddToCartButton({
         if (timeout.current) clearTimeout(timeout.current);
         timeout.current = setTimeout(() => setAdded(false), 1200);
       }}
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground"
+      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
     >
       {added ? <Check className="h-4 w-4" /> : <ShoppingBasket className="h-4 w-4" />}
-      {added ? "Ajouté" : "Ajouter au panier"}
+      {added ? "Ajouté" : ready ? "Ajouter au panier" : "Chargement…"}
     </button>
   );
 }
