@@ -166,40 +166,79 @@ export async function archiveCatalogItemAction(formData: FormData) {
   revalidatePath("/products");
 }
 
-export async function uploadProductImageAction(formData: FormData) {
-  const user = await requireStaff();
-  const supabase = await createClient();
-  const productId = z.string().uuid().parse(formData.get("product_id"));
-  const file = formData.get("image");
-  if (!(file instanceof File) || file.size === 0) throw new Error("Choisissez une image.");
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-  if (!allowedTypes.includes(file.type)) throw new Error("Format accepté : JPG, PNG, WebP ou AVIF.");
-  if (file.size > 5 * 1024 * 1024) throw new Error("L'image ne doit pas dépasser 5 Mo.");
+type ProductImageUploadState = {
+  status: "idle" | "success" | "error";
+  message: string;
+  imageUrl?: string;
+};
 
-  const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" } as const)[file.type as "image/jpeg" | "image/png" | "image/webp" | "image/avif"];
-  const path = `${productId}/${crypto.randomUUID()}.${extension}`;
-  const { error: uploadError } = await supabase.storage.from("product-images").upload(path, file, {
-    contentType: file.type,
-    cacheControl: "31536000",
-    upsert: false,
-  });
-  if (uploadError) throw uploadError;
+export async function uploadProductImageAction(
+  _previousState: ProductImageUploadState,
+  formData: FormData
+): Promise<ProductImageUploadState> {
+  let supabase: Awaited<ReturnType<typeof createClient>> | null = null;
+  let uploadedPath: string | null = null;
 
-  const { data: publicUrl } = supabase.storage.from("product-images").getPublicUrl(path);
-  const { error: updateError } = await supabase.from("products").update({ image_url: publicUrl.publicUrl }).eq("id", productId);
-  if (updateError) {
-    await supabase.storage.from("product-images").remove([path]);
-    throw updateError;
+  try {
+    const user = await requireStaff();
+    supabase = await createClient();
+    const productId = z.string().uuid().parse(formData.get("product_id"));
+    const file = formData.get("image");
+
+    if (!(file instanceof File) || file.size === 0) {
+      return { status: "error", message: "Choisissez une image avant de continuer." };
+    }
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+    if (!allowedTypes.includes(file.type)) {
+      return { status: "error", message: "Format accepté : JPG, PNG, WebP ou AVIF." };
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      return { status: "error", message: "L'image ne doit pas dépasser 5 Mo." };
+    }
+
+    const extension = ({
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp",
+      "image/avif": "avif",
+    } as const)[file.type as "image/jpeg" | "image/png" | "image/webp" | "image/avif"];
+
+    uploadedPath = `${productId}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await supabase.storage.from("product-images").upload(uploadedPath, file, {
+      contentType: file.type,
+      cacheControl: "31536000",
+      upsert: false,
+    });
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage.from("product-images").getPublicUrl(uploadedPath);
+    const imageUrl = data.publicUrl;
+    const { error: updateError } = await supabase
+      .from("products")
+      .update({ image_url: imageUrl })
+      .eq("id", productId);
+    if (updateError) throw updateError;
+
+    await supabase.from("audit_log").insert({
+      action: "image_uploaded",
+      actor_id: user.id,
+      entity: "product",
+      entity_id: productId,
+      diff: { image_url: imageUrl },
+    });
+
+    revalidatePath("/admin/catalog");
+    revalidatePath("/");
+    revalidatePath("/products");
+    return { status: "success", message: "Photo enregistrée avec succès.", imageUrl };
+  } catch (error) {
+    if (supabase && uploadedPath) {
+      await supabase.storage.from("product-images").remove([uploadedPath]);
+    }
+    return {
+      status: "error",
+      message: error instanceof Error ? error.message : "Impossible d'enregistrer cette photo.",
+    };
   }
-
-  await supabase.from("audit_log").insert({
-    action: "image_uploaded",
-    actor_id: user.id,
-    entity: "product",
-    entity_id: productId,
-    diff: { image_url: publicUrl.publicUrl },
-  });
-  revalidatePath("/admin/catalog");
-  revalidatePath("/");
-  revalidatePath("/products");
 }
