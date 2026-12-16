@@ -47,7 +47,8 @@ export default async function CatalogAdminPage() {
             <div className="space-y-1"><Label htmlFor={`cn-${category.id}`}>Nom</Label><Input id={`cn-${category.id}`} name="name" defaultValue={category.name} required /></div>
             <div className="space-y-1"><Label htmlFor={`cs-${category.id}`}>URL</Label><Input id={`cs-${category.id}`} name="slug" defaultValue={category.slug} required /></div>
             <div className="space-y-1"><Label htmlFor={`co-${category.id}`}>Ordre</Label><Input id={`co-${category.id}`} name="sort_order" type="number" min="0" defaultValue={category.sort_order} /></div>
-            <div className="flex items-center gap-2"><input id={`ca-${category.id}`} type="checkbox" name="is_active" defaultChecked={category.is_active} /><Label htmlFor={`ca-${category.id}`}>Active</Label><Button size="sm" variant="outline">Enregistrer</Button></div>\n            
+            <div className="flex items-center gap-2"><input id={`ca-${category.id}`} type="checkbox" name="is_active" defaultChecked={category.is_active} /><Label htmlFor={`ca-${category.id}`}>Active</Label><Button size="sm" variant="outline">Enregistrer</Button></div>
+            
           </form><form action={archiveCatalogItemAction} className="pb-3"><input type="hidden" name="id" value={category.id} /><input type="hidden" name="kind" value="category" /><Button size="sm" variant="ghost">Archiver</Button></form>)}</div>
         </CardContent></Card>
       </div>
