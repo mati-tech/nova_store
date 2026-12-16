@@ -1,3 +1,8 @@
+## Guest basket fix PR tracking — 2026-12-16
+
+- The in-progress implementation is tracked in [PR #20](https://github.com/mati-tech/nova_store/pull/20), branch `fix/guest-cart-checkout-navigation`.
+- CI must pass on the final PR head. Browser verification remains outstanding; no production test orders or deployment are authorized by this change.
+
 ## Guest basket / checkout hardening — implementation in progress (2026-12-16)
 
 - Owner-reported issue: product/basket interactions sometimes error and the basket “Continuer” action reportedly does not reach checkout. Source review confirms the basket already renders a Next.js link to `/checkout`; the original runtime failure has not yet been reproduced, so do not claim a definitive root cause.
