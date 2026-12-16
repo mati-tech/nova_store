@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, BadgeCheck } from "lucide-react";
 import { formatPrice } from "@/lib/pricing";
 import { AddToCartButton } from "./ordering";
+import { safeProductImageUrl } from "@/lib/storefront/cart";
 import type { Category, Product } from "@/lib/storefront/queries";
 
 const categoryColors: Record<string, string> = {
@@ -27,6 +28,7 @@ export function ProductCard({
   storeId?: string;
 }) {
   const imageLabel = category?.name ?? "Nova Market";
+  const imageUrl = safeProductImageUrl(product.image_url);
   const color = categoryColors[category?.slug ?? ""] ?? "from-primary/10 to-secondary text-primary";
   const href = `/products/${product.slug}${storeId ? `?store=${storeId}` : ""}`;
 
@@ -34,9 +36,9 @@ export function ProductCard({
     <article className="group overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-lg">
       <Link href={href} className="block">
         <div className={`relative aspect-[4/3] overflow-hidden bg-gradient-to-br ${color}`}>
-          {product.image_url ? (
+          {imageUrl ? (
             <Image
-              src={product.image_url}
+              src={imageUrl}
               alt={product.name}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
