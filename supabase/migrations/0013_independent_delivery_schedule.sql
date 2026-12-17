@@ -7,6 +7,7 @@ create table public.delivery_hours (
   opens_at time,
   closes_at time,
   is_closed boolean not null default false,
+  updated_at timestamptz not null default now(),
   unique (store_id, weekday),
   check (
     (is_closed and opens_at is null and closes_at is null)
@@ -116,7 +117,7 @@ begin
     raise exception 'PAYMENT_METHOD_UNAVAILABLE';
   end if;
   if p_slot_start is null then
-    raise exception 'PICKUP_SLOT_REQUIRED';
+    raise exception 'SLOT_REQUIRED';
   end if;
 
   -- Serialize all new orders for this store while checking slot capacity.
