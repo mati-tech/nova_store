@@ -173,3 +173,15 @@
 - Delivery order details now render address components on separate lines rather than displaying a literal escaped newline.
 - Existing delivery status workflow remains mapped to the established order lifecycle: ready is shown as “En route” and completed as “Livrée”. A dedicated failed-delivery state and separate delivery capacity/scheduling are not yet implemented; adding new database statuses requires a reviewed migration.
 - No delivery zones, fees, store settings, order/customer/stock records or production configuration were changed. Delivery remains disabled until the owner configures the operating policy.
+
+
+## Independent delivery schedule — migration 0013 and admin/checkout implementation (2026-12-17)
+
+- Applied Supabase migration `0013_independent_delivery_schedule` to project `nova`. It creates `delivery_hours` and `delivery_closures`, with RLS enabled and owner-only write policies. Delivery hours include `updated_at` for the shared update trigger.
+- Replaced the hardened `create_order()` function so delivery orders are checked against the separate delivery weekly hours, delivery closure dates, delivery lead time, slot length and delivery per-slot capacity. Capacity is counted independently by fulfillment type; pickup continues using the existing pickup schedule and limits. The function remains server/service-role-only.
+- Admin settings now include a seven-day delivery schedule editor, delivery-specific closure-date management, slot duration, minimum notice and maximum orders per slot. Existing pickup schedule controls remain separate.
+- Checkout builds separate pickup and delivery slot lists, applies each schedule/closure/lead-time/slot-duration setting, and filters reservations against the capacity for the selected fulfillment type. Delivery remains disabled until the owner configures the delivery schedule and enables it.
+- Migration 0013 was applied successfully and verified in Supabase. GitHub commit `89729a10f3a32e1b0f2a9cad01669f43b8fcc116` contains the migration correction; commit `019c6af034197fe5aa8c836c35f3807c38298f78` contains the admin and checkout implementation.
+- Render build for `019c6af` completed successfully, including Next.js compilation, TypeScript validation and static page generation. At the last deployment check, Render was still in the update/deploy stage; do not claim the commit is live until a successful live deployment is confirmed.
+- Live store check: zero delivery weekday rows are configured and `ordering.delivery_enabled` remains false. No delivery orders were created and no pickup hours/capacity or existing customer/order data were changed.
+- Remaining delivery work: add and validate a dedicated failed-delivery outcome and permitted transition rules; verify slot/capacity behavior under concurrent requests; run authorized staff/customer browser tests; configure actual delivery days and operational policy before enabling delivery.

@@ -703,3 +703,28 @@ Owner-approved direction: add home delivery checkout and online card payment whi
 - [ ] Add a dedicated failed-delivery outcome and transition rules (requires a reviewed database migration).
 - [ ] Decide whether delivery needs independent daily hours and per-slot capacity instead of sharing store opening hours and the current order-slot limit.
 - [ ] Confirm delivery operating days, hours, fees, minimum basket and delivery coverage before enabling delivery.
+
+
+## Current implementation handoff — independent delivery scheduling (2026-12-17)
+
+### Completed
+- Supabase migration `0013_independent_delivery_schedule.sql` applied. New tables: `delivery_hours` and `delivery_closures`; owner-write RLS; delivery-specific settings are stored in the existing ordering JSON.
+- Database order creation validates delivery hours, closures, lead time, slot alignment and delivery capacity separately from pickup. Pickup scheduling/capacity remains unchanged.
+- Admin settings include delivery weekday hours, delivery closure dates, slot duration, minimum notice and per-slot maximum orders.
+- Checkout computes independent pickup and delivery slot lists and filters active reservations separately by fulfillment type.
+- Delivery remains disabled until the owner configures a real schedule and enables it.
+
+### Verification and deployment state
+- Supabase migration applied and schema/function presence verified.
+- Render production build for commit `019c6af034197fe5aa8c836c35f3807c38298f78` completed compilation, TypeScript validation and static page generation. Deployment had not yet been confirmed live at the last check.
+- No test orders or live business records were created/changed.
+
+### Next work
+1. Inspect order status enum and transition RPC; add a distinct failed-delivery state and safe transition/audit handling.
+2. Add automated tests for delivery schedule generation, separate capacity and closed dates; exercise concurrent order attempts against database capacity.
+3. Browser-test admin schedule CRUD and customer checkout for both fulfillment modes after deployment is verified.
+4. Configure real delivery hours, closure policy, fees/minimums and coverage before enabling delivery.
+5. Continue inventory correctness: define quantity units and reservation/deduction/release rules before implementing automatic stock movements.
+
+### Documentation rule
+Keep this file as the living implementation roadmap and handoff, and record durable architecture/business decisions and applied migration details in `docs/DECISIONS.md`. Source code and SQL migrations remain the actual implementation; Markdown documents describe status and rationale and must not be treated as proof without checking the code/database.
