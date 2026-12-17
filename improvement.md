@@ -760,3 +760,11 @@ Keep this file as the living implementation roadmap and handoff, and record dura
 - Reuses the existing Tailwind class-based dark mode and CSS design tokens in `globals.css`; no dependency or database change was needed.
 - This is a customer-side preference only; it does not change admin/store settings or affect other customers.
 - Verify contrast and any remaining hard-coded light-only decorative surfaces across all storefront routes during browser QA.
+
+
+## Sticky storefront header (2026-12-18)
+
+- Made the storefront announcement strip, main header (including the cart and theme controls), and category navigation sticky together at the top of the viewport.
+- Added a stacking level and subtle shadow so the header remains visible and visually separated while customers scroll through the catalog and product pages.
+- Presentation-only change; no checkout, cart state, database, or customer data behavior changed.
+- Verify on narrow mobile screens that the sticky header does not consume excessive viewport height and that all controls remain reachable.
