@@ -370,7 +370,7 @@ export function CheckoutForm({
             {deliveryEnabled ? (
               <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm">
                 <input type="radio" name="fulfillment_choice" checked={fulfillment === "delivery"} onChange={() => setFulfillment("delivery")} className="mt-1" />
-                <span><strong className="block">Livraison à domicile</strong><span className="text-muted-foreground">Nous livrons à l'adresse indiquée.</span></span>
+                <span><strong className="block">Livraison à domicile</strong><span className="text-muted-foreground">Nous livrons à l&apos;adresse indiquée.</span></span>
               </label>
             ) : null}
           </div>
