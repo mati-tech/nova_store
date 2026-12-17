@@ -379,7 +379,7 @@ export function CheckoutForm({
               <label className="grid gap-1 text-sm sm:col-span-2">Adresse *
                 <input name="delivery_line1" required minLength={3} maxLength={160} autoComplete="address-line1" placeholder="Numéro et rue" className="h-11 rounded border bg-background px-3" />
               </label>
-              <label className="grid gap-1 text-sm sm:col-span-2">Complément d'adresse
+              <label className="grid gap-1 text-sm sm:col-span-2">Complément d&apos;adresse
                 <input name="delivery_line2" maxLength={160} autoComplete="address-line2" placeholder="Bâtiment, étage, appartement…" className="h-11 rounded border bg-background px-3" />
               </label>
               <label className="grid gap-1 text-sm">Code postal *
@@ -389,7 +389,7 @@ export function CheckoutForm({
                 <input name="delivery_city" required minLength={2} maxLength={100} autoComplete="address-level2" placeholder="Schiltigheim" className="h-11 rounded border bg-background px-3" />
               </label>
               <p className="text-xs text-muted-foreground sm:col-span-2">
-                Livraison disponible en France. Frais par défaut : {formatPrice(deliveryFeeCents)} · Minimum de commande : {formatPrice(minDeliveryOrderCents)}. Les tarifs d'une zone personnalisée peuvent être différents.
+                Livraison disponible en France. Frais par défaut : {formatPrice(deliveryFeeCents)} · Minimum de commande : {formatPrice(minDeliveryOrderCents)}. Les tarifs d&apos;une zone personnalisée peuvent être différents.
               </p>
             </div>
           ) : null}
