@@ -17,7 +17,7 @@ export function StorefrontHeader({
   search?: string;
 }) {
   return (
-    <>
+    <div className="sticky top-0 z-50 shadow-sm">
       <div className="bg-primary px-4 py-2 text-center text-xs font-medium text-primary-foreground sm:text-sm">
         Commandez en ligne · Retrait Click & Collect à Schiltigheim
       </div>
@@ -86,7 +86,7 @@ export function StorefrontHeader({
           </nav>
         ) : null}
       </header>
-    </>
+    </div>
   );
 }
 
