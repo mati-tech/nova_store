@@ -217,3 +217,8 @@
 - Never put `TURNSTILE_SECRET` or `TURNSTILE_SECRET_KEY` in client code, logs, screenshots, or Git.
 - If rotating the secret, update the Render environment variable only; no source-code change is required when using either supported name.
 - Checkout must fail closed if the secret is missing, Siteverify errors, the token is invalid/expired/replayed, the action differs, or the hostname is not allowlisted.
+
+
+## 2026-12-17 — Customer-selectable storefront theme
+
+**Decision:** Provide a light/dark theme toggle in the customer storefront's top bar. Persist the choice locally in the customer's browser using the `nova-theme` localStorage key; default to light when no saved preference exists. Apply a saved dark class before the first page paint to minimize theme flash. The preference is device/browser-specific, is not stored in customer accounts or the database, and does not affect the admin dashboard. Reuse the existing class-based Tailwind dark mode and CSS tokens rather than adding a theme dependency.
