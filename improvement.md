@@ -693,3 +693,13 @@ Owner-approved direction: add home delivery checkout and online card payment whi
 - [x] Resolve lint/type/build checks; GitHub CI passed and the current Render deploy is live (commit `0b55a6d`).
 - [ ] Owner must set/confirm delivery fee, minimum basket, days/hours, capacity and driver workflow before enabling delivery.
 - [ ] Implement Stripe Checkout and webhook only after client credentials are supplied; keep online payments disabled meanwhile.
+
+## Phase 1 — delivery operations status (2026-12-17)
+
+- [x] Verify existing owner-only delivery-zone CRUD in Admin settings.
+- [x] Fix French postcode parsing and add unit tests for separators, invalid/duplicate values and the per-zone limit.
+- [x] Render saved delivery address components on separate lines in staff order details.
+- [x] Keep the current delivery workflow mapped to existing order statuses (ready = en route, completed = delivered).
+- [ ] Add a dedicated failed-delivery outcome and transition rules (requires a reviewed database migration).
+- [ ] Decide whether delivery needs independent daily hours and per-slot capacity instead of sharing store opening hours and the current order-slot limit.
+- [ ] Confirm delivery operating days, hours, fees, minimum basket and delivery coverage before enabling delivery.

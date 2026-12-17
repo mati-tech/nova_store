@@ -132,7 +132,7 @@ export default async function OrderDetailsPage({ params, searchParams }: { param
                       typeof order.delivery_address === "object" && !Array.isArray(order.delivery_address) ? String((order.delivery_address as Record<string, unknown>).line1 ?? "") : "",
                       typeof order.delivery_address === "object" && !Array.isArray(order.delivery_address) ? String((order.delivery_address as Record<string, unknown>).line2 ?? "") : "",
                       typeof order.delivery_address === "object" && !Array.isArray(order.delivery_address) ? [String((order.delivery_address as Record<string, unknown>).postcode ?? ""), String((order.delivery_address as Record<string, unknown>).city ?? "")].filter(Boolean).join(" ") : "",
-                    ].filter(Boolean).join("\\n")}
+                    ].filter(Boolean).join("\n")}
                   </p>
                 </div>
               ) : null}

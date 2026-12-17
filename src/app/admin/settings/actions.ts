@@ -6,6 +6,7 @@ import { getCurrentUser, isStaffRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
+import { parseFrenchDeliveryPostcodes } from "@/lib/delivery/postcodes";
 
 const integerField = z.coerce.number().int().nonnegative();
 
@@ -186,7 +187,7 @@ export async function deleteClosureAction(formData: FormData) {
 
 const deliveryZoneSchema = z.object({
   name: z.string().trim().min(1).max(80),
-  postcodes: z.array(z.string().regex(/^\\d{5}$/)).min(1).max(100),
+  postcodes: z.array(z.string().regex(/^\d{5}$/)).min(1).max(100),
   fee_cents: z.number().int().min(0).max(100000),
   min_order_cents: z.number().int().min(0).max(10000000),
   is_active: z.boolean(),
@@ -197,14 +198,11 @@ export async function saveDeliveryZoneAction(formData: FormData) {
   const zoneId = formData.get("zone_id");
   const parsed = deliveryZoneSchema.parse({
     name: formData.get("name"),
-    postcodes: String(formData.get("postcodes") ?? "").split(/[\\s,;]+/).filter(Boolean),
+    postcodes: parseFrenchDeliveryPostcodes(String(formData.get("postcodes") ?? "")),
     fee_cents: Math.round(z.coerce.number().finite().min(0).max(1000).parse(formData.get("fee_euros") || "0") * 100),
     min_order_cents: Math.round(z.coerce.number().finite().min(0).max(100000).parse(formData.get("min_euros") || "0") * 100),
     is_active: formData.get("is_active") === "on",
   });
-  if (new Set(parsed.postcodes).size !== parsed.postcodes.length) {
-    throw new Error("Un code postal ne peut apparaître qu’une seule fois dans une zone.");
-  }
   const supabase = createAdminClient();
   const { data: duplicates, error: duplicateError } = await supabase
     .from("delivery_zones").select("id,name,postcodes");

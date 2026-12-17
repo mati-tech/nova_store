@@ -165,3 +165,11 @@
 **Security:** Order creation remains service-role-only and pay-at-store-only. Online card payment remains disabled until a server-side Stripe Checkout flow, verified webhook, idempotency and failure handling are implemented and tested.
 
 **Database:** Migration `0012_delivery_default_policy.sql` applied to Supabase on 2026-12-17 after owner approval.
+
+## Delivery operations — first implementation pass (2026-12-17)
+
+- The owner-only settings page already contains delivery-zone create/update/delete controls. Corrected postcode tokenization so commas, semicolons and whitespace are handled as separators and each entry is validated as exactly five digits.
+- Added unit coverage for empty input, malformed postcodes, duplicate postcodes, supported separators and the 100-postcode zone limit.
+- Delivery order details now render address components on separate lines rather than displaying a literal escaped newline.
+- Existing delivery status workflow remains mapped to the established order lifecycle: ready is shown as “En route” and completed as “Livrée”. A dedicated failed-delivery state and separate delivery capacity/scheduling are not yet implemented; adding new database statuses requires a reviewed migration.
+- No delivery zones, fees, store settings, order/customer/stock records or production configuration were changed. Delivery remains disabled until the owner configures the operating policy.
