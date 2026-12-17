@@ -357,7 +357,7 @@ export function CheckoutForm({
       <input type="hidden" name="items" value={serializedItems} />
       <input type="hidden" name="fulfillment" value={fulfillment} />
       <div className="space-y-6">
-        <RememberedCustomerDetails />
+        <RememberedCustomerDetails showDeliveryAddress={fulfillment === "delivery"} />
         <section className="rounded-xl border p-5">
           <h2 className="font-bold">Mode de réception</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -375,23 +375,9 @@ export function CheckoutForm({
             ) : null}
           </div>
           {fulfillment === "delivery" ? (
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1 text-sm sm:col-span-2">Adresse *
-                <input name="delivery_line1" required minLength={3} maxLength={160} autoComplete="address-line1" placeholder="Numéro et rue" className="h-11 rounded border bg-background px-3" />
-              </label>
-              <label className="grid gap-1 text-sm sm:col-span-2">Complément d&apos;adresse
-                <input name="delivery_line2" maxLength={160} autoComplete="address-line2" placeholder="Bâtiment, étage, appartement…" className="h-11 rounded border bg-background px-3" />
-              </label>
-              <label className="grid gap-1 text-sm">Code postal *
-                <input name="delivery_postcode" required pattern="[0-9]{5}" minLength={5} maxLength={5} inputMode="numeric" autoComplete="postal-code" placeholder="67300" className="h-11 rounded border bg-background px-3" />
-              </label>
-              <label className="grid gap-1 text-sm">Ville *
-                <input name="delivery_city" required minLength={2} maxLength={100} autoComplete="address-level2" placeholder="Schiltigheim" className="h-11 rounded border bg-background px-3" />
-              </label>
-              <p className="text-xs text-muted-foreground sm:col-span-2">
-                Livraison disponible en France. Frais par défaut : {formatPrice(deliveryFeeCents)} · Minimum de commande : {formatPrice(minDeliveryOrderCents)}. Les tarifs d&apos;une zone personnalisée peuvent être différents.
-              </p>
-            </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Frais par défaut : {formatPrice(deliveryFeeCents)} · Minimum de commande : {formatPrice(minDeliveryOrderCents)}. Les tarifs d&apos;une zone personnalisée peuvent être différents.
+            </p>
           ) : null}
           <label className="mt-4 grid gap-2 text-sm">
             {fulfillment === "delivery" ? "Date et heure de livraison *" : "Date et heure de retrait *"}
