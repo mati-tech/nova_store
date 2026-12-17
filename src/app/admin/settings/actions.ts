@@ -60,6 +60,8 @@ export async function saveOrderingAction(formData: FormData) {
     slot_length_minutes: integerField.parse(formData.get("slot_length_minutes")),
     lead_time_minutes: integerField.parse(formData.get("lead_time_minutes")),
     max_orders_per_slot: integerField.parse(formData.get("max_orders_per_slot")),
+    delivery_fee_cents: Math.round(z.coerce.number().finite().min(0).max(1000).parse(formData.get("delivery_fee_euros") || "0") * 100),
+    min_delivery_order_cents: Math.round(z.coerce.number().finite().min(0).max(100000).parse(formData.get("min_delivery_order_euros") || "0") * 100),
   }, true);
 }
 

@@ -137,6 +137,11 @@ export default async function Page() {
             <Field label="Durée d'un créneau (minutes)" name="slot_length_minutes" type="number" defaultValue={String(ordering.slot_length_minutes ?? 30)} />
             <Field label="Préavis minimum (minutes)" name="lead_time_minutes" type="number" defaultValue={String(ordering.lead_time_minutes ?? 60)} />
             <Field label="Commandes maximum par créneau" name="max_orders_per_slot" type="number" defaultValue={String(ordering.max_orders_per_slot ?? 8)} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Frais de livraison par défaut (€)" name="delivery_fee_euros" type="number" defaultValue={(Number(ordering.delivery_fee_cents ?? 0) / 100).toFixed(2)} />
+              <Field label="Commande minimum livraison (€)" name="min_delivery_order_euros" type="number" defaultValue={(Number(ordering.min_delivery_order_cents ?? 0) / 100).toFixed(2)} />
+            </div>
+            <p className="text-xs text-muted-foreground">Ces valeurs s'appliquent aux codes postaux sans zone personnalisée. Les zones configurées gardent leurs propres tarifs.</p>
             <SubmitButton>Enregistrer</SubmitButton>
           </form>
         </SettingsCard>

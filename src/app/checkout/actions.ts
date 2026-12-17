@@ -30,6 +30,13 @@ export async function createGuestOrder(
   const note = String(f.get("customer_note") ?? "").trim();
   const store = String(f.get("store_id") ?? "");
   const slot = String(f.get("slot_start") ?? "");
+  const fulfillment = String(f.get("fulfillment") ?? "pickup");
+  const deliveryAddress = {
+    line1: String(f.get("delivery_line1") ?? "").trim(),
+    line2: String(f.get("delivery_line2") ?? "").trim(),
+    postcode: String(f.get("delivery_postcode") ?? "").trim(),
+    city: String(f.get("delivery_city") ?? "").trim(),
+  };
 
   if (
     name.length < 2 ||
@@ -43,8 +50,16 @@ export async function createGuestOrder(
   if (!isValidOptionalEmail(email) || note.length > 1000) {
     return { error: "Certaines informations sont trop longues." };
   }
-  if (!isUuid(store) || !isUtcIsoTimestamp(slot)) {
-    return { error: "Choisissez un créneau valide." };
+  if (!isUuid(store) || !isUtcIsoTimestamp(slot) || !["pickup", "delivery"].includes(fulfillment)) {
+    return { error: "Choisissez un mode de réception et un créneau valides." };
+  }
+  if (fulfillment === "delivery" && (
+    deliveryAddress.line1.length < 3 || deliveryAddress.line1.length > 160 ||
+    deliveryAddress.line2.length > 160 ||
+    !/^\\d{5}$/.test(deliveryAddress.postcode) ||
+    deliveryAddress.city.length < 2 || deliveryAddress.city.length > 100
+  )) {
+    return { error: "Veuillez saisir une adresse de livraison complète en France." };
   }
 
   let items: { product_id: string; quantity: number }[] | null;
@@ -60,11 +75,17 @@ export async function createGuestOrder(
   const s = await createClient();
   const { data: shop } = await s
     .from("stores")
-    .select("id")
+    .select("id, offers_pickup, offers_delivery")
     .eq("id", store)
     .eq("is_active", true)
     .maybeSingle();
   if (!shop) return { error: "Ce magasin n'est plus disponible." };
+  if (fulfillment === "pickup" && !shop.offers_pickup) {
+    return { error: "Le retrait est momentanément indisponible." };
+  }
+  if (fulfillment === "delivery" && !shop.offers_delivery) {
+    return { error: "La livraison est momentanément indisponible." };
+  }
 
   // Checkout writes now run only with the server-only service role client.
   // The migration revokes direct anon/authenticated execution of create_order().
@@ -165,14 +186,14 @@ export async function createGuestOrder(
 
   const { data, error } = await admin.rpc("create_order", {
     p_store_id: store,
-    p_fulfillment: "pickup",
+    p_fulfillment: fulfillment,
     p_payment_method: "pay_at_store",
     p_customer_name: name,
     p_customer_phone: phone,
     p_customer_email: email,
     p_customer_note: note,
     p_slot_start: new Date(slot).toISOString(),
-    p_delivery_address: null,
+    p_delivery_address: fulfillment === "delivery" ? deliveryAddress : null,
     p_items: items,
   });
 
@@ -193,6 +214,12 @@ export async function createGuestOrder(
     }
     if (message.includes("PICKUP_UNAVAILABLE") || message.includes("STORE_UNAVAILABLE")) {
       return { error: "Le retrait est momentanément indisponible." };
+    }
+    if (message.includes("DELIVERY_UNAVAILABLE") || message.includes("INVALID_DELIVERY")) {
+      return { error: "La livraison est indisponible ou l'adresse est invalide. Vérifiez vos informations." };
+    }
+    if (message.includes("BELOW_MINIMUM_ORDER")) {
+      return { error: "Le montant minimum pour la livraison n'est pas atteint." };
     }
     console.error("create_order failed", error?.message);
     return { error: "Impossible de valider la commande. Réessayez." };
