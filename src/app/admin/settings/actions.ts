@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser, isStaffRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
