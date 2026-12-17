@@ -153,7 +153,7 @@ export default async function CheckoutPage() {
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Dernière étape</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Finaliser ma commande</h1>
           <p className="mt-3 leading-6 text-muted-foreground">
-            Renseignez vos coordonnées et choisissez le moment où vous souhaitez récupérer vos courses.
+            Renseignez vos coordonnées et choisissez le retrait en magasin ou la livraison à domicile.
           </p>
           <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium">
             <span className="h-2 w-2 rounded-full bg-primary" />

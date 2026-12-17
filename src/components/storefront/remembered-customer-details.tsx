@@ -159,7 +159,7 @@ export function RememberedCustomerDetails({ showDeliveryAddress = false }: { sho
             className="mt-0.5 h-4 w-4 accent-primary"
           />
           <span>
-            Enregistrer mes coordonnées sur cet appareil pour mes prochaines commandes.
+            Enregistrer mes coordonnées et mon adresse de livraison sur cet appareil pour mes prochaines commandes.
             <span className="mt-1 block text-xs text-muted-foreground">
               Vous pouvez décocher cette case pour effacer les informations enregistrées sur cet appareil.
             </span>

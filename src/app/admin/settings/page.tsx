@@ -138,8 +138,8 @@ export default async function Page() {
             <Field label="Préavis minimum (minutes)" name="lead_time_minutes" type="number" defaultValue={String(ordering.lead_time_minutes ?? 60)} />
             <Field label="Commandes maximum par créneau" name="max_orders_per_slot" type="number" defaultValue={String(ordering.max_orders_per_slot ?? 8)} />
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Frais de livraison par défaut (€)" name="delivery_fee_euros" type="number" defaultValue={(Number(ordering.delivery_fee_cents ?? 0) / 100).toFixed(2)} />
-              <Field label="Commande minimum livraison (€)" name="min_delivery_order_euros" type="number" defaultValue={(Number(ordering.min_delivery_order_cents ?? 0) / 100).toFixed(2)} />
+              <Field label="Frais de livraison par défaut (€)" name="delivery_fee_euros" type="number" step="0.01" defaultValue={(Number(ordering.delivery_fee_cents ?? 0) / 100).toFixed(2)} />
+              <Field label="Commande minimum livraison (€)" name="min_delivery_order_euros" type="number" step="0.01" defaultValue={(Number(ordering.min_delivery_order_cents ?? 0) / 100).toFixed(2)} />
             </div>
             <p className="text-xs text-muted-foreground">Ces valeurs s&apos;appliquent aux codes postaux sans zone personnalisée. Les zones configurées gardent leurs propres tarifs.</p>
             <SubmitButton>Enregistrer</SubmitButton>
@@ -201,11 +201,11 @@ function SettingsCard({ title, children, className = "" }: { title: string; chil
   );
 }
 
-function Field({ label, name, type = "text", defaultValue }: { label: string; name: string; type?: string; defaultValue: string }) {
+function Field({ label, name, type = "text", step, defaultValue }: { label: string; name: string; type?: string; step?: string; defaultValue: string }) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} type={type} defaultValue={defaultValue} />
+      <Input id={name} name={name} type={type} step={step} defaultValue={defaultValue} />
     </div>
   );
 }
