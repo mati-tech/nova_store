@@ -89,7 +89,7 @@ export default async function OrderDetailsPage({ params, searchParams }: { param
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold">Commande #{order.order_number}</h1>
             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusClass(order.status)}`}>
-              {ORDER_STATUS_LABELS[order.status]}
+              {(order.fulfillment === "delivery" && order.status === "ready" ? "En route" : order.fulfillment === "delivery" && order.status === "completed" ? "Livrée" : ORDER_STATUS_LABELS[order.status])}
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -239,11 +239,11 @@ export default async function OrderDetailsPage({ params, searchParams }: { param
 
         <aside className="space-y-5">
           <Card>
-            <CardHeader><CardTitle>Retrait et paiement</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Réception et paiement</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground">Mode de réception</p>
-                <p className="font-semibold">{order.fulfillment === "pickup" ? "Click & Collect" : "Livraison"}</p>
+                <p className="font-semibold">{order.fulfillment === "pickup" ? "Click & Collect" : "Livraison à domicile"}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Créneau</p>
@@ -276,7 +276,7 @@ export default async function OrderDetailsPage({ params, searchParams }: { param
                     Nouveau statut
                     <select name="to_status" required defaultValue={nextStatuses[0]} className="h-10 rounded-md border bg-background px-2">
                       {nextStatuses.map((status) => (
-                        <option key={status} value={status}>{ORDER_STATUS_LABELS[status]}</option>
+                        <option key={status} value={status}>{order.fulfillment === "delivery" && status === "ready" ? "En route" : order.fulfillment === "delivery" && status === "completed" ? "Livrée" : ORDER_STATUS_LABELS[status]}</option>
                       ))}
                     </select>
                   </label>
