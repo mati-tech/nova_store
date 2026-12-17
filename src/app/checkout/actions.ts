@@ -57,7 +57,7 @@ export async function createGuestOrder(
   if (fulfillment === "delivery" && (
     deliveryAddress.line1.length < 3 || deliveryAddress.line1.length > 160 ||
     deliveryAddress.line2.length > 160 ||
-    !/^\\d{5}$/.test(deliveryAddress.postcode) ||
+    !/^\d{5}$/.test(deliveryAddress.postcode) ||
     deliveryAddress.city.length < 2 || deliveryAddress.city.length > 100
   )) {
     return { error: "Veuillez saisir une adresse de livraison complète en France." };
