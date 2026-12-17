@@ -64,27 +64,27 @@ export default async function HomePage({
         search={data.search}
       />
 
-      <section className="relative isolate overflow-hidden bg-[#f4f7ef]">
-        <div className="pointer-events-none absolute -right-24 -top-28 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#dcebcf] blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-[#fce6c9] blur-3xl" />
+      <section className="relative isolate overflow-hidden bg-[#f4f7ef] dark:bg-[#101810]">
+        <div className="pointer-events-none absolute -right-24 -top-28 -z-10 h-[28rem] w-[28rem] rounded-full bg-[#dcebcf] dark:bg-[#263b25] blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 left-1/4 -z-10 h-80 w-80 rounded-full bg-[#fce6c9] dark:bg-[#3b2b1d] blur-3xl" />
         <div className="container grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-20">
           <div className="max-w-2xl space-y-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-primary shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white/80 dark:bg-[#1b281b] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-primary shadow-sm">
               <Sparkles className="h-4 w-4" />
               Votre marché de quartier
             </span>
             <div className="space-y-4">
-              <h1 className="text-balance text-4xl font-black leading-[1.08] tracking-tight text-[#172417] sm:text-5xl lg:text-6xl">
+              <h1 className="text-balance text-4xl font-black leading-[1.08] tracking-tight text-[#edf5e9] sm:text-5xl lg:text-6xl">
                 Le bon goût du quotidien,
                 <span className="block text-primary">tout près de chez vous.</span>
               </h1>
-              <p className="max-w-xl text-base leading-7 text-[#526052] sm:text-lg">
+              <p className="max-w-xl text-base leading-7 text-[#b3c2b0] sm:text-lg">
                 Faites vos courses chez Nova Market, à Schiltigheim. Découvrez les produits du magasin,
                 préparez votre panier et choisissez votre retrait Click & Collect.
               </p>
             </div>
             <StoreSearch initialValue={data.search} storeId={data.selectedStore?.id} />
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-[#526052]">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-[#b3c2b0]">
               <span className="inline-flex items-center gap-2">
                 <PackageCheck className="h-4 w-4 text-primary" />
                 Retrait en magasin
@@ -99,7 +99,7 @@ export default async function HomePage({
           </div>
 
           <div className="relative mx-auto flex min-h-[280px] w-full max-w-[500px] items-center justify-center sm:min-h-[360px]">
-            <div className="absolute inset-8 rounded-[3rem] bg-white/65 shadow-[0_30px_90px_-45px_rgba(27,65,21,0.35)]" />
+            <div className="absolute inset-8 rounded-[3rem] bg-white/65 dark:bg-[#1a241a]/80 shadow-[0_30px_90px_-45px_rgba(27,65,21,0.35)]" />
             <div className="relative grid w-full grid-cols-2 gap-3 p-5 sm:gap-4 sm:p-8">
               <div className="flex aspect-square flex-col justify-between rounded-[2rem] bg-primary p-5 text-white shadow-xl sm:p-7">
                 <Leaf className="h-8 w-8 sm:h-10 sm:w-10" />
@@ -108,21 +108,21 @@ export default async function HomePage({
                   <p className="mt-1 text-2xl font-black leading-tight sm:text-3xl">Bon, frais & proche.</p>
                 </div>
               </div>
-              <div className="mt-8 flex aspect-square flex-col items-center justify-center rounded-[2rem] border border-white bg-[#fff4e5] p-4 text-center shadow-lg sm:mt-10">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-primary shadow-sm sm:h-20 sm:w-20">
+              <div className="mt-8 flex aspect-square flex-col items-center justify-center rounded-[2rem] border border-white bg-[#fff4e5] dark:border-[#354535] dark:bg-[#2b261e] p-4 text-center shadow-lg sm:mt-10">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-primary shadow-sm dark:bg-[#263526] sm:h-20 sm:w-20">
                   <ShoppingBasket className="h-9 w-9 sm:h-11 sm:w-11" />
                 </div>
-                <p className="mt-4 text-sm font-bold text-[#3c4b35] sm:text-base">Vos courses, à votre rythme</p>
+                <p className="mt-4 text-sm font-bold text-[#dce8d7] sm:text-base">Vos courses, à votre rythme</p>
               </div>
-              <div className="flex aspect-square flex-col items-center justify-center rounded-[2rem] border border-white bg-[#e8f0df] p-4 text-center shadow-lg">
+              <div className="flex aspect-square flex-col items-center justify-center rounded-[2rem] border border-white bg-[#e8f0df] dark:border-[#354535] dark:bg-[#202d20] p-4 text-center shadow-lg">
                 <Store className="h-10 w-10 text-primary sm:h-12 sm:w-12" />
-                <p className="mt-3 text-sm font-bold text-[#3c4b35]">Votre magasin à Schiltigheim</p>
+                <p className="mt-3 text-sm font-bold text-[#dce8d7]">Votre magasin à Schiltigheim</p>
               </div>
-              <div className="mt-8 flex aspect-square flex-col justify-between rounded-[2rem] bg-[#f8dfc0] p-5 shadow-lg sm:mt-10 sm:p-7">
-                <Sparkles className="h-7 w-7 text-[#a65b16]" />
+              <div className="mt-8 flex aspect-square flex-col justify-between rounded-[2rem] bg-[#f8dfc0] dark:bg-[#3b2b1d] p-5 shadow-lg sm:mt-10 sm:p-7">
+                <Sparkles className="h-7 w-7 text-[#f6b66e]" />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#8d4d17]">Click & Collect</p>
-                  <p className="mt-1 text-xl font-black leading-tight text-[#51371e] sm:text-2xl">Commandez. Retirez. Profitez.</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f6b66e]">Click & Collect</p>
+                  <p className="mt-1 text-xl font-black leading-tight text-[#f6e5d1] sm:text-2xl">Commandez. Retirez. Profitez.</p>
                 </div>
               </div>
             </div>
@@ -161,10 +161,10 @@ export default async function HomePage({
                 <Link
                   key={category.id}
                   href={`/category/${category.slug}${data.selectedStore ? `?store=${data.selectedStore.id}` : ""}`}
-                  className={`group flex min-h-24 items-center justify-between rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md ${index % 4 === 1 ? "bg-[#fff6e9]" : index % 4 === 2 ? "bg-[#eef4e8]" : "bg-card"}`}
+                  className={`group flex min-h-24 items-center justify-between rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md ${index % 4 === 1 ? "bg-[#fff6e9] dark:bg-[#2c251b]" : index % 4 === 2 ? "bg-[#eef4e8] dark:bg-[#202d20]" : "bg-card"}`}
                 >
                   <span className="pr-2 font-bold leading-snug">{category.name}</span>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm transition-transform group-hover:translate-x-1">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm dark:bg-[#263526] transition-transform group-hover:translate-x-1">
                     <ArrowRight className="h-4 w-4" />
                   </span>
                 </Link>
@@ -193,7 +193,7 @@ export default async function HomePage({
         ) : null}
       </section>
 
-      <section className="border-y bg-[#f5f7f1]">
+      <section className="border-y bg-[#f5f7f1] dark:bg-[#141d14]">
         <div className="container flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:py-10">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Nova Market · Schiltigheim</p>
