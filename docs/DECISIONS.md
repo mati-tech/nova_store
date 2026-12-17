@@ -222,3 +222,8 @@
 ## 2026-12-17 — Customer-selectable storefront theme
 
 **Decision:** Provide a light/dark theme toggle in the customer storefront's top bar. Persist the choice locally in the customer's browser using the `nova-theme` localStorage key; default to light when no saved preference exists. Apply a saved dark class before the first page paint to minimize theme flash. The preference is device/browser-specific, is not stored in customer accounts or the database, and does not affect the admin dashboard. Reuse the existing class-based Tailwind dark mode and CSS tokens rather than adding a theme dependency.
+
+
+## 2026-12-18 — Sticky customer storefront header
+
+**Decision:** Keep the announcement strip, storefront header actions (including the cart), and category navigation visible at the top while the customer scrolls. Implement this with a single sticky wrapper and an appropriate stacking level; do not introduce a separate floating cart or duplicate cart state. This is a presentation-only change and does not alter checkout behavior.
