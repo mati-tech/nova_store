@@ -16,6 +16,8 @@ import {
   savePaymentsAction,
   saveShopAction,
   saveStoreAction,
+  saveDeliveryZoneAction,
+  deleteDeliveryZoneAction,
 } from "./actions";
 
 export const metadata = { title: "Paramètres" };
@@ -24,12 +26,14 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const settings = await getSettings();
   const supabase = await createClient();
-  const [storesResult, hoursResult] = await Promise.all([
+  const [storesResult, hoursResult, zonesResult] = await Promise.all([
     supabase.from("stores").select("*").order("sort_order").limit(1),
     supabase.from("store_hours").select("*").order("weekday"),
+    supabase.from("delivery_zones").select("*").order("name"),
   ]);
   const store = storesResult.data?.[0];
   const hours = hoursResult.data ?? [];
+  const deliveryZones = zonesResult.data ?? [];
   const closuresResult = store
     ? await supabase
         .from("store_closures")
@@ -79,6 +83,39 @@ export default async function Page() {
               <SubmitButton>Enregistrer la boutique</SubmitButton>
             </form>
           ) : <p className="text-sm text-muted-foreground">Aucune boutique configurée.</p>}
+        </SettingsCard>
+
+        <SettingsCard title="Zones de livraison" className="xl:col-span-2">
+          <p className="mb-4 text-sm text-muted-foreground">Chaque zone active remplace les frais et le minimum par défaut pour ses codes postaux. Les codes postaux doivent être français (5 chiffres). Aucune zone n’est activée automatiquement.</p>
+          <div className="space-y-3">
+            {deliveryZones.map((zone) => (
+              <div key={zone.id} className="rounded-lg border p-3">
+                <form action={saveDeliveryZoneAction} className="grid gap-3 md:grid-cols-6">
+                  <input type="hidden" name="zone_id" value={zone.id} />
+                  <div className="md:col-span-2"><Field label="Nom" name="name" defaultValue={zone.name} /></div>
+                  <div className="md:col-span-2"><Field label="Codes postaux (séparés par virgule)" name="postcodes" defaultValue={zone.postcodes.join(", ")} /></div>
+                  <Field label="Frais (€)" name="fee_euros" type="number" step="0.01" defaultValue={(zone.fee_cents / 100).toFixed(2)} />
+                  <Field label="Minimum (€)" name="min_euros" type="number" step="0.01" defaultValue={(zone.min_order_cents / 100).toFixed(2)} />
+                  <div className="flex items-center justify-between gap-3 md:col-span-6">
+                    <Checkbox name="is_active" label="Zone active" defaultChecked={zone.is_active} />
+                    <div className="flex gap-2"><SubmitButton>Enregistrer</SubmitButton></div>
+                  </div>
+                </form>
+                <form action={deleteDeliveryZoneAction} className="mt-2 text-right">
+                  <input type="hidden" name="zone_id" value={zone.id} />
+                  <Button type="submit" variant="outline" size="sm">Supprimer la zone</Button>
+                </form>
+              </div>
+            ))}
+            {deliveryZones.length === 0 ? <p className="text-sm text-muted-foreground">Aucune zone personnalisée. Les frais et minimums par défaut s’appliquent aux codes postaux français.</p> : null}
+            <form action={saveDeliveryZoneAction} className="grid gap-3 rounded-lg border border-dashed p-3 md:grid-cols-6">
+              <div className="md:col-span-2"><Field label="Nouvelle zone" name="name" defaultValue="" /></div>
+              <div className="md:col-span-2"><Field label="Codes postaux (séparés par virgule)" name="postcodes" defaultValue="" /></div>
+              <Field label="Frais (€)" name="fee_euros" type="number" step="0.01" defaultValue="0.00" />
+              <Field label="Minimum (€)" name="min_euros" type="number" step="0.01" defaultValue="0.00" />
+              <div className="flex items-center justify-between gap-3 md:col-span-6"><Checkbox name="is_active" label="Zone active" defaultChecked={false} /><SubmitButton>Ajouter la zone</SubmitButton></div>
+            </form>
+          </div>
         </SettingsCard>
 
         <SettingsCard title="Horaires">
