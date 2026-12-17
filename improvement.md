@@ -690,6 +690,6 @@ Owner-approved direction: add home delivery checkout and online card payment whi
 - [x] Admin ordering settings include default delivery fee and minimum basket.
 - [x] Staff order detail displays the delivery address snapshot.
 - [x] Customer can opt in to remember contact and delivery address details on the same device.
-- [ ] Resolve lint/type/build checks and verify the current Render deploy.
+- [x] Resolve lint/type/build checks; GitHub CI passed and the current Render deploy is live (commit `0b55a6d`).
 - [ ] Owner must set/confirm delivery fee, minimum basket, days/hours, capacity and driver workflow before enabling delivery.
 - [ ] Implement Stripe Checkout and webhook only after client credentials are supplied; keep online payments disabled meanwhile.
