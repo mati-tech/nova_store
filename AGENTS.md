@@ -616,3 +616,17 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - Product cards use a shared responsive image area. If a product has no image or its image request fails, show the branded category/product placeholder rather than a broken image.
 - Keep the product-detail image and admin-upload workflows unchanged unless separately reviewed. Move the card's open-product arrow to the top-right so it cannot cover the placeholder caption.
 - When a product photo is visibly mismatched or unsuitable, remove only that product's image URL association; do not delete the Storage object. Staff can upload the correct replacement later.
+
+
+## Delivery and online payment implementation — in progress (2026-12-17)
+
+- Owner requested the next development phase: home delivery checkout, remembering customer details locally on the customer's device, delivery scheduling, online card payment, and staff delivery operations. Continue with focused direct commits to `main`.
+- Verified current Supabase schema already includes `delivery_zones`, delivery fields on `orders`, `fulfillment_type` values `pickup`/`delivery`, `payment_method` values including `online`, and delivery fee/minimum-order snapshots. Current delivery_zones table has zero rows.
+- Store configuration currently has delivery disabled in ordering settings; checkout currently exposes pickup only. Do not enable delivery until the owner confirms the delivery postcodes, delivery fee, minimum basket, operating schedule, slot capacity, and dispatch model.
+- Existing `create_order()` hardening migration explicitly rejects payment methods other than `pay_at_store`. Do not bypass or weaken this restriction. Implement a dedicated, auditable online-payment lifecycle with provider checkout and verified webhooks before accepting online payments.
+- Stripe credentials are not yet available. Never commit secrets or ask for secret keys in chat. Configure Stripe secret/webhook secrets only as server-side Render environment variables after the merchant account is verified.
+- Agreed customer experience direction: guest checkout; phone required for delivery; email optional; browser-local storage may remember customer-entered contact/address details only with explicit consent; customers can edit/clear saved details. Local storage is convenience, not identity or authentication. Supabase order records remain authoritative.
+- Each order must retain an immutable delivery-address snapshot. Do not create a customer profile or expose saved personal information based solely on a phone number. Cross-device retrieval requires a future verified identity flow.
+- Preserve Click & Collect. Do not create test orders or change existing orders/customer data.
+- Payment provider callbacks must be verified server-side; never trust a success redirect. Never store card numbers/CVV. Handle idempotency, failed/abandoned payments, refunds, and reconciliation.
+- Database schema already contains delivery support; inspect existing RLS, RPC and constraints before adding migrations. Any new migration must be additive, committed to `supabase/migrations`, and reviewed before applying to the connected Supabase project.

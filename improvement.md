@@ -637,3 +637,37 @@ The owner explicitly requests small, meaningful, verified commits directly to `m
 - The existing numeric stock quantity has no agreed unit/reservation/decrement semantics; keep it out of the UI until the owner defines the policy.
 - Pickup slot settings are already present and the database RPC serializes order creation per store and enforces capacity. Further work should prevent full slots from being offered in the checkout UI and verify DST/opening-hour/closure behavior.
 - Owner review needed: the live store row has delivery enabled while the ordering setting disables delivery. Checkout remains pickup-only; reconcile before delivery is offered.
+
+
+## Home delivery and online card payment — in progress (2026-12-17)
+
+Owner-approved direction: add home delivery checkout and online card payment while preserving Click & Collect.
+
+**Verified existing foundation**
+- Database already has delivery zones (currently zero configured), postcode arrays, delivery fees, minimum basket values, order delivery-address JSON snapshots, fulfillment type and online payment enums.
+- Store ordering configuration still disables delivery. Current checkout remains pickup-only.
+- Hardened order-creation RPC currently rejects `online` payment methods; this must remain fail-closed until the payment lifecycle is implemented.
+
+**Implementation work**
+- [ ] Add delivery checkout with address validation and saved details on the same browser/device (explicit consent; editable and clearable).
+- [ ] Add owner/staff management for delivery zones, postcodes, fees and minimum basket amounts.
+- [ ] Add delivery date/time slot availability and capacity validation on both server and database.
+- [ ] Add secure Stripe Checkout session creation, webhook signature verification, idempotent payment state updates, failed/abandoned payment handling and refunds.
+- [ ] Update admin order details/queue for delivery addresses, fulfillment stages and payment status.
+- [ ] Add tests for address validation, zone matching, slot capacity, payment callbacks and duplicate webhook delivery.
+- [ ] Verify CI, Render deployment and a provider test-mode payment before enabling live payments.
+
+**Owner decisions still required before delivery can be enabled**
+- Supported French postcodes/communes.
+- Delivery fee and free-delivery threshold (if any).
+- Minimum order amount.
+- Delivery days, hours, lead time and maximum orders per slot.
+- Who performs deliveries and the operational status workflow.
+- Policy for unavailable/substituted/weighted products and failed delivery attempts.
+
+**Security and data rules**
+- Guest checkout remains available; phone is required for delivery and email remains optional.
+- Browser storage is only a convenience and is not an identity mechanism. Never use an unverified phone number to disclose saved customer data.
+- Supabase order records retain the address snapshot used for each order. Apply least-privilege RLS and a documented GDPR retention/deletion policy.
+- Never store card numbers/CVV. Do not enable online payments by changing a settings checkbox alone.
+- No live delivery/payment setting or existing order/customer/stock record was changed in this status update.

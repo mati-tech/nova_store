@@ -133,3 +133,14 @@
 - The placeholder caption and product name remain unobstructed; the open-product arrow is positioned at the top-right of the media area.
 - The visibly incorrect garlic-powder logo image and the unsuitable bakery demo image were detached from their product records by setting only those two `image_url` values to NULL. Storage objects were not deleted; staff can upload correct photos later.
 - Product names, prices, categories, availability, orders, customer records, and checkout behavior were not changed.
+
+
+## Home delivery and online payment — implementation direction (2026-12-17)
+
+- Owner approved development of home delivery checkout and online card payment for Nova Market, with Stripe credentials to be supplied after the merchant account is created. Live payment activation is gated until credentials, webhook secret and merchant verification are configured.
+- The existing schema already includes delivery zones, postcodes, delivery fee/minimum order values, delivery address snapshots on orders, fulfillment types, online payment method and payment status. The connected database currently has no delivery-zone rows; delivery remains disabled in ordering settings.
+- Existing hardened `create_order()` explicitly permits only `pay_at_store`. Keep that restriction until a separate secure online-payment lifecycle is implemented. Do not simply toggle the admin online-payment setting.
+- Customer checkout direction: guest checkout by default; phone required, email optional; local browser storage may remember contact and address fields only after explicit consent. This is not account authentication. Supabase remains authoritative for orders and their immutable delivery-address snapshots.
+- Preserve Click & Collect. Delivery must remain unavailable until the owner provides/approves supported postcodes, fees, minimum order, delivery schedule/capacity and driver/fulfillment workflow.
+- Payment integration must use provider-hosted card entry, server-side price calculation, verified webhooks, idempotency, failed-payment handling and refunds. Never store card data or expose provider secrets in browser code.
+- No delivery zone, payment setting, existing order, customer record, or stock row was changed as part of this design/status update.
