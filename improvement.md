@@ -679,3 +679,17 @@ Owner-approved direction: add home delivery checkout and online card payment whi
 - [x] Prefill contact details on the next checkout on that browser/device.
 - [x] Allow customers to opt out and clear saved contact details.
 - [ ] Extend the same behavior to delivery address fields when delivery checkout is implemented.
+
+
+## Home delivery — implementation progress (2026-12-17)
+
+- [x] Owner approved delivery alongside Click & Collect.
+- [x] Migration 0012: active custom delivery zones override store-wide default delivery fee/minimum; other valid French postcodes use the default.
+- [x] Verified order-creation RPC remains executable by service_role only (not anon/authenticated).
+- [x] Checkout supports pickup/delivery selection, French delivery address validation and existing time-slot selection.
+- [x] Admin ordering settings include default delivery fee and minimum basket.
+- [x] Staff order detail displays the delivery address snapshot.
+- [x] Customer can opt in to remember contact and delivery address details on the same device.
+- [ ] Resolve lint/type/build checks and verify the current Render deploy.
+- [ ] Owner must set/confirm delivery fee, minimum basket, days/hours, capacity and driver workflow before enabling delivery.
+- [ ] Implement Stripe Checkout and webhook only after client credentials are supplied; keep online payments disabled meanwhile.

@@ -152,3 +152,16 @@
 - The customer can opt out; unchecking the control clears the saved local details. If browser storage is unavailable, checkout continues without remembering details.
 - This is convenience only, not an identity or authentication mechanism. No customer profile table or cross-device lookup was added. Supabase order snapshots remain authoritative.
 - Delivery-address persistence will be added with the delivery address form, under the same explicit consent control.
+
+
+## 2026-12-17 — Home delivery coverage and pricing fallback
+
+**Decision:** Add home delivery alongside Click & Collect. Customers may enter any valid five-digit French postcode; a configured active delivery zone takes precedence, and all other French postcodes use store-wide default pricing.
+
+**Pricing:** Delivery fee and minimum basket are configurable by the owner in Admin, stored in integer cents. No business price is hard-coded. Delivery remains disabled until the owner configures and explicitly enables it.
+
+**Customer data:** Guest checkout remains available. Customers may explicitly opt in to save their name, phone, email and delivery address in browser localStorage on the same device. The database order remains authoritative and keeps an address snapshot.
+
+**Security:** Order creation remains service-role-only and pay-at-store-only. Online card payment remains disabled until a server-side Stripe Checkout flow, verified webhook, idempotency and failure handling are implemented and tested.
+
+**Database:** Migration `0012_delivery_default_policy.sql` applied to Supabase on 2026-12-17 after owner approval.

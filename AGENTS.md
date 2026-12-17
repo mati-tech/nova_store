@@ -638,3 +638,13 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - Unchecking the consent option removes the saved local details. Storage failures do not block checkout.
 - Browser storage is not authentication and is not synced across devices. The server still validates submitted data and Supabase order records remain authoritative.
 - Delivery addresses are not yet stored locally; implement address fields together with delivery checkout so the same consent and clear behavior covers the full delivery address.
+
+
+## 17. Delivery rollout — owner confirmation (2026-12-17)
+
+- The owner approved home delivery as an additional fulfillment option; preserve Click & Collect.
+- Accept valid five-digit French postcodes. A matching active delivery zone overrides the store-wide default fee and minimum basket; otherwise use `ordering.delivery_fee_cents` and `ordering.min_delivery_order_cents`.
+- Delivery is still opt-in in both store and ordering settings. Do not enable it until the owner has reviewed the fee, minimum basket, delivery schedule and operational capacity in Admin.
+- Checkout must snapshot the complete delivery address on the order. The customer may opt in to remember contact/address details in localStorage on that device; this is convenience only, not account identity.
+- Order creation remains server-only, service-role-only, and pay-at-store only. Never grant direct anon/authenticated execution or enable online payments before the full Stripe payment lifecycle and verified webhook exist.
+- Migration `0012_delivery_default_policy.sql` is applied to the connected Supabase project. It replaces the hardened `create_order` function while retaining its security and stock/price/slot checks.
