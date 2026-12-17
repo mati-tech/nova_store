@@ -312,13 +312,22 @@ const initialCheckoutState: CheckoutState = {};
 export function CheckoutForm({
   storeId,
   slots,
+  pickupEnabled,
+  deliveryEnabled,
+  deliveryFeeCents,
+  minDeliveryOrderCents,
   turnstileSiteKey,
 }: {
   storeId: string;
   slots: { value: string; label: string }[];
+  pickupEnabled: boolean;
+  deliveryEnabled: boolean;
+  deliveryFeeCents: number;
+  minDeliveryOrderCents: number;
   turnstileSiteKey: string;
 }) {
   const [state, action, pending] = useActionState(createGuestOrder, initialCheckoutState);
+  const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">(pickupEnabled ? "pickup" : "delivery");
   const { items, ready } = useCart();
   const total = items.reduce((sum, item) => sum + Math.round(item.priceCents * item.quantity), 0);
 
@@ -346,12 +355,46 @@ export function CheckoutForm({
     <form action={action} className="grid gap-7 lg:grid-cols-[1fr_340px]">
       <input type="hidden" name="store_id" value={storeId} />
       <input type="hidden" name="items" value={serializedItems} />
+      <input type="hidden" name="fulfillment" value={fulfillment} />
       <div className="space-y-6">
         <RememberedCustomerDetails />
         <section className="rounded-xl border p-5">
-          <h2 className="font-bold">Retrait en magasin</h2>
-          <label className="mt-3 grid gap-2 text-sm">
-            Date et heure *
+          <h2 className="font-bold">Mode de réception</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {pickupEnabled ? (
+              <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm">
+                <input type="radio" name="fulfillment_choice" checked={fulfillment === "pickup"} onChange={() => setFulfillment("pickup")} className="mt-1" />
+                <span><strong className="block">Retrait Click & Collect</strong><span className="text-muted-foreground">Récupérez votre commande en magasin.</span></span>
+              </label>
+            ) : null}
+            {deliveryEnabled ? (
+              <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm">
+                <input type="radio" name="fulfillment_choice" checked={fulfillment === "delivery"} onChange={() => setFulfillment("delivery")} className="mt-1" />
+                <span><strong className="block">Livraison à domicile</strong><span className="text-muted-foreground">Nous livrons à l'adresse indiquée.</span></span>
+              </label>
+            ) : null}
+          </div>
+          {fulfillment === "delivery" ? (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1 text-sm sm:col-span-2">Adresse *
+                <input name="delivery_line1" required minLength={3} maxLength={160} autoComplete="address-line1" placeholder="Numéro et rue" className="h-11 rounded border bg-background px-3" />
+              </label>
+              <label className="grid gap-1 text-sm sm:col-span-2">Complément d'adresse
+                <input name="delivery_line2" maxLength={160} autoComplete="address-line2" placeholder="Bâtiment, étage, appartement…" className="h-11 rounded border bg-background px-3" />
+              </label>
+              <label className="grid gap-1 text-sm">Code postal *
+                <input name="delivery_postcode" required pattern="[0-9]{5}" minLength={5} maxLength={5} inputMode="numeric" autoComplete="postal-code" placeholder="67300" className="h-11 rounded border bg-background px-3" />
+              </label>
+              <label className="grid gap-1 text-sm">Ville *
+                <input name="delivery_city" required minLength={2} maxLength={100} autoComplete="address-level2" placeholder="Schiltigheim" className="h-11 rounded border bg-background px-3" />
+              </label>
+              <p className="text-xs text-muted-foreground sm:col-span-2">
+                Livraison disponible en France. Frais par défaut : {formatPrice(deliveryFeeCents)} · Minimum de commande : {formatPrice(minDeliveryOrderCents)}. Les tarifs d'une zone personnalisée peuvent être différents.
+              </p>
+            </div>
+          ) : null}
+          <label className="mt-4 grid gap-2 text-sm">
+            {fulfillment === "delivery" ? "Date et heure de livraison *" : "Date et heure de retrait *"}
             <select name="slot_start" required defaultValue="" className="h-11 rounded border bg-background px-3">
               <option value="" disabled>Choisir un créneau</option>
               {slots.map((slot) => (
@@ -359,7 +402,9 @@ export function CheckoutForm({
               ))}
             </select>
           </label>
-          <p className="mt-2 text-sm text-muted-foreground">Paiement à régler en magasin.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Paiement à régler {fulfillment === "delivery" ? "à la livraison" : "en magasin"}.
+          </p>
         </section>
         {state.error ? (
           <p role="alert" className="rounded border border-destructive/40 p-3 text-sm text-destructive">
@@ -380,10 +425,10 @@ export function CheckoutForm({
           {formatPrice(total)}
         </p>
         <p className="mt-2 text-xs text-muted-foreground">Le total définitif est calculé par la base de données.</p>
-        <button disabled={pending || !slots.length} className="mt-5 w-full rounded-lg bg-primary p-3 font-semibold text-white disabled:opacity-50">
+        <button disabled={pending || !slots.length || (!pickupEnabled && !deliveryEnabled)} className="mt-5 w-full rounded-lg bg-primary p-3 font-semibold text-white disabled:opacity-50">
           {pending ? "Validation…" : "Confirmer la commande"}
         </button>
-        <p className="mt-2 text-center text-xs text-muted-foreground">Aucun paiement en ligne.</p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">Aucun paiement en ligne pour le moment.</p>
         <div className="mt-4"><TurnstileField siteKey={turnstileSiteKey} /></div>
       </aside>
     </form>

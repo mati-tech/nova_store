@@ -26,6 +26,11 @@ export default async function CheckoutPage() {
       ? (setting.value as Record<string, unknown>)
       : {};
 
+  const pickupEnabled = config.pickup_enabled === true && Boolean(store?.offers_pickup);
+  const deliveryEnabled = config.delivery_enabled === true && Boolean(store?.offers_delivery);
+  const deliveryFeeCents = Number(config.delivery_fee_cents ?? 0);
+  const minDeliveryOrderCents = Number(config.min_delivery_order_cents ?? 0);
+
   const rawLeadTime = Number(config.lead_time_minutes ?? 60);
   const leadTimeMinutes = Number.isFinite(rawLeadTime) ? Math.max(0, rawLeadTime) : 60;
   const rawSlotLength = Number(config.slot_length_minutes ?? 30);
@@ -35,7 +40,7 @@ export default async function CheckoutPage() {
 
   const slots: { value: string; label: string }[] = [];
   let capacityCheckFailed = false;
-  if (store && config.pickup_enabled === true && store.offers_pickup) {
+  if (store && (pickupEnabled || deliveryEnabled)) {
     const timeZone = getValidTimeZone(store.timezone);
     const [{ data: hours }, { data: closures }] = await Promise.all([
       supabase
@@ -152,9 +157,9 @@ export default async function CheckoutPage() {
           </p>
           <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium">
             <span className="h-2 w-2 rounded-full bg-primary" />
-            Retrait Click & Collect
+            {pickupEnabled ? "Retrait Click & Collect" : "Livraison à domicile"}
             <span className="text-muted-foreground">·</span>
-            Paiement en magasin
+            Paiement à régler à la réception
           </div>
         </div>
         <div className="mt-8">
@@ -162,11 +167,15 @@ export default async function CheckoutPage() {
             <CheckoutForm
               storeId={store.id}
               slots={slots}
+              pickupEnabled={pickupEnabled}
+              deliveryEnabled={deliveryEnabled}
+              deliveryFeeCents={deliveryFeeCents}
+              minDeliveryOrderCents={minDeliveryOrderCents}
               turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
             />
           ) : (
             <div className="mx-auto max-w-xl rounded-2xl border bg-card p-8 text-center shadow-sm">
-              <p className="text-lg font-bold">{capacityCheckFailed ? "Impossible de vérifier les créneaux de retrait pour le moment." : "Aucun créneau de retrait n’est disponible pour le moment."}</p>
+              <p className="text-lg font-bold">{capacityCheckFailed ? "Impossible de vérifier les créneaux pour le moment." : "Aucun créneau n’est disponible pour le moment."}</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Votre panier est conservé. Vous pouvez revenir à la boutique ou réessayer plus tard.
               </p>
