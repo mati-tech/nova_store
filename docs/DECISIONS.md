@@ -185,3 +185,13 @@
 - Render build for `019c6af` completed successfully, including Next.js compilation, TypeScript validation and static page generation. At the last deployment check, Render was still in the update/deploy stage; do not claim the commit is live until a successful live deployment is confirmed.
 - Live store check: zero delivery weekday rows are configured and `ordering.delivery_enabled` remains false. No delivery orders were created and no pickup hours/capacity or existing customer/order data were changed.
 - Remaining delivery work: add and validate a dedicated failed-delivery outcome and permitted transition rules; verify slot/capacity behavior under concurrent requests; run authorized staff/customer browser tests; configure actual delivery days and operational policy before enabling delivery.
+
+
+## Cloudflare Turnstile checkout protection (2026-12-17)
+
+- Checkout already renders the Cloudflare Turnstile widget with action `guest_checkout` and submits its single-use response token with the existing guest-order server action.
+- The server action calls Cloudflare Siteverify before the phone rate limit and before the service-role `create_order()` RPC. Failed, expired, missing, replayed, or unverifiable tokens block order creation. No order is created before verification succeeds.
+- The server requires `success === true`, action `guest_checkout`, and an exact hostname match against the comma-separated server environment variable `TURNSTILE_HOSTNAMES`. Production is configured for `nova-u7yt.onrender.com`; local development should use `localhost,127.0.0.1` in its own local environment.
+- Public widget key is configured as `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Secret remains server-only. Code accepts `TURNSTILE_SECRET_KEY` (canonical) and `TURNSTILE_SECRET` (legacy compatibility alias); do not expose either secret to the browser or commit it.
+- Render environment variable names were checked without reading their values. The existing `TURNSTILE_SECRET` was preserved. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_HOSTNAMES=nova-u7yt.onrender.com` were added without triggering a separate deploy. Code commit `ca3d5c1241c132242a9309f21c44f611c6924501` triggers the normal Render auto-deploy from `main`.
+- End-to-end verification with a fresh real token and replay rejection is still required. Do not claim checkout protection is fully validated until both behaviors are exercised against the deployed checkout. Do not create a real production order merely to test Turnstile.
