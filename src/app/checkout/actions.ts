@@ -119,7 +119,7 @@ export async function createGuestOrder(
   }
 
   const turnstileToken = String(f.get("cf-turnstile-response") ?? "");
-  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY ?? process.env.TURNSTILE_SECRET;
   if (!turnstileSecret || !turnstileToken || turnstileToken.length > 2048) {
     return { error: "Veuillez effectuer la vérification anti-robot avant de commander." };
   }
@@ -145,17 +145,20 @@ export async function createGuestOrder(
       hostname?: string;
       action?: string;
     };
-    const expectedHostname = process.env.NEXT_PUBLIC_SITE_URL
-      ? new URL(process.env.NEXT_PUBLIC_SITE_URL).hostname
-      : null;
+    const expectedHostnames = new Set(
+      (process.env.TURNSTILE_HOSTNAMES ?? "")
+        .split(",")
+        .map((hostname) => hostname.trim().toLowerCase())
+        .filter(Boolean),
+    );
+    const verifiedHostname = verification.hostname?.toLowerCase();
 
     if (
       !verificationResponse.ok ||
       verification.success !== true ||
-      (process.env.NODE_ENV === "production" &&
-        (!expectedHostname ||
-          verification.hostname !== expectedHostname ||
-          verification.action !== "guest_checkout"))
+      verification.action !== "guest_checkout" ||
+      !verifiedHostname ||
+      !expectedHostnames.has(verifiedHostname)
     ) {
       return { error: "La vérification anti-robot a échoué. Réessayez." };
     }
