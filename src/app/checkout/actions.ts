@@ -30,7 +30,7 @@ export async function createGuestOrder(
   const note = String(f.get("customer_note") ?? "").trim();
   const store = String(f.get("store_id") ?? "");
   const slot = String(f.get("slot_start") ?? "");
-  const fulfillment = String(f.get("fulfillment") ?? "pickup");
+  const fulfillmentValue = String(f.get("fulfillment") ?? "pickup");
   const deliveryAddress = {
     line1: String(f.get("delivery_line1") ?? "").trim(),
     line2: String(f.get("delivery_line2") ?? "").trim(),
@@ -50,9 +50,10 @@ export async function createGuestOrder(
   if (!isValidOptionalEmail(email) || note.length > 1000) {
     return { error: "Certaines informations sont trop longues." };
   }
-  if (!isUuid(store) || !isUtcIsoTimestamp(slot) || !["pickup", "delivery"].includes(fulfillment)) {
+  if (!isUuid(store) || !isUtcIsoTimestamp(slot) || !["pickup", "delivery"].includes(fulfillmentValue)) {
     return { error: "Choisissez un mode de réception et un créneau valides." };
   }
+  const fulfillment = fulfillmentValue as "pickup" | "delivery";
   if (fulfillment === "delivery" && (
     deliveryAddress.line1.length < 3 || deliveryAddress.line1.length > 160 ||
     deliveryAddress.line2.length > 160 ||
