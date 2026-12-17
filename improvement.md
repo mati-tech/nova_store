@@ -728,3 +728,25 @@ Owner-approved direction: add home delivery checkout and online card payment whi
 
 ### Documentation rule
 Keep this file as the living implementation roadmap and handoff, and record durable architecture/business decisions and applied migration details in `docs/DECISIONS.md`. Source code and SQL migrations remain the actual implementation; Markdown documents describe status and rationale and must not be treated as proof without checking the code/database.
+
+
+## Cloudflare Turnstile — checkout protection (2026-12-17)
+
+### Implemented
+- Configured the public Turnstile Site Key in Render as `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; the key is public and is not a secret.
+- Configured `TURNSTILE_HOSTNAMES=nova-u7yt.onrender.com` in Render to bind verification to the production hostname.
+- Kept the existing server-only `TURNSTILE_SECRET` environment variable. Updated checkout server action to accept `TURNSTILE_SECRET_KEY` as the preferred name and `TURNSTILE_SECRET` as a backward-compatible alias.
+- Hardened server-side Siteverify checks: require Cloudflare success, the expected `guest_checkout` action, and exact hostname membership in the configured allowlist before order creation.
+- Documented local hostname configuration (`localhost,127.0.0.1`) in `.env.example` and setup instructions in `README.md`.
+- Recorded architecture/security decisions in `docs/DECISIONS.md`.
+
+### Verification and deployment
+- Render environment variable names were inspected without reading or exposing their values. The existing secret was preserved; public site key and hostname allowlist were added.
+- Changes committed to `main`; relevant implementation commit: `abde3af35d87f90f2479b07497655f20c397e5b3` (see GitHub history for subsequent documentation commits).
+- At handoff, Render deployment and GitHub CI were still being checked; do not assume the latest changes are live until Render reports a successful deploy.
+- Real-browser end-to-end verification with a fresh Turnstile token and replay rejection remains outstanding. Do not create a real production order solely for testing.
+
+### Operational notes
+- Never put `TURNSTILE_SECRET` or `TURNSTILE_SECRET_KEY` in client code, logs, screenshots, or Git.
+- If rotating the secret, update the Render environment variable only; no source-code change is required when using either supported name.
+- Checkout must fail closed if the secret is missing, Siteverify errors, the token is invalid/expired/replayed, the action differs, or the hostname is not allowlisted.
