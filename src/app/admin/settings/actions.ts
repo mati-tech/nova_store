@@ -4,6 +4,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser, isStaffRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json } from "@/lib/supabase/database.types";
 
 const integerField = z.coerce.number().int().nonnegative();
@@ -180,4 +181,72 @@ export async function deleteClosureAction(formData: FormData) {
     entity_id: closureId,
   });
   revalidateTag("settings");
+}
+
+
+const deliveryZoneSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  postcodes: z.array(z.string().regex(/^\\d{5}$/)).min(1).max(100),
+  fee_cents: z.number().int().min(0).max(100000),
+  min_order_cents: z.number().int().min(0).max(10000000),
+  is_active: z.boolean(),
+});
+
+export async function saveDeliveryZoneAction(formData: FormData) {
+  const owner = await requireOwner();
+  const zoneId = formData.get("zone_id");
+  const parsed = deliveryZoneSchema.parse({
+    name: formData.get("name"),
+    postcodes: String(formData.get("postcodes") ?? "").split(/[\\s,;]+/).filter(Boolean),
+    fee_cents: Math.round(z.coerce.number().finite().min(0).max(1000).parse(formData.get("fee_euros") || "0") * 100),
+    min_order_cents: Math.round(z.coerce.number().finite().min(0).max(100000).parse(formData.get("min_euros") || "0") * 100),
+    is_active: formData.get("is_active") === "on",
+  });
+  if (new Set(parsed.postcodes).size !== parsed.postcodes.length) {
+    throw new Error("Un code postal ne peut apparaître qu’une seule fois dans une zone.");
+  }
+  const supabase = createAdminClient();
+  const { data: duplicates, error: duplicateError } = await supabase
+    .from("delivery_zones").select("id,name,postcodes");
+  if (duplicateError) throw duplicateError;
+  const duplicate = (duplicates ?? []).find((zone) =>
+    zone.id !== zoneId && zone.postcodes.some((postcode) => parsed.postcodes.includes(postcode)),
+  );
+  if (duplicate) throw new Error(`Code postal déjà utilisé dans la zone « ${duplicate.name} ».`);
+  const payload = {
+    name: parsed.name,
+    postcodes: parsed.postcodes,
+    fee_cents: parsed.fee_cents,
+    min_order_cents: parsed.min_order_cents,
+    is_active: parsed.is_active,
+    updated_at: new Date().toISOString(),
+  };
+  const query = zoneId
+    ? supabase.from("delivery_zones").update(payload).eq("id", z.string().uuid().parse(zoneId))
+    : supabase.from("delivery_zones").insert(payload);
+  const { error } = await query;
+  if (error) throw error;
+  await supabase.from("audit_log").insert({
+    action: zoneId ? "updated" : "created",
+    actor_id: owner.id,
+    entity: "delivery_zone",
+    entity_id: typeof zoneId === "string" ? zoneId : parsed.name,
+    diff: payload,
+  });
+  revalidatePath("/admin/settings");
+}
+
+export async function deleteDeliveryZoneAction(formData: FormData) {
+  const owner = await requireOwner();
+  const zoneId = z.string().uuid().parse(formData.get("zone_id"));
+  const supabase = createAdminClient();
+  const { data: zone, error: readError } = await supabase.from("delivery_zones").select("name,postcodes").eq("id", zoneId).maybeSingle();
+  if (readError || !zone) throw readError ?? new Error("Zone introuvable.");
+  const { error } = await supabase.from("delivery_zones").delete().eq("id", zoneId);
+  if (error) throw error;
+  await supabase.from("audit_log").insert({
+    action: "deleted", actor_id: owner.id, entity: "delivery_zone", entity_id: zoneId,
+    diff: { name: zone.name, postcodes: zone.postcodes },
+  });
+  revalidatePath("/admin/settings");
 }
