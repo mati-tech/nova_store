@@ -57,7 +57,7 @@ export default async function OrderDetailsPage({ params, searchParams }: { param
   const { data: order, error } = await supabase
     .from("orders")
     .select(
-      "id, order_number, created_at, customer_name, customer_phone, customer_email, fulfillment, status, payment_method, payment_status, slot_start, subtotal_cents, delivery_fee_cents, total_cents, customer_note, staff_note, store_id, order_items(id, name_snapshot, unit_type, unit_label, quantity, unit_price_cents_snapshot, line_total_cents, final_quantity, item_note, substitution_preference), order_status_history(id, from_status, to_status, changed_at, changed_by)",
+      "id, order_number, created_at, customer_name, customer_phone, customer_email, delivery_address, fulfillment, status, payment_method, payment_status, slot_start, subtotal_cents, delivery_fee_cents, total_cents, customer_note, staff_note, store_id, order_items(id, name_snapshot, unit_type, unit_label, quantity, unit_price_cents_snapshot, line_total_cents, final_quantity, item_note, substitution_preference), order_status_history(id, from_status, to_status, changed_at, changed_by)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -122,6 +122,18 @@ export default async function OrderDetailsPage({ params, searchParams }: { param
                 <div className="sm:col-span-2">
                   <p className="text-xs text-muted-foreground">E-mail</p>
                   <a className="text-primary underline" href={`mailto:${order.customer_email}`}>{order.customer_email}</a>
+                </div>
+              ) : null}
+              {order.fulfillment === "delivery" && order.delivery_address ? (
+                <div className="rounded-lg border p-3 sm:col-span-2">
+                  <p className="text-xs font-semibold text-muted-foreground">Adresse de livraison</p>
+                  <p className="mt-1 whitespace-pre-line font-medium">
+                    {[
+                      typeof order.delivery_address === "object" && !Array.isArray(order.delivery_address) ? String((order.delivery_address as Record<string, unknown>).line1 ?? "") : "",
+                      typeof order.delivery_address === "object" && !Array.isArray(order.delivery_address) ? String((order.delivery_address as Record<string, unknown>).line2 ?? "") : "",
+                      typeof order.delivery_address === "object" && !Array.isArray(order.delivery_address) ? [String((order.delivery_address as Record<string, unknown>).postcode ?? ""), String((order.delivery_address as Record<string, unknown>).city ?? "")].filter(Boolean).join(" ") : "",
+                    ].filter(Boolean).join("\\n")}
+                  </p>
                 </div>
               ) : null}
               {order.customer_note ? (
