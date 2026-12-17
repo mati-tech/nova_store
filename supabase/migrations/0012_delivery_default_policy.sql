@@ -339,5 +339,7 @@ grant execute on function public.create_order(uuid, fulfillment_type, payment_me
 end;
 $$;
 
-revoke all on function public.create_order(uuid, fulfillment_type, payment_method, text, text, text, text, timestamptz, jsonb, jsonb) from public;
-grant execute on function public.create_order(uuid, fulfillment_type, payment_method, text, text, text, text, timestamptz, jsonb, jsonb) to anon, authenticated;
+revoke all on function public.create_order(uuid, fulfillment_type, payment_method, text, text, text, text, timestamptz, jsonb, jsonb)
+  from public, anon, authenticated;
+grant execute on function public.create_order(uuid, fulfillment_type, payment_method, text, text, text, text, timestamptz, jsonb, jsonb)
+  to service_role;
