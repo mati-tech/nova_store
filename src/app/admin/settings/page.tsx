@@ -8,6 +8,9 @@ import {
   saveAnnouncementAction,
   saveAppearanceAction,
   saveHoursAction,
+  saveDeliveryHoursAction,
+  addDeliveryClosureAction,
+  deleteDeliveryClosureAction,
   addClosureAction,
   deleteClosureAction,
   saveLegalAction,
@@ -26,14 +29,16 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   const settings = await getSettings();
   const supabase = await createClient();
-  const [storesResult, hoursResult, zonesResult] = await Promise.all([
+  const [storesResult, hoursResult, zonesResult, deliveryHoursResult] = await Promise.all([
     supabase.from("stores").select("*").order("sort_order").limit(1),
     supabase.from("store_hours").select("*").order("weekday"),
     supabase.from("delivery_zones").select("*").order("name"),
+    supabase.from("delivery_hours").select("*").order("weekday"),
   ]);
   const store = storesResult.data?.[0];
   const hours = hoursResult.data ?? [];
   const deliveryZones = zonesResult.data ?? [];
+  const deliveryHours = deliveryHoursResult.data ?? [];
   const closuresResult = store
     ? await supabase
         .from("store_closures")
@@ -43,6 +48,15 @@ export default async function Page() {
         .order("date")
     : { data: [] };
   const closures = closuresResult.data ?? [];
+  const deliveryClosuresResult = store
+    ? await supabase
+        .from("delivery_closures")
+        .select("*")
+        .eq("store_id", store.id)
+        .gte("date", new Date().toISOString().slice(0, 10))
+        .order("date")
+    : { data: [] };
+  const deliveryClosures = deliveryClosuresResult.data ?? [];
   const shop = settings.shop;
   const appearance = settings.appearance;
   const announcement = settings.announcement;
@@ -138,6 +152,54 @@ export default async function Page() {
           ) : null}
         </SettingsCard>
 
+        <SettingsCard title="Horaires de livraison">
+          {store ? (
+            <form action={saveDeliveryHoursAction} className="space-y-3">
+              <input type="hidden" name="store_id" value={store.id} />
+              <p className="text-sm text-muted-foreground">Ces horaires sont indépendants du Click & Collect.</p>
+              {["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"].map((day, weekday) => {
+                const row = deliveryHours.find((item) => item.weekday === weekday);
+                return (
+                  <div key={weekday} className="grid grid-cols-[92px_1fr_1fr] items-center gap-2 border-b pb-3 last:border-0">
+                    <span className="text-sm font-medium">{day}</span>
+                    <Field label="Ouverture" name={`delivery_opens_${weekday}`} type="time" defaultValue={row?.opens_at?.slice(0, 5) ?? "09:00"} />
+                    <Field label="Fermeture" name={`delivery_closes_${weekday}`} type="time" defaultValue={row?.closes_at?.slice(0, 5) ?? "20:00"} />
+                    <Checkbox name={`delivery_closed_${weekday}`} label="Fermé" defaultChecked={row?.is_closed ?? true} />
+                  </div>
+                );
+              })}
+              <SubmitButton>Enregistrer les horaires de livraison</SubmitButton>
+            </form>
+          ) : null}
+        </SettingsCard>
+
+        <SettingsCard title="Fermetures exceptionnelles — livraison">
+          {store ? (
+            <div className="space-y-4">
+              <form action={addDeliveryClosureAction} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <input type="hidden" name="store_id" value={store.id} />
+                <Field label="Date" name="date" type="date" defaultValue="" />
+                <Field label="Motif" name="reason" defaultValue="" />
+                <SubmitButton>Ajouter</SubmitButton>
+              </form>
+              {deliveryClosures.length ? (
+                <div className="space-y-2">
+                  {deliveryClosures.map((closure) => (
+                    <form action={deleteDeliveryClosureAction} key={closure.id} className="flex items-center justify-between gap-3 rounded-md border p-3">
+                      <input type="hidden" name="closure_id" value={closure.id} />
+                      <div>
+                        <p className="text-sm font-medium">{closure.date}</p>
+                        {closure.reason ? <p className="text-xs text-muted-foreground">{closure.reason}</p> : null}
+                      </div>
+                      <Button type="submit" variant="outline" size="sm">Supprimer</Button>
+                    </form>
+                  ))}
+                </div>
+              ) : <p className="text-sm text-muted-foreground">Aucune fermeture de livraison prévue.</p>}
+            </div>
+          ) : null}
+        </SettingsCard>
+
         <SettingsCard title="Fermetures exceptionnelles">
           {store ? (
             <div className="space-y-4">
@@ -174,6 +236,14 @@ export default async function Page() {
             <Field label="Durée d'un créneau (minutes)" name="slot_length_minutes" type="number" defaultValue={String(ordering.slot_length_minutes ?? 30)} />
             <Field label="Préavis minimum (minutes)" name="lead_time_minutes" type="number" defaultValue={String(ordering.lead_time_minutes ?? 60)} />
             <Field label="Commandes maximum par créneau" name="max_orders_per_slot" type="number" defaultValue={String(ordering.max_orders_per_slot ?? 8)} />
+            <div className="rounded-lg border p-3">
+              <h3 className="mb-3 text-sm font-semibold">Planification de livraison (indépendante)</h3>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field label="Durée d'un créneau (minutes)" name="delivery_slot_length_minutes" type="number" defaultValue={String(ordering.delivery_slot_length_minutes ?? 30)} />
+                <Field label="Préavis minimum (minutes)" name="delivery_lead_time_minutes" type="number" defaultValue={String(ordering.delivery_lead_time_minutes ?? 60)} />
+                <Field label="Commandes maximum par créneau" name="delivery_max_orders_per_slot" type="number" defaultValue={String(ordering.delivery_max_orders_per_slot ?? 4)} />
+              </div>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Frais de livraison par défaut (€)" name="delivery_fee_euros" type="number" step="0.01" defaultValue={(Number(ordering.delivery_fee_cents ?? 0) / 100).toFixed(2)} />
               <Field label="Commande minimum livraison (€)" name="min_delivery_order_euros" type="number" step="0.01" defaultValue={(Number(ordering.min_delivery_order_cents ?? 0) / 100).toFixed(2)} />

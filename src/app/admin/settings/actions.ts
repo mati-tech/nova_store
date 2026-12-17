@@ -61,7 +61,10 @@ export async function saveOrderingAction(formData: FormData) {
     delivery_enabled: formData.get("delivery_enabled") === "on",
     slot_length_minutes: integerField.parse(formData.get("slot_length_minutes")),
     lead_time_minutes: integerField.parse(formData.get("lead_time_minutes")),
-    max_orders_per_slot: integerField.parse(formData.get("max_orders_per_slot")),
+    max_orders_per_slot: z.coerce.number().int().min(1).max(500).parse(formData.get("max_orders_per_slot")),
+    delivery_slot_length_minutes: z.coerce.number().int().min(1).max(240).parse(formData.get("delivery_slot_length_minutes")),
+    delivery_lead_time_minutes: z.coerce.number().int().min(0).max(10080).parse(formData.get("delivery_lead_time_minutes")),
+    delivery_max_orders_per_slot: z.coerce.number().int().min(1).max(500).parse(formData.get("delivery_max_orders_per_slot")),
     delivery_fee_cents: Math.round(z.coerce.number().finite().min(0).max(1000).parse(formData.get("delivery_fee_euros") || "0") * 100),
     min_delivery_order_cents: Math.round(z.coerce.number().finite().min(0).max(100000).parse(formData.get("min_delivery_order_euros") || "0") * 100),
   }, true);
@@ -146,6 +149,62 @@ export async function saveHoursAction(formData: FormData) {
     entity_id: storeId,
   });
   revalidateTag("settings");
+}
+
+export async function saveDeliveryHoursAction(formData: FormData) {
+  const owner = await requireOwner();
+  const supabase = await createClient();
+  const storeId = z.string().uuid().parse(formData.get("store_id"));
+  const timeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+  for (let weekday = 0; weekday <= 6; weekday += 1) {
+    const closed = formData.get(`delivery_closed_${weekday}`) === "on";
+    const opens = closed ? null : timeSchema.parse(formData.get(`delivery_opens_${weekday}`));
+    const closes = closed ? null : timeSchema.parse(formData.get(`delivery_closes_${weekday}`));
+    if (!closed && opens! >= closes!) throw new Error("L'heure de fermeture doit être après l'ouverture.");
+    const { error } = await supabase.from("delivery_hours").upsert({
+      store_id: storeId,
+      weekday,
+      is_closed: closed,
+      opens_at: opens,
+      closes_at: closes,
+    }, { onConflict: "store_id,weekday" });
+    if (error) throw error;
+  }
+  await supabase.from("audit_log").insert({
+    action: "updated",
+    actor_id: owner.id,
+    entity: "delivery_hours",
+    entity_id: storeId,
+  });
+  revalidatePath("/admin/settings");
+}
+
+export async function addDeliveryClosureAction(formData: FormData) {
+  const owner = await requireOwner();
+  const supabase = await createClient();
+  const storeId = z.string().uuid().parse(formData.get("store_id"));
+  const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(formData.get("date"));
+  const reason = z.string().trim().max(200).nullish().parse(formData.get("reason") || null) ?? null;
+  const { data, error } = await supabase.from("delivery_closures").insert({
+    store_id: storeId, date, reason,
+  }).select("id").single();
+  if (error) throw error;
+  await supabase.from("audit_log").insert({
+    action: "created", actor_id: owner.id, entity: "delivery_closure", entity_id: data.id,
+  });
+  revalidatePath("/admin/settings");
+}
+
+export async function deleteDeliveryClosureAction(formData: FormData) {
+  const owner = await requireOwner();
+  const supabase = await createClient();
+  const closureId = z.string().uuid().parse(formData.get("closure_id"));
+  const { error } = await supabase.from("delivery_closures").delete().eq("id", closureId);
+  if (error) throw error;
+  await supabase.from("audit_log").insert({
+    action: "deleted", actor_id: owner.id, entity: "delivery_closure", entity_id: closureId,
+  });
+  revalidatePath("/admin/settings");
 }
 
 export async function addClosureAction(formData: FormData) {

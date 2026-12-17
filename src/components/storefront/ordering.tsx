@@ -311,7 +311,8 @@ const initialCheckoutState: CheckoutState = {};
 
 export function CheckoutForm({
   storeId,
-  slots,
+  pickupSlots,
+  deliverySlots,
   pickupEnabled,
   deliveryEnabled,
   deliveryFeeCents,
@@ -319,7 +320,8 @@ export function CheckoutForm({
   turnstileSiteKey,
 }: {
   storeId: string;
-  slots: { value: string; label: string }[];
+  pickupSlots: { value: string; label: string }[];
+  deliverySlots: { value: string; label: string }[];
   pickupEnabled: boolean;
   deliveryEnabled: boolean;
   deliveryFeeCents: number;
@@ -328,6 +330,7 @@ export function CheckoutForm({
 }) {
   const [state, action, pending] = useActionState(createGuestOrder, initialCheckoutState);
   const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">(pickupEnabled ? "pickup" : "delivery");
+  const slots = fulfillment === "delivery" ? deliverySlots : pickupSlots;
   const { items, ready } = useCart();
   const total = items.reduce((sum, item) => sum + Math.round(item.priceCents * item.quantity), 0);
 
@@ -381,8 +384,8 @@ export function CheckoutForm({
           ) : null}
           <label className="mt-4 grid gap-2 text-sm">
             {fulfillment === "delivery" ? "Date et heure de livraison *" : "Date et heure de retrait *"}
-            <select name="slot_start" required defaultValue="" className="h-11 rounded border bg-background px-3">
-              <option value="" disabled>Choisir un créneau</option>
+            <select key={fulfillment} name="slot_start" required defaultValue="" className="h-11 rounded border bg-background px-3">
+              <option value="" disabled>{slots.length ? "Choisir un créneau" : "Aucun créneau disponible pour ce mode"}</option>
               {slots.map((slot) => (
                 <option key={slot.value} value={slot.value}>{slot.label}</option>
               ))}
@@ -411,7 +414,7 @@ export function CheckoutForm({
           {formatPrice(total)}
         </p>
         <p className="mt-2 text-xs text-muted-foreground">Le total définitif est calculé par la base de données.</p>
-        <button disabled={pending || !slots.length || (!pickupEnabled && !deliveryEnabled)} className="mt-5 w-full rounded-lg bg-primary p-3 font-semibold text-white disabled:opacity-50">
+        <button disabled={pending || !slots.length || (fulfillment === "pickup" ? !pickupEnabled : !deliveryEnabled)} className="mt-5 w-full rounded-lg bg-primary p-3 font-semibold text-white disabled:opacity-50">
           {pending ? "Validation…" : "Confirmer la commande"}
         </button>
         <p className="mt-2 text-center text-xs text-muted-foreground">Aucun paiement en ligne pour le moment.</p>

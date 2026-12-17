@@ -204,7 +204,7 @@ export async function createGuestOrder(
       return { error: "Ce créneau est complet. Choisissez-en un autre." };
     }
     if (
-      ["SLOT_TOO_SOON", "INVALID_SLOT_ALIGNMENT", "OUTSIDE_OPENING_HOURS", "STORE_CLOSED"].some(
+      ["SLOT_TOO_SOON", "INVALID_SLOT_ALIGNMENT", "OUTSIDE_OPENING_HOURS", "STORE_CLOSED", "DELIVERY_CLOSED", "OUTSIDE_DELIVERY_HOURS", "SLOT_REQUIRED"].some(
         (code) => message.includes(code),
       )
     ) {
@@ -216,7 +216,7 @@ export async function createGuestOrder(
     if (message.includes("PICKUP_UNAVAILABLE") || message.includes("STORE_UNAVAILABLE")) {
       return { error: "Le retrait est momentanément indisponible." };
     }
-    if (message.includes("DELIVERY_UNAVAILABLE") || message.includes("INVALID_DELIVERY")) {
+    if (message.includes("DELIVERY_UNAVAILABLE") || message.includes("DELIVERY_SCHEDULE_NOT_CONFIGURED") || message.includes("INVALID_DELIVERY")) {
       return { error: "La livraison est indisponible ou l'adresse est invalide. Vérifiez vos informations." };
     }
     if (message.includes("BELOW_MINIMUM_ORDER")) {

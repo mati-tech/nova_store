@@ -121,6 +121,30 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_closures: {
+        Row: { date: string; id: string; reason: string | null; store_id: string }
+        Insert: { date: string; id?: string; reason?: string | null; store_id: string }
+        Update: { date?: string; id?: string; reason?: string | null; store_id?: string }
+        Relationships: [{
+          foreignKeyName: "delivery_closures_store_id_fkey"
+          columns: ["store_id"]
+          isOneToOne: false
+          referencedRelation: "stores"
+          referencedColumns: ["id"]
+        }]
+      }
+      delivery_hours: {
+        Row: { closes_at: string | null; id: string; is_closed: boolean; opens_at: string | null; store_id: string; updated_at: string; weekday: number }
+        Insert: { closes_at?: string | null; id?: string; is_closed?: boolean; opens_at?: string | null; store_id: string; updated_at?: string; weekday: number }
+        Update: { closes_at?: string | null; id?: string; is_closed?: boolean; opens_at?: string | null; store_id?: string; updated_at?: string; weekday?: number }
+        Relationships: [{
+          foreignKeyName: "delivery_hours_store_id_fkey"
+          columns: ["store_id"]
+          isOneToOne: false
+          referencedRelation: "stores"
+          referencedColumns: ["id"]
+        }]
+      }
       order_items: {
         Row: {
           created_at: string
