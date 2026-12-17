@@ -39,7 +39,14 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" suppressHydrationWarning>
-      <body className="font-sans antialiased">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try { if (localStorage.getItem("nova-theme") === "dark") document.documentElement.classList.add("dark"); } catch {}`,
+          }}
+        />
+      </head>
+      <body className="font-sans antialiased transition-colors duration-200">
         <CartProvider>{children}</CartProvider>
         <PwaInstallPrompt />
       </body>
