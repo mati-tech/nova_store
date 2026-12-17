@@ -144,3 +144,11 @@
 - Preserve Click & Collect. Delivery must remain unavailable until the owner provides/approves supported postcodes, fees, minimum order, delivery schedule/capacity and driver/fulfillment workflow.
 - Payment integration must use provider-hosted card entry, server-side price calculation, verified webhooks, idempotency, failed-payment handling and refunds. Never store card data or expose provider secrets in browser code.
 - No delivery zone, payment setting, existing order, customer record, or stock row was changed as part of this design/status update.
+
+
+## Remember customer contact details on the same device (2026-12-17)
+
+- Added an explicit opt-in to remember customer name, phone and optional email in browser local storage for guest checkout. The values prefill on the same browser/device for future orders.
+- The customer can opt out; unchecking the control clears the saved local details. If browser storage is unavailable, checkout continues without remembering details.
+- This is convenience only, not an identity or authentication mechanism. No customer profile table or cross-device lookup was added. Supabase order snapshots remain authoritative.
+- Delivery-address persistence will be added with the delivery address form, under the same explicit consent control.

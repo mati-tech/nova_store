@@ -630,3 +630,11 @@ This entry supersedes earlier statements in this file that describe PR #20 as op
 - Preserve Click & Collect. Do not create test orders or change existing orders/customer data.
 - Payment provider callbacks must be verified server-side; never trust a success redirect. Never store card numbers/CVV. Handle idempotency, failed/abandoned payments, refunds, and reconciliation.
 - Database schema already contains delivery support; inspect existing RLS, RPC and constraints before adding migrations. Any new migration must be additive, committed to `supabase/migrations`, and reviewed before applying to the connected Supabase project.
+
+
+### Customer detail convenience — implemented baseline (2026-12-17)
+
+- Guest checkout now offers an explicit opt-in to remember name, phone and optional email in browser local storage on the same device. Saved values are prefilled on subsequent visits.
+- Unchecking the consent option removes the saved local details. Storage failures do not block checkout.
+- Browser storage is not authentication and is not synced across devices. The server still validates submitted data and Supabase order records remain authoritative.
+- Delivery addresses are not yet stored locally; implement address fields together with delivery checkout so the same consent and clear behavior covers the full delivery address.

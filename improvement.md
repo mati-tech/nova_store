@@ -671,3 +671,11 @@ Owner-approved direction: add home delivery checkout and online card payment whi
 - Supabase order records retain the address snapshot used for each order. Apply least-privilege RLS and a documented GDPR retention/deletion policy.
 - Never store card numbers/CVV. Do not enable online payments by changing a settings checkbox alone.
 - No live delivery/payment setting or existing order/customer/stock record was changed in this status update.
+
+
+### Completed baseline: remember guest contact details (2026-12-17)
+
+- [x] Add opt-in same-device browser storage for customer name, phone and optional email.
+- [x] Prefill contact details on the next checkout on that browser/device.
+- [x] Allow customers to opt out and clear saved contact details.
+- [ ] Extend the same behavior to delivery address fields when delivery checkout is implemented.

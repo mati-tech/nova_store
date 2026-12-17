@@ -16,6 +16,7 @@ import { ArrowRight, Check, ImageOff, Minus, Plus, ShoppingBasket, Trash2 } from
 import { formatPrice } from "@/lib/pricing";
 import { createGuestOrder, type CheckoutState } from "@/app/checkout/actions";
 import { TurnstileField } from "@/components/storefront/turnstile-field";
+import { RememberedCustomerDetails } from "@/components/storefront/remembered-customer-details";
 import {
   normalizeCartQuantity,
   parseStoredCart,
@@ -346,27 +347,7 @@ export function CheckoutForm({
       <input type="hidden" name="store_id" value={storeId} />
       <input type="hidden" name="items" value={serializedItems} />
       <div className="space-y-6">
-        <section className="rounded-xl border p-5">
-          <h2 className="font-bold">Vos coordonnées</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm">
-              Nom et prénom *
-              <input name="customer_name" required minLength={2} maxLength={120} autoComplete="name" className="h-11 rounded border bg-background px-3" />
-            </label>
-            <label className="grid gap-1 text-sm">
-              Téléphone *
-              <input name="customer_phone" required minLength={6} maxLength={40} autoComplete="tel" type="tel" className="h-11 rounded border bg-background px-3" />
-            </label>
-            <label className="grid gap-1 text-sm sm:col-span-2">
-              E-mail (facultatif)
-              <input name="customer_email" type="email" maxLength={254} className="h-11 rounded border bg-background px-3" />
-            </label>
-            <label className="grid gap-1 text-sm sm:col-span-2">
-              Note (facultatif)
-              <textarea name="customer_note" maxLength={1000} rows={3} className="rounded border bg-background p-3" />
-            </label>
-          </div>
-        </section>
+        <RememberedCustomerDetails />
         <section className="rounded-xl border p-5">
           <h2 className="font-bold">Retrait en magasin</h2>
           <label className="mt-3 grid gap-2 text-sm">
